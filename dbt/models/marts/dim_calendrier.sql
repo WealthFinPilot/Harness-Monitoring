@@ -18,3 +18,6 @@ select
     cast(date_trunc('week', jour) as date) as debut_semaine,
     strftime(jour, '%Y-%m') as mois
 from jours
+-- Tri explicite : le Parquet est versionné ; sans ordre fixé, chaque exécution
+-- réécrirait un fichier au contenu identique mais aux octets différents.
+order by jour

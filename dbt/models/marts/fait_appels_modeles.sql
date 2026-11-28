@@ -11,3 +11,6 @@ select
     m.appels
 from {{ ref('stg_modeles') }} as m
 inner join {{ ref('stg_sessions') }} as s using (session)
+-- Tri explicite : le Parquet est versionné ; sans ordre fixé, chaque exécution
+-- réécrirait un fichier au contenu identique mais aux octets différents.
+order by m.session, m.role, m.modele

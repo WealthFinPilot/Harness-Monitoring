@@ -7,3 +7,6 @@ select
     min(jour) as premiere_session
 from {{ ref('stg_sessions') }}
 group by projet
+-- Tri explicite : le Parquet est versionné ; sans ordre fixé, chaque exécution
+-- réécrirait un fichier au contenu identique mais aux octets différents.
+order by projet

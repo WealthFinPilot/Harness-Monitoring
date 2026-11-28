@@ -268,3 +268,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   reste local, le dépôt ne reçoit que la valeur neutre (risque n° 1 du § 11 traité).
 - 2026-11-27 — C3 : lignes et coût identiques au token près entre Parquet (DuckDB) et Desktop
   (DAX par le MCP) pour les 5 marts ; relevé à confirmer à l'écran par l'auteur.
+- 2026-11-27 — Marts triés (`order by`) : sans ordre fixé, chaque exécution réécrivait un Parquet
+  versionné au contenu identique mais aux octets différents.

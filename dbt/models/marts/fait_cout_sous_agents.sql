@@ -10,3 +10,6 @@ select
     sa.cout_m
 from {{ ref('stg_sous_agents') }} as sa
 inner join {{ ref('stg_sessions') }} as s using (session)
+-- Tri explicite : le Parquet est versionné ; sans ordre fixé, chaque exécution
+-- réécrirait un fichier au contenu identique mais aux octets différents.
+order by sa.session, sa.type_sous_agent
