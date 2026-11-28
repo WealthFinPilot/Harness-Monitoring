@@ -291,3 +291,6 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   17 / 53 jamais évalués. Passages d'une session disparue gardés sans rang (validé par l'auteur).
 - 2026-11-28 — En DAX, un nom de table commençant par une lettre accentuée (`Évaluations`) doit
   être entre apostrophes : sans elles, la mesure est en erreur de syntaxe au chargement.
+- 2026-11-28 — Page barrières reportée (option A) : 18 événements sur 2 jours, ni inventaire des
+  hooks ni début de collecte. Export v3 demandé au harness : `hooks.csv`, `barrieres_depuis`,
+  identifiant d'événement, catégorie de motif fermée. Jalon 3 ouvert avec ~4 semaines de collecte.
