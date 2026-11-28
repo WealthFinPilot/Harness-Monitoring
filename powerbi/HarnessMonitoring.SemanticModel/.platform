@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "HarnessMonitoring"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "517a66c9-3de5-40fa-b760-877e510b7998"
+  }
+}

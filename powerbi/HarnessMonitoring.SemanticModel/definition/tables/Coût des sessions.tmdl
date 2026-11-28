@@ -75,6 +75,8 @@ table 'Coût des sessions'
 		summarizeBy: none
 		sourceColumn: jour
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column cout_principal_m
 		dataType: double
 		isHidden

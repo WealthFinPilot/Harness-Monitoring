@@ -13,6 +13,8 @@ table Calendrier
 		summarizeBy: none
 		sourceColumn: jour
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	/// Année et semaine ISO 8601 (AAAA-Wss), semaine du lundi au dimanche.
 	column 'Semaine ISO'
 		dataType: string
@@ -28,6 +30,8 @@ table Calendrier
 		lineageTag: b15e1a52-34f0-49ac-a984-f260bc34e6ad
 		summarizeBy: none
 		sourceColumn: debut_semaine
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	/// Mois civil AAAA-MM.
 	column Mois

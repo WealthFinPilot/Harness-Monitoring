@@ -13,11 +13,19 @@ Activation (une fois par clone, la configuration de filtre n'est pas versionnée
 
 Lit l'entrée standard, écrit la sortie standard ; tout le reste du fichier passe à l'identique
 (octets et fins de ligne compris).
+
+Sens inverse, pour ouvrir le PBIP sur ce poste (après un clone ou un export TMDL qui a remis la
+valeur neutre) : `python outils/chemin_neutre.py --local` écrit dans la copie de travail le
+chemin absolu de donnees/mart/ de ce clone ; git continue de ne voir que la valeur neutre.
 """
 from __future__ import annotations
 
 import re
 import sys
+from pathlib import Path
+
+EXPRESSIONS = (Path(__file__).resolve().parents[1] / "powerbi" / "HarnessMonitoring.SemanticModel"
+               / "definition" / "expressions.tmdl")
 
 NEUTRE = rb'"C:\chemin\vers\Harness-Monitoring\donnees\mart\"'
 # Ligne d'expression du paramètre : seule la chaîne entre guillemets avant « meta » est visée.
@@ -29,5 +37,18 @@ def neutraliser(contenu: bytes) -> bytes:
     return MOTIF.sub(lambda m: m.group(1) + NEUTRE, contenu)
 
 
+def localiser() -> None:
+    """Écrit dans la copie de travail le chemin réel de donnees/mart/ de ce clone."""
+    reel = str(EXPRESSIONS.parents[3] / "donnees" / "mart") + "\\"
+    contenu = EXPRESSIONS.read_bytes()
+    nouveau = MOTIF.sub(lambda m: m.group(1) + b'"' + reel.encode("utf-8") + b'"', contenu)
+    if nouveau == contenu and reel.encode("utf-8") not in contenu:
+        raise SystemExit("paramètre « Dossier des marts » introuvable dans expressions.tmdl")
+    EXPRESSIONS.write_bytes(nouveau)
+
+
 if __name__ == "__main__":
-    sys.stdout.buffer.write(neutraliser(sys.stdin.buffer.read()))
+    if sys.argv[1:] == ["--local"]:
+        localiser()
+    else:
+        sys.stdout.buffer.write(neutraliser(sys.stdin.buffer.read()))

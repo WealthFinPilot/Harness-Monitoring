@@ -119,11 +119,11 @@ Design Brief:
             header:          [1,  1, 13,  2]
             kpis:            [1,  2,  7,  4]
             regles:          [7,  2, 13,  4]
-            hero:            [1,  4,  8,  9]
+            hero:            [1,  4,  8, 10]
             split_principal: [8,  4, 13,  6]
-            par_type:        [8,  6, 13,  9]
-            trend:           [1,  9,  8, 13]
-            modeles:         [8,  9, 13, 13]
+            par_type:        [8,  6, 13, 10]
+            trend:           [1, 10,  8, 13]
+            modeles:         [8, 10, 13, 13]
         placements:
           - id: page_title
             region: header
@@ -213,7 +213,7 @@ Design Brief:
           unplaced_regions: []
           largest_region:
             name: hero
-            pct_of_content: 27
+            pct_of_content: 32
           balance_rationale: "Le Pareto répond à la question du titre et prend la plus grande région (27 %) ; les quatre vues de décomposition restent lisibles (au moins 5 colonnes × 2 lignes) ; les règles de lecture partagent le bandeau des cartes parce que C4 les exige à l'écran."
   interaction_pattern:
     drill_targets: []
@@ -225,6 +225,15 @@ Design Brief:
     base: "references/design/assets/base.json adapté"
     user_overrides: "aucun thème existant"
 ```
+
+## Révision après premier rendu (2026-11-27)
+
+- Grille : Pareto sur 6 rangées, coût par type sur 4 (10 types, aucun masqué), tendance et appels
+  sur 3 rangées alignées en bas.
+- Trois cartes réunies en un `cardVisual` à trois valeurs (consigne du skill).
+- Appels par famille : deux mesures (Appels principal, Appels sous-agents) au lieu du rôle en
+  légende, pour une couleur fiable par mesure ; thème de base Fluent 2 conservé, couleurs
+  imposées par visuel.
 
 ## Notes d'implémentation
 - Modèle : aucune modification ; mesures déjà présentes dans le TMDL.

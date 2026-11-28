@@ -3,18 +3,22 @@ table 'Appels par modèle'
 	lineageTag: f610593b-7758-461e-aeb9-76e2e158d063
 
 	/// Nombre d'appels d'API (réponses de modèle). En appels, pas en coût : l'export v1 ne ventile pas le coût par modèle.
-	measure Appels = SUM('Appels par modèle'[appels])
+	measure Appels = SUM('Appels par modèle'[Nombre d'appels])
 		formatString: #,##0
 		displayFolder: Appels
 		lineageTag: 7f856056-d3a8-4bf1-bd9a-5a41e11d2ee9
 
-	/// Part des appels de la famille au sein du rôle courant (principal ou sous-agent).
-	measure 'Part des appels' =
-			VAR _total = CALCULATE([Appels], REMOVEFILTERS('Appels par modèle'[Famille], 'Appels par modèle'[Modèle]))
-			RETURN DIVIDE([Appels], _total)
-		formatString: 0.0 %
+	/// Appels d'API servis par la session principale. Mesure distincte (et non le rôle en légende) pour garder la même couleur que Coût principal sur toute la page.
+	measure 'Appels principal' = CALCULATE([Appels], KEEPFILTERS('Appels par modèle'[Rôle] = "principal"))
+		formatString: #,##0
 		displayFolder: Appels
-		lineageTag: a86a5d18-7800-496b-bf05-e66ebe129f0d
+		lineageTag: bc6b00d2-434e-4e2a-b41d-c5100f768fb5
+
+	/// Appels d'API servis par les sous-agents. Même couleur que Coût sous-agents sur toute la page.
+	measure 'Appels sous-agents' = CALCULATE([Appels], KEEPFILTERS('Appels par modèle'[Rôle] = "sous-agent"))
+		formatString: #,##0
+		displayFolder: Appels
+		lineageTag: f6999a62-49a3-45c9-b64b-acc5a1a55cb2
 
 	column projet
 		dataType: string
@@ -30,6 +34,8 @@ table 'Appels par modèle'
 		lineageTag: ff7e78c8-a38f-4609-af93-e4c637a1f1f2
 		summarizeBy: none
 		sourceColumn: jour
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	/// principal (session principale) ou sous-agent.
 	column Rôle
@@ -52,7 +58,7 @@ table 'Appels par modèle'
 		summarizeBy: none
 		sourceColumn: modele
 
-	column appels
+	column 'Nombre d''appels'
 		dataType: int64
 		isHidden
 		lineageTag: 8284d9b5-2e90-433f-8d92-287792aae673

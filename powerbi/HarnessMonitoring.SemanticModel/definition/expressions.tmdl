@@ -2,3 +2,5 @@
 expression 'Dossier des marts' = "C:\chemin\vers\Harness-Monitoring\donnees\mart\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 143ce2f6-e86d-4800-b18c-93d9f87352f2
 
+	annotation PBI_ResultType = Text
+

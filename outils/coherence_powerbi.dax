@@ -1,0 +1,20 @@
+// Côté Power BI du critère C3 : nombre de lignes et somme du coût de chaque table importée,
+// à comparer à la sortie de outils/coherence_duckdb.py (mêmes marts, mêmes arrondis : 6 décimales
+// de million, soit 1 équivalent token). À exécuter dans la vue Requête DAX de Power BI Desktop.
+EVALUATE
+UNION (
+    ROW ( "mart", "dim_calendrier", "lignes", COUNTROWS ( 'Calendrier' ), "cout_m", BLANK () ),
+    ROW ( "mart", "dim_projet", "lignes", COUNTROWS ( 'Projet' ), "cout_m", BLANK () ),
+    ROW ( "mart", "fait_appels_modeles", "lignes", COUNTROWS ( 'Appels par modèle' ), "cout_m", BLANK () ),
+    ROW (
+        "mart", "fait_cout_sessions",
+        "lignes", COUNTROWS ( 'Coût des sessions' ),
+        "cout_m", ROUND ( SUM ( 'Coût des sessions'[cout_total_m] ), 6 )
+    ),
+    ROW (
+        "mart", "fait_cout_sous_agents",
+        "lignes", COUNTROWS ( 'Coût des sous-agents' ),
+        "cout_m", ROUND ( SUM ( 'Coût des sous-agents'[cout_m] ), 6 )
+    )
+)
+ORDER BY [mart]

@@ -46,14 +46,17 @@ Poste local uniquement. Chaîne : export pseudonymisé → Python → DuckDB →
   dbt Fusion, sans adaptateur utilisé ici.
 - DuckDB 2.0 : `duckdb.sql(...)` ne porte plus `fetchone()` ; `con.execute(...).fetchone()` ou
   `.fetchall()`.
+- Modèle TMDL : nom de mesure ≠ nom de colonne de la même table, casse ignorée (Desktop refuse
+  d'ouvrir le PBIP ; le MCP hors ligne ne le voit pas). Après tout export TMDL par le MCP :
+  `python outils/chemin_neutre.py --local` avant d'ouvrir dans Desktop.
 
 ## Ce qui ne doit jamais être publié
 - `*.duckdb`, `*.wal`, `*.pbix`, `**/.pbi/cache.abf`, `**/.pbi/localSettings.json`, `jalons/`,
   `.kickoff/` : tous dans `.gitignore` dès le premier commit.
 - Toute variante d'export autre que `--public`, tout fichier issu de `~/.claude`.
 - Tout chemin de poste (`C:\Users\…` ou `C:/Users/…`) dans un fichier suivi : la valeur du
-  paramètre de dossier Power Query peut finir dans le TMDL du PBIP. Remplace-la par une valeur
-  neutre avant commit.
+  paramètre de dossier Power Query finit dans `expressions.tmdl` ; le filtre git
+  `chemin-neutre` (`outils/chemin_neutre.py`, à configurer par clone) la neutralise au commit.
 - Avant chaque push : aucun motif `AAAA-MM-JJTHH` dans les CSV, aucun chemin de poste dans les
   fichiers de `git ls-files`.
 

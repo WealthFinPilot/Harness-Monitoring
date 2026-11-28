@@ -9,7 +9,7 @@ table 'Coût des sous-agents'
 		lineageTag: 06d337de-f8e7-4b82-b4d3-0b6df4f62985
 
 	/// Nombre de lancements de sous-agents.
-	measure Lancements = SUM('Coût des sous-agents'[lancements])
+	measure Lancements = SUM('Coût des sous-agents'[Nombre de lancements])
 		formatString: #,##0
 		displayFolder: Volume
 		lineageTag: 6db94521-1f60-48e3-b072-8748dd0d4a5c
@@ -29,6 +29,8 @@ table 'Coût des sous-agents'
 		summarizeBy: none
 		sourceColumn: jour
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	/// Type déclaré du sous-agent (Explore, documentaliste, evaluateur-jalon…).
 	column 'Type de sous-agent'
 		dataType: string
@@ -36,7 +38,7 @@ table 'Coût des sous-agents'
 		summarizeBy: none
 		sourceColumn: type_sous_agent
 
-	column lancements
+	column 'Nombre de lancements'
 		dataType: int64
 		isHidden
 		lineageTag: f3fb2141-75c9-41e2-9d87-2b31b164b450

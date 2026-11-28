@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 50,
+            "y": 376.95903142001339
+          },
+          "nodeIndex": "Coût des sessions",
+          "nodeLineageTag": "bf92a0b4-b19b-42f7-8f3c-79b87226267d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.713387966271,
+            "y": 482.39614198041977
+          },
+          "nodeIndex": "Appels par modèle",
+          "nodeLineageTag": "f610593b-7758-461e-aeb9-76e2e158d063",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 339.47908129646271,
+            "y": 253.63504235728391
+          },
+          "nodeIndex": "Calendrier",
+          "nodeLineageTag": "b83fd65c-b10b-4251-a8b2-d5f5dc060d49",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.03034595920337,
+            "y": -50
+          },
+          "nodeIndex": "Coût des sous-agents",
+          "nodeLineageTag": "811a77f6-4d6a-4a99-97b2-263cc4e14da3",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 316.41540808236186,
+            "y": 733.32941647722089
+          },
+          "nodeIndex": "Projet",
+          "nodeLineageTag": "f87aad7b-cae4-4f63-bbfc-05f8b715c6e4",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Toutes les tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Toutes les tables",
+  "defaultDiagram": "Toutes les tables"
+}
