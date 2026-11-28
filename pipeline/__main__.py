@@ -103,6 +103,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.reconstruire:
         supprimer_base(args.base)
+    # En tête de sortie : la commande et l'état de la base au départ, pour que la sortie brute
+    # suffise comme preuve (C2 exige un départ « depuis une base absente »). Arguments tels que
+    # tapés, sans chemin résolu : la sortie ne doit pas porter de chemin de poste.
+    arguments = " ".join(argv if argv is not None else sys.argv[1:])
+    print(f"Commande : python -m pipeline {arguments}".rstrip())
+    print(f"Base au départ : {'existante' if args.base.exists() else 'absente'}", flush=True)
     try:
         rapport = ingerer(args.export, args.base)
     except ErreurExport as e:

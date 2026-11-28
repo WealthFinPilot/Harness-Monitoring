@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Hook pre-commit : refuse tout commit dont l'index contient un fichier interdit, un chemin de
+# poste ou un horodatage plus fin que le jour dans un CSV de donnees/. Rattrape notamment un
+# clone où le filtre git chemin-neutre n'est pas configuré.
+# Activation (une fois par clone) : git config core.hooksPath outils/hooks
+exec bash outils/controle_publication.sh --index

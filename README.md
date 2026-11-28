@@ -110,12 +110,18 @@ python outils/chemin_neutre.py --local   # écrit le chemin de donnees/mart/ de 
 ```
 
 puis ouvrir `powerbi/HarnessMonitoring.pbip` et actualiser. Pour contribuer sans publier son
-propre chemin, activer le filtre git qui remet la valeur neutre à chaque commit :
+propre chemin, activer le filtre git qui remet la valeur neutre à chaque commit, et le hook qui
+refuse tout commit dont l'index contiendrait encore un chemin de poste, un fichier interdit ou un
+horodatage plus fin que le jour :
 
 ```bash
 git config filter.chemin-neutre.clean "python outils/chemin_neutre.py"
 git config filter.chemin-neutre.required true
+git config core.hooksPath outils/hooks
 ```
+
+Contrôle complet avant publication (dernier commit et index) :
+`bash outils/controle_publication.sh`.
 
 ## Structure du dépôt
 
