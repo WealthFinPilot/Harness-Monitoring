@@ -294,3 +294,8 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-11-28 — Page barrières reportée (option A) : 18 événements sur 2 jours, ni inventaire des
   hooks ni début de collecte. Export v3 demandé au harness : `hooks.csv`, `barrieres_depuis`,
   identifiant d'événement, catégorie de motif fermée. Jalon 3 ouvert avec ~4 semaines de collecte.
+- 2026-11-28 — Export v3 livré par le harness (D18, `version_schema` 3) : `hooks.csv` (hook,
+  decisions, journalise_depuis, actif), `barrieres_depuis` = 2026-11-26, `evenement` (clé
+  d'ingestion de `barrieres`), `categorie` fermée. Limite : la catégorie dit quelle règle a
+  bloqué, pas si le blocage était fondé ; les faux positifs restent non mesurables. Le pipeline
+  refuse la v3 tant que le jalon 3 ne l'a pas acceptée.
