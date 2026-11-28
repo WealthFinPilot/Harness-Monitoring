@@ -238,3 +238,11 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-11-27 — dbt-core 1.12.7 + dbt-duckdb 1.11.1 + duckdb 2.0.1 retenus, environnement `.venv`
   propre au projet (installé par uv) : pas de réutilisation du `.venv` de montreal-housing
   (dbt-postgres, pas d'adaptateur DuckDB), ni de dbt Fusion (le `dbt` global).
+- 2026-11-27 — C1 modifié (option A, validé par l'auteur) : effectifs attendus = v2 + lignes de
+  la session absente, conservée et signalée ; inscrit dans « Modifications du contrat ».
+- 2026-11-27 — Coûts de l'export en équivalents tokens bruts (pas en millions, vérifié dans
+  `compteurs.py`) : conversion en millions au staging dbt.
+- 2026-11-27 — Tables brutes typées à l'ingestion (coûts en DECIMAL(18,2), sommes exactes pour
+  C3) ; sans PRIMARY KEY, unicité contrôlée avant écriture et testée par dbt.
+- 2026-11-27 — Export refusé aussi si effectifs ≠ `export.json`, session en double ou ligne fille
+  orpheline : signe d'un export tronqué.
