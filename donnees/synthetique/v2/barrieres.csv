@@ -1,0 +1,9 @@
+jour,hook,decision,outil,agent,projet,session
+2026-10-17,protect-files,bloque,Edit,,harness,f793bd6147d0
+2026-10-21,check-python,signale,Bash,verif-donnees,P01,370a74cc0808
+2026-10-24,protect-secrets,bloque,Write,,harness,1711d8347274
+2026-10-24,protect-secrets,bloque,Write,,harness,1711d8347274
+2026-11-05,confirmer-push,demande,Bash,,P01,84b81c6edfaa
+2026-11-13,protect-secrets,signale,Read,,?,
+2026-11-17,check-python,signale,Bash,,harness,c0585abb3798
+2026-11-20,protect-files,bloque,Edit,documentaliste,P01,1470f1773c99

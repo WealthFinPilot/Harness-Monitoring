@@ -1,0 +1,26 @@
+# --- Ne jamais publier (CLAUDE.md, « Ce qui ne doit jamais être publié ») ---
+# Base DuckDB locale et journal d'écriture : reconstruites depuis donnees/export/
+*.duckdb
+*.duckdb.wal
+*.wal
+# Power BI : fichier binaire avec données importées, cache et réglages locaux du PBIP
+*.pbix
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+# Contrats de jalon, preuves et cadrage : hors dépôt (D14)
+jalons/
+.kickoff/
+
+# --- Artefacts d'outillage, régénérables ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# dbt : compilation, journaux, paquets installés, profil local
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/
+# Réglages locaux de Claude Code
+.claude/settings.local.json

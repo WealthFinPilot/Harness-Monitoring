@@ -1,0 +1,240 @@
+# Contexte — Harness-Monitoring
+
+Marqueurs : `[FAIT]` dit par l'auteur ou vérifié · `[HYPOTHÈSE]` posée au cadrage, à confirmer ·
+`[INCONNU]` trou assumé.
+
+## Sommaire
+1. Brief d'origine
+2. Objectif réel
+3. Enjeu
+4. Parties prenantes
+5. Périmètre
+6. Livrable de l'itération 1
+7. Contexte technique
+8. Données et matériel disponibles
+9. Contraintes et non-négociables
+10. Hypothèses à confirmer et questions ouvertes
+11. Risques et pièges anticipés
+12. Vocabulaire du projet
+13. Itérations envisagées ensuite
+14. Journal des décisions
+
+## 1. Brief d'origine
+
+> Mesure de l'usage de mon harness Claude Code : un petit projet data public pour mon
+> portfolio d'analyste Qualité / Processus / Data. Source unique : les exports pseudonymisés produits
+> par C:/Users/<compte>/Claude-Engineering/mesures/exporter.py (7 CSV + export.json, schéma décrit en
+> tête du script, version 1) ; le projet ne lit jamais ~/.claude. Pile visée : Python 3.14 pour
+> l'ingestion, DuckDB pour l'historique des exports successifs (un export daté = un instantané),
+> modèles SQL, tableau de bord Power BI en PBIP. Questions métier : où part le coût (projets,
+> sous-agents, modèles), l'évaluateur de jalon tient-il son rôle (verdicts, cycles), les barrières
+> se déclenchent-elles, la boucle d'amélioration reste-t-elle sous 2 % du coût mensuel une fois la
+> construction finie. Niveau Standard, petit : premier jalon = ingestion de deux exports dans DuckDB
+> avec tests, et une page Power BI. Dépôt public : données pseudonymisées seulement, aucun secret.
+
+Caviardage : le nom de compte du chemin est remplacé par `<compte>` ; c'est la seule modification
+du brief. `[FAIT]`
+
+Précisé au cadrage (2026-11-27) : l'« historique des exports successifs » devient une base mise à
+jour par session, l'historique des exports étant celui de git (voir § 14). `[FAIT]`
+
+## 2. Objectif réel
+
+Appliquer à l'outil de travail lui-même la démarche d'un SMQ : indicateurs, seuil, preuve.
+`[HYPOTHÈSE]` (reformulation du cadrage). Quatre questions, dans l'ordre de traitement `[FAIT]` :
+1. Où part le coût d'usage du harness — projets, mécanismes (principal / sous-agents), modèles ?
+   `[FAIT]` Décision visée : repérer ce qui concentre la consommation, pour alléger ou encadrer ;
+   un projet très consommateur sans contrat de jalon est un signal. `[HYPOTHÈSE]`
+2. L'évaluateur de jalon tient-il son rôle (verdicts, cycles) ? `[FAIT]` — jalon 2, export v2.
+3. Les barrières (hooks) se déclenchent-elles ? `[FAIT]`
+4. La boucle d'amélioration reste-t-elle sous 2 % du coût mensuel, construction (J0 à J3) exclue ?
+   `[FAIT]` (décisions D10, D11 du harness)
+
+## 3. Enjeu
+
+Vitrine portfolio publique `[FAIT]` : premier vrai volet data du portfolio (Python, DuckDB, dbt),
+au-delà de Power BI. Sans aboutissement, la transition reste adossée à Power BI seul, et le
+plafond de 2 % du harness reste un chiffre sans tableau de suivi. `[HYPOTHÈSE]`
+
+## 4. Parties prenantes
+
+- L'auteur : utilisateur des indicateurs pour piloter son harness. `[FAIT]`
+- Recruteurs et lecteurs du portfolio : lisent le README, ouvrent le PBIP, rejouent le pipeline
+  sur le jeu synthétique. `[HYPOTHÈSE]`
+- Le harness `Claude-Engineering` : fournisseur du contrat de données ; toute donnée manquante
+  s'y demande (export v2). `[FAIT]`
+
+## 5. Périmètre
+
+**Dans le périmètre (jalon 1)** : ingestion rejouable, modèles dbt de staging et de marts du coût,
+Parquet des marts, page 1 Power BI sur le coût, jeu synthétique v1 et v2, README « Données »,
+`.gitignore`. `[FAIT]`
+
+**Hors périmètre du jalon 1** `[FAIT]` :
+- toute comparaison entre agents de code (ni seconde source, ni unité commune) ;
+- la qualité du harness (premier passage, amendements, rendement de l'évaluateur, version du
+  harness) : jalon 2, sur un export v2 que le harness construira selon le contrat du jalon 2 ;
+- un filtre construction / boucle : J3 n'est pas accepté, tout est construction ;
+- tout service cloud, toute publication sur le service Power BI.
+
+## 6. Livrable de l'itération 1
+
+Une commande reconstruit la base DuckDB depuis `donnees/export/`, exécute dbt, écrit les marts en
+Parquet dans `donnees/mart/` ; des tests prouvent sur le jeu synthétique qu'une seconde ingestion
+met à jour sans doublon ; la page 1 du PBIP répond à « Où part le coût d'usage du harness ? ».
+`[FAIT]` (décidé au cadrage, § 14). Contrat : `jalons/2026-11-27-iteration-1.md` (critères
+là-bas, nulle part ailleurs).
+
+## 7. Contexte technique
+
+- Producteur : `~/Claude-Engineering/mesures/exporter.py`, commit `245f76f` (D14),
+  `VERSION_SCHEMA = 1`. Variante `--public` : dates au jour UTC, contrôle qui refuse tout horodatage
+  plus fin que le jour, tout nom de projet réel, chemin de poste, nom ou adresse. `[FAIT]`
+- Fichiers et colonnes (variante publique) `[FAIT]` :
+  - `sessions.csv` : session, projet, jour, duree_min, prompts, appels_api, jetons_bruts,
+    cout_principal, cout_sous_agents
+  - `sous_agents.csv` : session, type, lancements, cout, appels_api, jetons_bruts
+  - `modeles.csv` : session, role (principal | sous-agent), modele, appels
+  - `outils.csv` : session, outil, appels (outils MCP regroupés par serveur)
+  - `skills.csv` : session, skill, appels
+  - `verdicts.csv` : session, verdict, nombre
+  - `barrieres.csv` : jour, hook, decision, outil, agent, projet, session
+  - `export.json` : version_schema, variante, granularite_temps, genere_le (date), sessions,
+    barrieres, periode, j3_accepte, plafond_boucle_pct
+- CSV UTF-8, séparateur virgule, fin de ligne LF, lignes triées, valeur absente = champ vide.
+  `[FAIT]`
+- Coût pondéré — entrée : 1 ; cache écrit (5 min) : 1,25 ; cache écrit (1 h) : 2 ; cache relu :
+  0,1 ; sortie : 5 ; en millions d'équivalents tokens d'entrée. `[FAIT]`
+- Construction / boucle (D11) : sessions du projet `harness` commencées jusqu'au jour
+  d'acceptation de J3 inclus = construction ; suivantes = boucle ; le harness date en local pour
+  J3 et en UTC pour le mois. `[FAIT]` — l'export publie le jour UTC seulement. `[HYPOTHÈSE]` :
+  l'écart local / UTC est négligeable au jour près.
+- Passerelle Power BI : Parquet natif, pas ODBC (vérifié le 2026-11-27 par `@documentaliste`, doc
+  DuckDB 2.0 et Microsoft Learn) ; `COPY <mart> TO 'donnees/mart/<mart>.parquet' (FORMAT parquet,
+  COMPRESSION zstd)` par mart consommé, pas d'`EXPORT DATABASE`. `[FAIT]`
+- dbt-core 1.12.7, dbt-duckdb 1.11.1, duckdb 2.0.1 sous Python 3.14.6 : installés et vérifiés
+  (`dbt build` d'un modèle `external` Parquet, option `compression: zstd`), épinglés dans
+  `requirements.txt`. `[FAIT]` Le `dbt` du PATH est dbt Fusion 2.0 (preview), pas dbt-core. `[FAIT]`
+
+## 8. Données et matériel disponibles
+
+- `donnees/export/` : export réel, variante publique, écrasé à chaque export ; à produire, absent
+  au cadrage. `[FAIT]`
+- `donnees/synthetique/` : même schéma, deux versions successives, à construire au jalon 1. `[FAIT]`
+- `donnees/mart/` : Parquet des marts, versionnés. `[FAIT]` Taille de quelques dizaines de Ko.
+  `[HYPOTHÈSE]`
+- Volumétrie réelle de l'export : `[INCONNU]` — relevée par `@verif-donnees` au premier export.
+- Couverture : depuis le 2026-10-17 (purge des transcripts à 120 jours). `[FAIT]`
+- Traitement : poste local. `[FAIT]`
+
+## 9. Contraintes et non-négociables
+
+- Le projet ne lit jamais `~/.claude`. `[FAIT]` (D13)
+- Dépôt public : seule la variante `--public` est publiée ; jamais de `.duckdb`, `.wal`, `.pbix`,
+  cache PBIP (`cache.abf`, `localSettings.json`), contrats de jalon, `.kickoff/`, ni table de
+  correspondance. `[FAIT]` (D14)
+- Aucune heure publiée : jour UTC et semaine ISO seulement. `[FAIT]`
+- Budget zéro, aucun service cloud. `[FAIT]`
+- Le coût n'est jamais présenté en dollars. `[FAIT]`
+
+## 10. Hypothèses à confirmer et questions ouvertes
+
+- `[HYPOTHÈSE]` Visuel « par modèle » de la page 1 en **appels**, pas en coût : `modeles.csv` ne
+  porte que `appels` en v1. Un coût par modèle exige un export v2.
+- `[HYPOTHÈSE]` Familles Opus / Sonnet / Haiku dérivées du libellé `modele` en staging, par
+  correspondance de motif ; libellé non reconnu → famille « autre », comptée et signalée.
+- `[INCONNU]` « Cycles » de l'évaluateur : `verdicts.csv` est par session, sans identifiant de
+  jalon ; non calculable en v1. Relève du jalon 2.
+- Levé le 2026-11-27 : dbt-core et dbt-duckdb s'installent sous Python 3.14 (§ 7) ; repli inutile.
+- `[INCONNU]` Stockage du paramètre de dossier Power Query dans le TMDL du PBIP.
+- `[INCONNU]` Types lus par Power BI dans les Parquet de DuckDB (date, entier 64 bits, décimal).
+- `[HYPOTHÈSE]` Une table `ingestions` (date de l'export, effectifs par table) trace chaque passage.
+- `[HYPOTHÈSE]` Le README et le rapport sont rédigés en français.
+
+## 11. Risques et pièges anticipés
+
+Risques identifiés au cadrage : `[HYPOTHÈSE]` sauf mention contraire.
+
+- **Chemin de poste dans le PBIP** : si la valeur du paramètre de dossier Power Query est écrite
+  dans le TMDL (`[INCONNU]`, § 10), une fois commitée, elle publie `C:\Users\<compte>`. → Valeur
+  neutre avant commit, contrôle `git ls-files` avant push.
+- **Cache PBIP** : `.pbi/cache.abf` embarque les données importées. → `.gitignore` dès le premier
+  commit.
+- **Remplacement partiel d'une session** : remplacer la ligne de `sessions` sans ses lignes filles
+  laisse des doublons dans `sous_agents`, `modeles`, etc. → suppression puis insertion par session
+  dans toutes les tables, en une seule transaction.
+- **`barrieres` sans clé naturelle** : deux déclenchements identiques le même jour sont deux lignes
+  légitimes ; un dédoublonnage les fusionnerait. → remplacement en bloc.
+- **Session disparue d'un export plus récent** : exclue tant que le journal reste cumulatif
+  (`[FAIT]`) ; si le cas se produit, c'est un défaut amont. → la signaler, ne pas la supprimer en
+  silence.
+- **Absence lue comme zéro** : avant le 2026-10-17, rien n'est mesuré. → axe temporel borné et
+  règle affichée sur la page.
+- **Sessions sans prompt humain** (évaluations automatisées) : elles gonflent le nombre de sessions
+  sans peser dans le coût. → indicateurs en coût, pas en nombre de sessions. `[HYPOTHÈSE]` sur leur
+  présence dans l'export.
+- **dbt sous Python 3.14** : une incompatibilité bloque toute la chaîne. → vérification par
+  `@documentaliste` en toute première action.
+- **Schéma v1 à deux formes** : variantes `complete` et `public` partagent `version_schema = 1`
+  avec des colonnes différentes (`[FAIT]`, vérifié dans `exporter.py`). → contrôler `variante`
+  dans `export.json`, pas seulement la version.
+- Pièges Power BI : chemin absolu dans une source Power Query ; mesures écrites dans le rapport au
+  lieu du modèle ; modèle en flocon qui propage mal les filtres.
+
+## 12. Vocabulaire du projet
+
+Définitions tirées du contrat de données et des décisions du harness. `[FAIT]`
+
+- **Harness** : configuration Claude Code de l'auteur (dépôt `Claude-Engineering`) ; dans l'export,
+  le pseudonyme `harness` désigne ce dépôt.
+- **Coût pondéré** : millions d'équivalents tokens d'entrée ; comparatif, pas monétaire.
+- **Construction / boucle** : coût du harness avant / après l'acceptation de J3 (D11).
+- **Barrière** : décision d'un hook (blocage ou signal) journalisée.
+- **Verdict** : ACCEPTÉ, REFUSÉ ou CONTRAT INSUFFISANT, rendu par `evaluateur-jalon`.
+- **Mart** : table finale dbt consommée par Power BI. **Staging** : table typée, une par CSV.
+- **Variante publique** : export `--public`, temps au jour UTC.
+
+## 13. Itérations envisagées ensuite
+
+Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
+
+- Jalon 2 : qualité du harness (verdicts, cycles, premier passage) sur un export v2 enrichi.
+- Barrières : page dédiée, une fois le volume suffisant.
+- Part de la boucle sous le plafond de 2 %, dès l'acceptation de J3.
+- Coût par modèle, si l'export v2 le porte.
+
+## 14. Journal des décisions
+
+- 2026-11-27 — Classement : hybride, pipeline de données dominant (profil B), Power BI en second
+  (pièges et interdits du profil A) ; vitrine publique ; palier long malgré « petit » : la
+  destination publique l'impose, sections tenues courtes.
+- 2026-11-27 — Un seul export réel, écrasé, dans `donnees/export/` ; historique = git ; remplace
+  l'« un export daté = un instantané » du brief (D14 du harness).
+- 2026-11-27 — Ingestion par clé `session`, session déjà vue remplacée ; testée sur deux versions
+  synthétiques, pas sur deux exports réels.
+- 2026-11-27 — Power BI lit des Parquet écrits par DuckDB, pas l'ODBC : pas de pilote ni de DSN à
+  installer, rejouable chez un lecteur.
+- 2026-11-27 — Modèles en dbt (précise « modèles SQL » du brief), sous réserve de compatibilité
+  Python 3.14.
+- 2026-11-27 — Page 1 = coût ; qualité du harness renvoyée au jalon 2 ; dimension `agent_code`
+  posée dès le staging.
+- 2026-11-27 — `jalons/` hors dépôt (D14 : contrats hors dépôt).
+- 2026-11-27 — `barrieres` remplacée en bloc à chaque ingestion : aucune clé naturelle, et deux
+  déclenchements identiques le même jour sont légitimes.
+- 2026-11-27 — Parquet de `donnees/mart/` versionnés dans le dépôt public : un lecteur ouvre le
+  PBIP sans rejouer le pipeline ; ils ne portent que la variante publique.
+- 2026-11-27 — Règle d'arrêt : trois sessions sans C1 atteint → projet arrêté ; seuil confirmé par
+  l'auteur : C1 est le socle technique, un échec en trois sessions met en cause la pile.
+- 2026-11-27 — Chemin de l'exporteur écrit `~/Claude-Engineering/…` dans les fichiers suivis : pas
+  de nom de compte publié.
+- 2026-11-27 — `Contexte.md` publié, brief caviardé (`<compte>`) plutôt que retiré du dépôt : le
+  cadrage visible sert de preuve de traçabilité. C5 admet les gabarits `<compte>` et `…`.
+- 2026-11-27 — Skill écarté `session-report` : il lit `~/.claude/projects`, interdit par D13.
+- 2026-11-27 — Skill écarté `analyse-data` : `@verif-donnees` l'exécute hors session principale.
+- 2026-11-27 — Écartés `canvas-design`, `impeccable` et ses agents : aucune interface web.
+- 2026-11-27 — Écartés `prompt-generator`, `claude-md-improver`, `revise-claude-md` : cadrage déjà
+  fait ; la tenue de `CLAUDE.md` suit sa règle de plafond.
+- 2026-11-27 — `etl-data`, cité par le profil B, absent de l'outillage installé : non inscrit.
+- 2026-11-27 — dbt-core 1.12.7 + dbt-duckdb 1.11.1 + duckdb 2.0.1 retenus, environnement `.venv`
+  propre au projet (installé par uv) : pas de réutilisation du `.venv` de montreal-housing
+  (dbt-postgres, pas d'adaptateur DuckDB), ni de dbt Fusion (le `dbt` global).

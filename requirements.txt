@@ -1,0 +1,5 @@
+# Versions vérifiées sous Python 3.14.6 / Windows 11 le 2026-11-27 (dbt build + modèle external Parquet zstd).
+dbt-core==1.12.7
+dbt-duckdb==1.11.1
+duckdb==2.0.1
+pytest==9.2.0

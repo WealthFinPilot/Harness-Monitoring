@@ -1,0 +1,4 @@
+# Fins de ligne LF partout : le contrat de données de l'export impose LF, et core.autocrlf=true
+# sous Windows réécrirait les CSV en CRLF à l'extraction.
+* text=auto eol=lf
+*.parquet binary
