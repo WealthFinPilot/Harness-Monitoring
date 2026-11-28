@@ -246,3 +246,11 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   C3) ; sans PRIMARY KEY, unicité contrôlée avant écriture et testée par dbt.
 - 2026-11-27 — Export refusé aussi si effectifs ≠ `export.json`, session en double ou ligne fille
   orpheline : signe d'un export tronqué.
+- 2026-11-27 — Marts en étoile pour Power BI : `dim_projet`, `dim_calendrier` (du 2026-10-17 au
+  dernier jour), trois faits portant `projet` et `jour` en direct ; pas de relation entre faits.
+- 2026-11-27 — Coûts des marts en DOUBLE, millions d'équivalents tokens ; comparaison C3 au
+  millionième de million (1 token), le décimal exact restant dans le brut.
+- 2026-11-27 — `python -m pipeline` garde la base par défaut (elle seule conserve une session
+  disparue de l'export) ; `--reconstruire` part d'une base absente (preuve C2).
+- 2026-11-27 — Famille « autre » signalée par la commande, pas par un test dbt `warn` : C2 exige
+  zéro avertissement, et `<synthetic>` existe dans les vrais transcripts.

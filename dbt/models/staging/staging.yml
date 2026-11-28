@@ -1,0 +1,83 @@
+models:
+  - name: stg_sessions
+    description: Une ligne par session ; coûts en millions d'équivalents tokens d'entrée.
+    columns:
+      - name: session
+        data_tests: [unique, not_null]
+      - name: projet
+        data_tests: [not_null]
+      - name: jour
+        data_tests: [not_null]
+
+  - name: stg_sous_agents
+    description: Une ligne par session et type de sous-agent.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, type_sous_agent]
+    columns:
+      - name: session
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sessions')
+                field: session
+
+  - name: stg_modeles
+    description: Appels par session, rôle et modèle, avec la famille déduite du libellé.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, role, modele]
+    columns:
+      - name: session
+        data_tests: [not_null]
+      - name: role
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [principal, sous-agent]
+      - name: famille
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Opus, Sonnet, Haiku, autre]
+
+  - name: stg_outils
+    description: Appels par session et outil.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, outil]
+    columns:
+      - name: session
+        data_tests: [not_null]
+
+  - name: stg_skills
+    description: Invocations par session et skill.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, skill]
+    columns:
+      - name: session
+        data_tests: [not_null]
+
+  - name: stg_verdicts
+    description: Verdicts de l'évaluateur par session.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, verdict]
+    columns:
+      - name: session
+        data_tests: [not_null]
+
+  - name: stg_barrieres
+    description: Déclenchements de hooks, sans clé naturelle.
+    columns:
+      - name: jour
+        data_tests: [not_null]
+      - name: decision
+        data_tests: [not_null]

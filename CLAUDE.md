@@ -44,6 +44,8 @@ Poste local uniquement. Chaîne : export pseudonymisé → Python → DuckDB →
 (PBIP). Base DuckDB locale, reconstruite depuis `donnees/export/`.
 - Toujours `.venv/Scripts/dbt` (dbt-core + dbt-duckdb, `requirements.txt`) : le `dbt` du PATH est
   dbt Fusion, sans adaptateur utilisé ici.
+- DuckDB 2.0 : `duckdb.sql(...)` ne porte plus `fetchone()` ; `con.execute(...).fetchone()` ou
+  `.fetchall()`.
 
 ## Ce qui ne doit jamais être publié
 - `*.duckdb`, `*.wal`, `*.pbix`, `**/.pbi/cache.abf`, `**/.pbi/localSettings.json`, `jalons/`,

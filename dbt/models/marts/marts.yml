@@ -1,0 +1,76 @@
+models:
+  - name: dim_projet
+    description: Une ligne par projet pseudonymisé.
+    columns:
+      - name: projet
+        data_tests: [unique, not_null]
+
+  - name: dim_calendrier
+    description: Un jour par ligne, du premier jour mesuré au dernier jour de session.
+    columns:
+      - name: jour
+        data_tests: [unique, not_null]
+
+  - name: fait_cout_sessions
+    description: Coût par session, en millions d'équivalents tokens d'entrée.
+    columns:
+      - name: session
+        data_tests: [unique, not_null]
+      - name: projet
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
+      - name: jour
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendrier')
+                field: jour
+
+  - name: fait_cout_sous_agents
+    description: Coût par session et type de sous-agent.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, type_sous_agent]
+    columns:
+      - name: session
+        data_tests: [not_null]
+      - name: projet
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
+      - name: jour
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_calendrier')
+                field: jour
+
+  - name: fait_appels_modeles
+    description: Appels par session, rôle et modèle.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, role, modele]
+    columns:
+      - name: session
+        data_tests: [not_null]
+      - name: projet
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
+      - name: jour
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_calendrier')
+                field: jour

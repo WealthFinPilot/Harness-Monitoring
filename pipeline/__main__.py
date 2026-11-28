@@ -1,0 +1,123 @@
+"""Commande unique du jalon 1 : export → DuckDB → dbt build → un Parquet par mart.
+
+Étapes :
+  1. ingestion de l'export dans la base (pipeline/ingestion.py) ; --reconstruire part d'une base
+     absente. Par défaut la base est gardée : c'est elle qui conserve une session disparue de
+     l'export, qu'une reconstruction systématique perdrait sans bruit ;
+  2. suppression des Parquet de donnees/mart/, pour qu'un mart renommé ou retiré ne laisse pas
+     un fichier périmé que Power BI continuerait de lire ;
+  3. `dbt build` (modèles et tests) par le dbt du même environnement Python que cette commande :
+     le `dbt` du PATH est dbt Fusion, sans adaptateur DuckDB ici ;
+  4. contrôle : un Parquet par mart, aucun autre ; relevé des lignes et du coût de chacun ;
+     libellés de modèle non reconnus (famille « autre ») comptés et nommés.
+
+Usage : .venv/Scripts/python -m pipeline [--export DOSSIER] [--base FICHIER] [--mart DOSSIER]
+                                         [--reconstruire]
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import duckdb
+
+from pipeline.ingestion import BASE_DEFAUT, RACINE, ErreurExport, ingerer
+
+EXPORT_DEFAUT = RACINE / "donnees" / "export"
+MART_DEFAUT = RACINE / "donnees" / "mart"
+DBT = RACINE / "dbt"
+
+
+def marts_attendus() -> set[str]:
+    """Noms des marts : un fichier .sql par mart dans dbt/models/marts/."""
+    return {p.stem for p in (DBT / "models" / "marts").glob("*.sql")}
+
+
+def executable_dbt() -> str:
+    """dbt-core de l'environnement Python courant (.venv), jamais celui du PATH."""
+    dossier = Path(sys.executable).parent
+    trouve = shutil.which("dbt", path=str(dossier))
+    if not trouve:
+        raise FileNotFoundError(f"dbt introuvable à côté de {sys.executable} : "
+                                "installer requirements.txt dans .venv")
+    return trouve
+
+
+def supprimer_base(base: Path) -> None:
+    """Supprime la base et son journal d'écriture (.wal), pour repartir d'une base absente."""
+    for fichier in (base, base.with_name(base.name + ".wal")):
+        fichier.unlink(missing_ok=True)
+
+
+def lancer_dbt(base: Path, mart: Path) -> int:
+    """`dbt build` dans un processus séparé : dbt garde la base ouverte tant qu'il vit, et
+    DuckDB refuse un second accès au même fichier depuis le même processus. Les chemins passent
+    par l'environnement (profiles.yml), jamais par un fichier suivi."""
+    env = {**os.environ, "HM_BASE": str(base.resolve()), "HM_MART": mart.resolve().as_posix()}
+    commande = [executable_dbt(), "build", "--project-dir", str(DBT), "--profiles-dir", str(DBT)]
+    return subprocess.run(commande, env=env, cwd=DBT).returncode
+
+
+def controler_marts(base: Path, mart: Path) -> list[str]:
+    """Vérifie l'ensemble des Parquet écrits et rend le relevé à afficher ; lève une erreur si
+    un mart manque ou si un Parquet n'appartient à aucun mart."""
+    ecrits = {p.stem for p in mart.glob("*.parquet")}
+    attendus = marts_attendus()
+    if ecrits != attendus:
+        raise RuntimeError(f"Parquet écrits {sorted(ecrits)} ≠ marts attendus {sorted(attendus)}")
+    lignes = []
+    with duckdb.connect(":memory:") as con:
+        for nom in sorted(attendus):
+            fichier = (mart / f"{nom}.parquet").as_posix()
+            colonnes = [r[0] for r in con.execute("SELECT name FROM parquet_schema(?)", [fichier]).fetchall()]
+            cout = next((c for c in ("cout_total_m", "cout_m") if c in colonnes), None)
+            somme = f"sum({cout})" if cout else "NULL"
+            n, total = con.execute(f"SELECT count(*), {somme} FROM read_parquet(?)", [fichier]).fetchone()
+            lignes.append(f"   {nom:24} {n:6} lignes" + (f"   coût {total:.6f} M" if cout else ""))
+    with duckdb.connect(str(base), read_only=True) as con:
+        autres = con.execute("SELECT modele, sum(appels) FROM staging.stg_modeles "
+                             "WHERE famille = 'autre' GROUP BY modele ORDER BY modele").fetchall()
+    if autres:
+        lignes.append("Famille « autre » (libellé non reconnu) : "
+                      + ", ".join(f"{m} ({n} appels)" for m, n in autres))
+    return lignes
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Enchaîne les quatre étapes ; code 0 si tout passe, 1 au premier échec."""
+    if isinstance(sys.stdout, io.TextIOWrapper):  # console Windows en cp1252 : accents illisibles sinon
+        sys.stdout.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser(description="Export → DuckDB → dbt → Parquet (jalon 1).")
+    p.add_argument("--export", type=Path, default=EXPORT_DEFAUT)
+    p.add_argument("--base", type=Path, default=BASE_DEFAUT)
+    p.add_argument("--mart", type=Path, default=MART_DEFAUT)
+    p.add_argument("--reconstruire", action="store_true", help="partir d'une base absente")
+    args = p.parse_args(argv)
+
+    if args.reconstruire:
+        supprimer_base(args.base)
+    try:
+        rapport = ingerer(args.export, args.base)
+    except ErreurExport as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(*rapport.messages(), sep="\n", flush=True)
+
+    args.mart.mkdir(parents=True, exist_ok=True)
+    for ancien in args.mart.glob("*.parquet"):
+        ancien.unlink()
+    if lancer_dbt(args.base, args.mart) != 0:
+        print("dbt build en échec.", file=sys.stderr)
+        return 1
+
+    print("Marts écrits en Parquet :", *controler_marts(args.base, args.mart), sep="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

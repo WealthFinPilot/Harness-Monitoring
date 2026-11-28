@@ -1,0 +1,14 @@
+sources:
+  - name: brut
+    description: >
+      Tables écrites par pipeline/ingestion.py, une par CSV de l'export public (schéma v1),
+      typées à l'ingestion. Clé `session` ; `barrieres` sans clé, remplacée en bloc.
+    schema: brut
+    tables:
+      - name: sessions
+      - name: sous_agents
+      - name: modeles
+      - name: outils
+      - name: skills
+      - name: verdicts
+      - name: barrieres

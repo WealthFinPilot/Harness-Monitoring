@@ -1,0 +1,11 @@
+# Profil local, sans secret. Les chemins viennent de variables d'environnement posées par
+# `python -m pipeline` (chemins absolus, jamais écrits dans un fichier suivi) ; à défaut, chemins
+# relatifs au dossier dbt/, pour lancer `../.venv/Scripts/dbt build` depuis dbt/.
+harness_monitoring:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('HM_BASE', '../donnees/harness.duckdb') }}"
+      external_root: "{{ env_var('HM_MART', '../donnees/mart') }}"
+      threads: 1
