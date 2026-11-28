@@ -1,0 +1,14 @@
+{
+  "version_schema": 1,
+  "variante": "public",
+  "granularite_temps": "jour UTC",
+  "genere_le": "2026-11-27",
+  "sessions": 131,
+  "barrieres": 13,
+  "periode": [
+    "2026-10-17",
+    "2026-11-27"
+  ],
+  "j3_accepte": null,
+  "plafond_boucle_pct": 2.0
+}

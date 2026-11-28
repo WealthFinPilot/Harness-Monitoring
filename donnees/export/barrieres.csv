@@ -1,0 +1,14 @@
+jour,hook,decision,outil,agent,projet,session
+2026-11-27,check-python,signale,Edit,,harness,7861d49d1f50
+2026-11-27,confirmer-push,demande,Bash,,harness,31807cc59733
+2026-11-27,confirmer-push,demande,Bash,,harness,31807cc59733
+2026-11-27,confirmer-push,demande,Bash,,harness,7861d49d1f50
+2026-11-27,confirmer-push,demande,Bash,,harness,7861d49d1f50
+2026-11-27,confirmer-push,demande,Bash,,harness,7861d49d1f50
+2026-11-27,confirmer-push,demande,Bash,,harness,7861d49d1f50
+2026-11-27,protect-secrets,bloque,Bash,,harness,7861d49d1f50
+2026-11-27,protect-transcripts,bloque,Glob,Explore,harness,7861d49d1f50
+2026-11-27,protect-transcripts,bloque,Glob,auditeur-cadrage,P13,c66a6051bee8
+2026-11-27,protect-transcripts,bloque,Grep,Explore,harness,7861d49d1f50
+2026-11-27,protect-transcripts,bloque,Read,Explore,harness,7861d49d1f50
+2026-11-27,protect-transcripts,bloque,Read,,harness,7861d49d1f50

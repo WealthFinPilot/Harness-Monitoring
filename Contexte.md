@@ -123,7 +123,9 @@ là-bas, nulle part ailleurs).
 - `donnees/synthetique/` : même schéma, deux versions successives, à construire au jalon 1. `[FAIT]`
 - `donnees/mart/` : Parquet des marts, versionnés. `[FAIT]` Taille de quelques dizaines de Ko.
   `[HYPOTHÈSE]`
-- Volumétrie réelle de l'export : `[INCONNU]` — relevée par `@verif-donnees` au premier export.
+- Volumétrie réelle (export du 2026-11-27, `@verif-donnees`) : 131 sessions, 14 projets, 86 lignes
+  de sous-agents, 206 de modèles, 13 barrières ; 287,1 M de coût, sous-agents 8,2 %. `[FAIT]`
+  Barrières toutes datées du 2026-11-27 : journal récent, une page barrières attendra. `[FAIT]`
 - Couverture : depuis le 2026-10-17 (purge des transcripts à 120 jours). `[FAIT]`
 - Traitement : poste local. `[FAIT]`
 
@@ -254,3 +256,7 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   disparue de l'export) ; `--reconstruire` part d'une base absente (preuve C2).
 - 2026-11-27 — Famille « autre » signalée par la commande, pas par un test dbt `warn` : C2 exige
   zéro avertissement, et `<synthetic>` existe dans les vrais transcripts.
+- 2026-11-27 — Export réel ingéré, `@verif-donnees` : non bloquant. Demandes pour l'export v2 :
+  date de début de collecte des barrières ; identifiant d'événement de barrière ; `<synthetic>`
+  (4 appels sur 10 578, famille « autre ») marqué ou exclu ; durée d'une session reprise sur
+  plusieurs jours (2 sessions > 24 h, rattachées à leur jour de début).

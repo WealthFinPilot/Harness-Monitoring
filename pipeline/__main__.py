@@ -57,8 +57,10 @@ def supprimer_base(base: Path) -> None:
 def lancer_dbt(base: Path, mart: Path) -> int:
     """`dbt build` dans un processus séparé : dbt garde la base ouverte tant qu'il vit, et
     DuckDB refuse un second accès au même fichier depuis le même processus. Les chemins passent
-    par l'environnement (profiles.yml), jamais par un fichier suivi."""
-    env = {**os.environ, "HM_BASE": str(base.resolve()), "HM_MART": mart.resolve().as_posix()}
+    par l'environnement (profiles.yml), jamais par un fichier suivi. Couleurs coupées : la sortie
+    sert de preuve (fichier texte), les codes ANSI la rendraient illisible."""
+    env = {**os.environ, "HM_BASE": str(base.resolve()), "HM_MART": mart.resolve().as_posix(),
+           "DBT_USE_COLORS": "false"}
     commande = [executable_dbt(), "build", "--project-dir", str(DBT), "--profiles-dir", str(DBT)]
     return subprocess.run(commande, env=env, cwd=DBT).returncode
 
