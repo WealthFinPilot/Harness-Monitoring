@@ -50,6 +50,9 @@ Poste local uniquement. Chaîne : export pseudonymisé → Python → DuckDB →
 - Modèle TMDL : nom de mesure ≠ nom de colonne de la même table, casse ignorée (Desktop refuse
   d'ouvrir le PBIP ; le MCP hors ligne ne le voit pas). Après tout export TMDL par le MCP :
   `python outils/chemin_neutre.py --local` avant d'ouvrir dans Desktop.
+- Pages PBIR générées par `outils/generer_page_*.py` : un enregistrement Desktop les re-sérialise
+  (`$schema` 2.15, ordre des clés, `"active"`, page active). Si le diff ne montre que cela,
+  `git checkout -- powerbi/HarnessMonitoring.Report` avant de commiter ; sinon, demander.
 
 ## Ce qui ne doit jamais être publié
 - `*.duckdb`, `*.wal`, `*.pbix`, `**/.pbi/cache.abf`, `**/.pbi/localSettings.json`, `jalons/`,
