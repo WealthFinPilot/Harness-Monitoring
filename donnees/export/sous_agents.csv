@@ -49,6 +49,7 @@ session,type,lancements,cout,appels_api,jetons_bruts
 89db9ffde6c4,verif-donnees,1,67691.9,5,111665
 8c0b284b1c67,documentaliste,1,98985.35,9,287208
 9999d25d019d,evaluateur-jalon,2,264813.85,21,795972
+9c993a16a6df,evaluateur-jalon,2,121442.55,10,223996
 9d787c6935b7,claude-code-guide,1,280875.65,7,517575
 9d787c6935b7,evaluateur-jalon,1,85190.1,7,186195
 9dae47518c6b,documentaliste,1,79677.7,4,138486
@@ -72,6 +73,10 @@ c799b2f876a5,evaluateur-jalon,1,86909.05,8,217103
 c809bb42af9c,documentaliste,2,227902.2,18,682782
 c809bb42af9c,evaluateur-jalon,1,129594.35,8,326379
 c813c575a54e,evaluateur-jalon,1,149763.15,11,455903
+cc847d5d6d00,documentaliste,1,94419.15,7,225064
+cc847d5d6d00,evaluateur-jalon,1,186957.75,9,436532
+cc847d5d6d00,verif-donnees,1,63286.4,5,114278
+cc847d5d6d00,web-fetch,1,78549.7,3,66400
 cdcaf8008f7d,documentaliste,2,306384.75,17,844540
 d5edcd365f35,evaluateur-jalon,1,203072.6,8,443755
 d73a9e9ad55f,evaluateur-jalon,1,216967.1,10,586310

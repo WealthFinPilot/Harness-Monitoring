@@ -22,3 +22,15 @@ relationship 'Appels par modèle_jour_Calendrier_Jour'
 	fromColumn: 'Appels par modèle'.jour
 	toColumn: Calendrier.Jour
 
+relationship Contrats_projet_Projet_Projet
+	fromColumn: Contrats.projet
+	toColumn: Projet.Projet
+
+relationship Évaluations_projet_Projet_Projet
+	fromColumn: Évaluations.projet
+	toColumn: Projet.Projet
+
+relationship Évaluations_jour_Calendrier_Jour
+	fromColumn: Évaluations.jour
+	toColumn: Calendrier.Jour
+

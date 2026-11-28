@@ -1,5 +1,6 @@
 """Génère le jeu synthétique v1 et v2 de donnees/synthetique/, au format exact de la variante
-publique d'exporter.py (VERSION_SCHEMA = 1, commit 245f76f du harness).
+publique d'exporter.py (VERSION_SCHEMA = 2, commit da01a47 du harness, D16). « v1 » et « v2 »
+désignent deux états successifs du journal, tous deux au schéma 2 : pas des versions de schéma.
 
 Pourquoi un générateur plutôt que des CSV écrits à la main : les deux versions restent cohérentes
 entre elles (v2 = v1 + évolutions), et le format (tri, valeur absente, fin de ligne) est produit
@@ -13,7 +14,19 @@ Cas piégés, vérifiés par tests/ :
   - deux barrières identiques le même jour : deux lignes légitimes, pas un doublon ;
   - une barrière sans session ni projet connu (projet « ? », session vide) ;
   - le libellé de modèle « <synthetic> » des transcripts → famille « autre » en staging ;
-  - une session sans prompt humain ni durée (évaluation automatisée).
+  - une session sans prompt humain ni durée (évaluation automatisée) ;
+  - évaluations (jalon 2) :
+    * S_MODIFIEE porte un passage REFUSÉ en v1, puis REFUSÉ et ACCEPTÉ en v2 → ses évaluations
+      sont remplacées, sans doublon (contrat, passage) ;
+    * S_ANTERIEURE n'apparaît qu'en v2, avec un passage antérieur à celui de S_DECALEE sur le
+      même contrat → le passage de S_DECALEE, session inchangée, passe du rang 1 au rang 2 ;
+    * S_ABSENTE porte le passage 1 de P03-C01 en v1 ; en v2 elle a disparu et le passage 1 de
+      P03-C01 appartient à une autre session → le rang conservé de S_ABSENTE n'est plus fiable ;
+    * une session du harness évalue P04-C01 : le projet d'un passage est celui du contrat ;
+    * un passage sans contrat nommé ni verdict lisible (champs vides) ;
+    * harness-C02 : dernier passage REFUSÉ, statut accepté en v2 → clos par décision ;
+  - contrats : statut qui passe d'« ouvert » à « accepté », contrat absent de la v2 (C_ABSENT,
+    conservé et signalé), « introuvable » sans modifications, « autre », jamais évalué.
 
 Unités, comme dans le journal du harness : coûts en équivalents tokens d'entrée (pas en
 millions), arrondis à 2 décimales ; cout_sous_agents = somme des coûts de ses sous-agents.
@@ -42,6 +55,8 @@ ENTETES = {
     "skills": ["session", "skill", "appels"],
     "verdicts": ["session", "verdict", "nombre"],
     "barrieres": ["jour", "hook", "decision", "outil", "agent", "projet", "session"],
+    "evaluations": ["session", "contrat", "passage", "verdict", "cout", "jour"],
+    "contrats": ["contrat", "projet", "ouvert", "statut", "modifications"],
 }
 
 OPUS, SONNET, HAIKU = "claude-opus-4-7", "claude-sonnet-4-6", "claude-haiku-4-5"
@@ -53,12 +68,16 @@ def sid(n: int) -> str:
 
 
 S_MODIFIEE, S_ABSENTE = sid(6), sid(5)
+S_DECALEE, S_ANTERIEURE = sid(8), sid(12)
+C_ABSENT = "P02-C02"
 
 
 def session(n, projet, jour, duree, prompts, appels, jetons, cout_principal, sous_agents=(),
-            modeles=None, outils=None, skills=None, verdicts=None) -> dict:
+            modeles=None, outils=None, skills=None, verdicts=None, evaluations=()) -> dict:
     """Une session dans la forme interne de l'exporteur ; sous_agents : (type, n, coût, appels,
-    jetons). cout_sous_agents est calculé, comme dans usage_session.py, pour rester cohérent."""
+    jetons). cout_sous_agents est calculé, comme dans usage_session.py, pour rester cohérent.
+    evaluations : (contrat, verdict, coût, heure « HH:MM ») ; l'heure ne sert qu'au rang du
+    passage, comme l'horodatage exact dans l'exporteur, et n'est jamais écrite."""
     sa = {t: {"n": k, "cout": c, "appels_api": a, "jetons_bruts": j}
           for t, k, c, a, j in sous_agents}
     return {"session": sid(n), "projet": projet, "jour": jour, "duree_min": duree,
@@ -66,16 +85,20 @@ def session(n, projet, jour, duree, prompts, appels, jetons, cout_principal, sou
             "cout_principal": cout_principal,
             "cout_sous_agents": round(sum(v["cout"] for v in sa.values()), 2),
             "sous_agents": sa, "modeles": modeles or {}, "outils": outils or {},
-            "skills": skills or {}, "verdicts": verdicts or {}}
+            "skills": skills or {}, "verdicts": verdicts or {},
+            "evaluations": [{"contrat": c, "verdict": v, "cout": k, "debut": f"{jour}T{h}"}
+                            for c, v, k, h in evaluations]}
 
 
 def sessions_v1() -> list[dict]:
     """Huit sessions du 2026-10-17 au 2026-11-10, cinq projets dont « harness »."""
     return [
         session(1, "harness", "2026-10-17", 95, 14, 210, 18_500_000, 4_120_345.5,
-                [("Explore", 2, 610_220.1, 38, 1_900_000), ("documentaliste", 1, 380_040.0, 22, 1_250_000)],
+                [("Explore", 2, 610_220.1, 38, 1_900_000), ("documentaliste", 1, 380_040.0, 22, 1_250_000),
+                 ("evaluateur-jalon", 1, 95_000.0, 6, 300_000)],
                 {f"principal {OPUS}": 150, f"sous-agent {SONNET}": 40, f"sous-agent {HAIKU}": 20},
-                {"Bash": 30, "Read": 45, "Edit": 12, "mcp__context7": 4}, {"contrat-jalon": 1}),
+                {"Bash": 30, "Read": 45, "Edit": 12, "mcp__context7": 4}, {"contrat-jalon": 1},
+                evaluations=[(None, None, 95_000.0, "16:00")]),
         session(2, "P01", "2026-10-21", 60, 9, 115, 9_800_000, 2_310_000.25,
                 [("verif-donnees", 1, 450_300.0, 25, 1_400_000)],
                 {f"principal {OPUS}": 90, f"sous-agent {SONNET}": 25},
@@ -84,46 +107,87 @@ def sessions_v1() -> list[dict]:
                 [("evaluateur-jalon", 2, 1_020_500.4, 60, 3_300_000), ("Explore", 1, 300_100.0, 18, 950_000)],
                 {f"principal {OPUS}": 200, f"sous-agent {OPUS}": 60, f"sous-agent {HAIKU}": 18},
                 {"Bash": 40, "Read": 60, "Edit": 25, "Write": 4}, {"contrat-jalon": 2},
-                {"REFUSÉ": 1, "ACCEPTÉ": 1}),
+                {"REFUSÉ": 1, "ACCEPTÉ": 1},
+                [("harness-C01", "REFUSÉ", 540_300.2, "10:00"), ("harness-C01", "ACCEPTÉ", 480_200.2, "15:30")]),
         session(4, "P02", "2026-10-29", 40, 6, 70, 5_200_000, 1_150_000.0, (),
                 {f"principal {SONNET}": 70}, {"Read": 15, "Edit": 6}),
-        session(5, "P03", "2026-11-02", 25, 3, 31, 1_900_000, 420_000.0, (),
-                {f"principal {HAIKU}": 30, "principal <synthetic>": 1}, {"Read": 5}),
+        session(5, "P03", "2026-11-02", 25, 3, 31, 1_900_000, 420_000.0,
+                [("evaluateur-jalon", 1, 150_000.0, 9, 480_000)],
+                {f"principal {HAIKU}": 30, "principal <synthetic>": 1}, {"Read": 5}, {},
+                {"REFUSÉ": 1}, [("P03-C01", "REFUSÉ", 150_000.0, "11:00")]),
         session(6, "P01", "2026-11-05", 75, 11, 125, 12_000_000, 2_900_000.0,
-                [("documentaliste", 1, 280_000.0, 15, 900_000)],
+                [("documentaliste", 1, 280_000.0, 15, 900_000), ("evaluateur-jalon", 1, 310_000.0, 18, 990_000)],
                 {f"principal {OPUS}": 110, f"sous-agent {SONNET}": 15},
-                {"Bash": 20, "Read": 30, "mcp__context7": 2}),
+                {"Bash": 20, "Read": 30, "mcp__context7": 2}, {}, {"REFUSÉ": 1},
+                [("P01-C01", "REFUSÉ", 310_000.0, "14:00")]),
         session(7, "harness", "2026-11-08", None, 0, 27, 1_600_000, 35_000.0,
                 [("evaluateur-jalon", 1, 410_000.0, 25, 1_300_000)],
                 {f"principal {HAIKU}": 2, f"sous-agent {OPUS}": 25}, {"Read": 12},
-                {}, {"CONTRAT INSUFFISANT": 1}),
+                {}, {"CONTRAT INSUFFISANT": 1},
+                [("harness-C02", "CONTRAT INSUFFISANT", 410_000.0, "09:00")]),
         session(8, "P02", "2026-11-10", 50, 7, 92, 7_100_000, 1_600_000.0,
-                [("Explore", 1, 220_000.0, 12, 700_000)],
-                {f"principal {SONNET}": 80, f"sous-agent {HAIKU}": 12}, {"Bash": 10, "Read": 25}),
+                [("Explore", 1, 220_000.0, 12, 700_000), ("evaluateur-jalon", 1, 260_000.0, 15, 820_000)],
+                {f"principal {SONNET}": 80, f"sous-agent {HAIKU}": 12}, {"Bash": 10, "Read": 25},
+                {}, {"ACCEPTÉ": 1}, [("P02-C01", "ACCEPTÉ", 260_000.0, "10:00")]),
     ]
 
 
 def sessions_v2() -> list[dict]:
-    """v1 sans S_ABSENTE, S_MODIFIEE reprise (session poursuivie après la v1), trois nouvelles."""
+    """v1 sans S_ABSENTE, S_MODIFIEE reprise (session poursuivie après la v1), cinq nouvelles dont
+    S_ANTERIEURE, datée d'avant S_DECALEE mais journalisée après la v1 (restée ouverte)."""
     garde = [s for s in sessions_v1() if s["session"] not in (S_ABSENTE, S_MODIFIEE)]
     modifiee = session(6, "P01", "2026-11-05", 140, 19, 230, 21_000_000, 5_100_000.0,
                        [("documentaliste", 2, 560_000.0, 30, 1_800_000),
-                        ("evaluateur-jalon", 1, 700_250.0, 40, 2_200_000)],
+                        ("evaluateur-jalon", 2, 700_250.0, 40, 2_200_000),
+                        ("Explore", 1, 150_000.0, 10, 480_000)],
                        {f"principal {OPUS}": 190, f"sous-agent {SONNET}": 30, f"sous-agent {OPUS}": 40},
                        {"Bash": 35, "Read": 50, "Edit": 14, "mcp__context7": 3}, {"contrat-jalon": 1},
-                       {"ACCEPTÉ": 1})
+                       {"REFUSÉ": 1, "ACCEPTÉ": 1},
+                       [("P01-C01", "REFUSÉ", 310_000.0, "14:00"), ("P01-C01", "ACCEPTÉ", 390_250.0, "19:00")])
     nouvelles = [
         session(9, "P04", "2026-11-13", 20, 4, 40, 2_400_000, 380_000.0, (),
                 {f"principal {SONNET}": 40}, {"Read": 8}),
         session(10, "harness", "2026-11-17", 110, 16, 245, 21_500_000, 4_700_000.0,
-                [("verif-donnees", 1, 520_000.0, 28, 1_600_000), ("Explore", 3, 900_000.0, 55, 2_800_000)],
+                [("verif-donnees", 1, 520_000.0, 28, 1_600_000), ("Explore", 3, 900_000.0, 55, 2_800_000),
+                 ("evaluateur-jalon", 2, 600_000.0, 34, 1_900_000)],
                 {f"principal {OPUS}": 170, f"sous-agent {SONNET}": 45, f"sous-agent {HAIKU}": 30},
-                {"Bash": 38, "Read": 52, "Edit": 20}),
+                {"Bash": 38, "Read": 52, "Edit": 20}, {}, {"REFUSÉ": 1, "ACCEPTÉ": 1},
+                [("harness-C02", "REFUSÉ", 330_000.0, "10:00"), ("P04-C01", "ACCEPTÉ", 270_000.0, "16:00")]),
         session(11, "P01", "2026-11-20", 65, 10, 120, 9_900_000, 2_050_000.0,
                 [("documentaliste", 1, 300_000.0, 20, 950_000)],
                 {f"principal {OPUS}": 100, f"sous-agent {SONNET}": 20}, {"Bash": 15, "Read": 28}),
+        session(12, "P02", "2026-11-09", 35, 5, 60, 4_000_000, 900_000.0,
+                [("evaluateur-jalon", 1, 240_000.0, 14, 760_000)],
+                {f"principal {SONNET}": 46, f"sous-agent {OPUS}": 14}, {"Read": 10}, {},
+                {"REFUSÉ": 1}, [("P02-C01", "REFUSÉ", 240_000.0, "18:00")]),
+        session(13, "P03", "2026-11-21", 30, 4, 38, 2_300_000, 510_000.0,
+                [("evaluateur-jalon", 1, 170_000.0, 10, 540_000)],
+                {f"principal {HAIKU}": 28, f"sous-agent {OPUS}": 10}, {"Read": 7}, {},
+                {"ACCEPTÉ": 1}, [("P03-C01", "ACCEPTÉ", 170_000.0, "11:00")]),
     ]
     return garde + [modifiee] + nouvelles
+
+
+def contrats_v1() -> list[list]:
+    """Contrats au format public : contrat, projet, ouvert, statut, modifications."""
+    return [
+        ["harness-C01", "harness", "2026-10-22", "accepté", 1],
+        ["harness-C02", "harness", "2026-11-07", "ouvert", 0],
+        ["P01-C01", "P01", "2026-11-04", "ouvert", 0],
+        ["P01-C02", "P01", "2026-10-20", "accepté", 2],
+        ["P02-C01", "P02", "2026-11-09", "accepté", 0],
+        [C_ABSENT, "P02", "2026-10-28", "abandonné", 0],
+        ["P03-C01", "P03", "2026-11-01", "ouvert", 0],
+    ]
+
+
+def contrats_v2() -> list[list]:
+    """C_ABSENT disparu ; quatre statuts mis à jour ; un « introuvable », un « autre »."""
+    statuts = {"harness-C02": ("accepté", 1), "P01-C01": ("accepté", 0),
+               "P02-C01": ("accepté", 1), "P03-C01": ("accepté", 0)}
+    garde = [[c, p, o, *statuts.get(c, (s, m))] for c, p, o, s, m in contrats_v1() if c != C_ABSENT]
+    return garde + [["P04-C01", "P04", "2026-11-12", "introuvable", None],
+                    ["P04-C02", "P04", "2026-11-13", "autre", 0]]
 
 
 def barrieres_v1() -> list[list]:
@@ -146,8 +210,17 @@ def barrieres_v2() -> list[list]:
     ]
 
 
-def tables(sessions: list[dict], barrieres: list[list]) -> dict[str, list[list]]:
-    """Aplatit les sessions en sept tables, avec le tri de l'exporteur (valeurs en texte)."""
+def tables(sessions: list[dict], barrieres: list[list], contrats: list[list]) -> dict[str, list[list]]:
+    """Aplatit les sessions en neuf tables, avec le tri de l'exporteur (valeurs en texte).
+
+    Rang du passage calculé comme dans exporter.py : tri par (contrat, horodatage exact, session)
+    des passages qui nomment un contrat, puis rang 1, 2… dans chaque contrat ; un passage sans
+    contrat n'a pas de rang."""
+    passages = sorted((e["contrat"], e["debut"], s["session"])
+                      for s in sessions for e in s["evaluations"] if e["contrat"])
+    rang: dict[tuple, int] = {}
+    for i, cle in enumerate(passages):
+        rang[cle] = 1 if i == 0 or passages[i - 1][0] != cle[0] else rang[passages[i - 1]] + 1
     t: dict[str, list[list]] = {k: [] for k in ENTETES}
     for s in sessions:
         i = s["session"]
@@ -160,7 +233,10 @@ def tables(sessions: list[dict], barrieres: list[list]) -> dict[str, list[list]]
         t["outils"] += [[i, nom, n] for nom, n in s["outils"].items()]
         t["skills"] += [[i, nom, n] for nom, n in s["skills"].items()]
         t["verdicts"] += [[i, v, n] for v, n in s["verdicts"].items()]
+        t["evaluations"] += [[i, e["contrat"], rang.get((e["contrat"], e["debut"], i)), e["verdict"],
+                              e["cout"], e["debut"][:10]] for e in s["evaluations"]]
     t["barrieres"] = [list(b) for b in barrieres]
+    t["contrats"] = [list(c) for c in contrats]
     for lignes in t.values():
         lignes.sort(key=lambda l: [str(x) for x in l])
     return t
@@ -175,14 +251,17 @@ def en_csv(entete: list[str], lignes: list[list]) -> str:
     return flux.getvalue()
 
 
-def ecrire(dossier: Path, sessions: list[dict], barrieres: list[list], genere_le: str) -> None:
-    """Écrit les sept CSV et export.json d'une version dans dossier."""
+def ecrire(dossier: Path, sessions: list[dict], barrieres: list[list], contrats: list[list],
+           genere_le: str) -> None:
+    """Écrit les neuf CSV et export.json d'une version dans dossier."""
     dossier.mkdir(parents=True, exist_ok=True)
-    for nom, lignes in tables(sessions, barrieres).items():
+    t = tables(sessions, barrieres, contrats)
+    for nom, lignes in t.items():
         (dossier / f"{nom}.csv").write_text(en_csv(ENTETES[nom], lignes), encoding="utf-8", newline="\n")
     jours = sorted(s["jour"] for s in sessions)
-    meta = {"version_schema": 1, "variante": "public", "granularite_temps": "jour UTC",
+    meta = {"version_schema": 2, "variante": "public", "granularite_temps": "jour UTC",
             "genere_le": genere_le, "sessions": len(sessions), "barrieres": len(barrieres),
+            "evaluations": len(t["evaluations"]), "contrats": len(t["contrats"]),
             "periode": [jours[0], jours[-1]], "j3_accepte": None, "plafond_boucle_pct": 2.0}
     (dossier / "export.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
                                          encoding="utf-8", newline="\n")
@@ -192,8 +271,8 @@ def main() -> None:
     """Réécrit les deux versions : v1 au 2026-11-10, v2 au 2026-11-20."""
     if isinstance(sys.stdout, io.TextIOWrapper):  # console Windows en cp1252 : accents illisibles sinon
         sys.stdout.reconfigure(encoding="utf-8")
-    ecrire(SORTIE / "v1", sessions_v1(), barrieres_v1(), "2026-11-10")
-    ecrire(SORTIE / "v2", sessions_v2(), barrieres_v2(), "2026-11-20")
+    ecrire(SORTIE / "v1", sessions_v1(), barrieres_v1(), contrats_v1(), "2026-11-10")
+    ecrire(SORTIE / "v2", sessions_v2(), barrieres_v2(), contrats_v2(), "2026-11-21")
     print(f"Jeu synthétique écrit dans {SORTIE.relative_to(RACINE)} (v1, v2).")
 
 

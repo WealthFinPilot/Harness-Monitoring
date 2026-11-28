@@ -6,7 +6,7 @@ jalon tient son rôle, si les barrières se déclenchent, et si la boucle d'amé
 2 % du coût mensuel après la construction.
 
 ## Jalon en cours
-Jalon en cours : aucun.
+Jalon en cours : `jalons/2026-11-28-iteration-2.md`.
 Dernier jalon clos : `jalons/2026-11-27-iteration-1.md` (accepté le 2026-11-27).
 
 ## Niveau d'explication
@@ -17,9 +17,11 @@ ce sont des pratiques nouvelles.
 - La seule entrée est `donnees/export/`, produit depuis Git Bash (le `~` n'y est développé que
   par le shell) par `python ~/Claude-Engineering/mesures/exporter.py --public --sortie
   donnees/export` (chemin externe, fragile : il vit dans le dépôt du harness).
-- Le schéma fait foi dans l'en-tête de `exporter.py`, version 1, variante `public`. Refuse tout
-  export dont `export.json` porte une `version_schema` autre que 1 ou une `variante` autre que
+- Le schéma fait foi dans l'en-tête de `exporter.py`, version 2, variante `public`. Refuse tout
+  export dont `export.json` porte une `version_schema` autre que 2 ou une `variante` autre que
   `public`.
+- Après chaque export, recoupe ses effectifs avec `export.json` et la dernière référence connue :
+  un passage interrompu du journaliseur peut livrer un journal incomplet sans erreur.
 - IMPORTANT : ce projet ne lit jamais `~/.claude`, ni journal, ni transcripts, ni
   `pseudonymes.json`. Une donnée absente de l'export se demande au harness (export v2), elle ne
   s'extrait pas ici.
@@ -27,8 +29,12 @@ ce sont des pratiques nouvelles.
 
 ## Règles de modélisation
 - Clé d'ingestion : `session`. Une session déjà vue est remplacée, avec toutes ses lignes filles
-  (sous_agents, modeles, outils, skills, verdicts). `barrieres` n'a pas de clé naturelle : elle
-  est remplacée en bloc à chaque ingestion.
+  (sous_agents, modeles, outils, skills, verdicts, evaluations). `contrats` est remplacé par sa
+  clé `contrat`. `barrieres` n'a pas de clé naturelle : elle est remplacée en bloc à chaque
+  ingestion.
+- Un contrat se rattache à son projet par `contrats.projet`, jamais par la session : un passage
+  peut être lancé depuis la session d'un autre projet. L'ordre des passages se lit dans
+  `passage`, jamais dans `jour`.
 - `agent_code = 'claude-code'` posé en staging ; aucune autre valeur au jalon 1.
 - Temps : jour UTC et semaine ISO seulement. Aucune heure, nulle part.
 - Coût : millions d'équivalents tokens d'entrée, jamais présenté en dollars.
@@ -62,8 +68,7 @@ fichier sans l'avoir lu. `donnees/export/` ne s'écrit que par `exporter.py`, ja
 
 ## Skills du projet
 Prioritaires : `@documentaliste` sur dbt-duckdb, DuckDB et PBIP/TMDL ; `powerbi-report-cli` (page
-PBIR) et `semantic-model-authoring` (modèle TMDL). Plus tard : `grilling` avant de cadrer l'export
-v2 du jalon 2, `linkedin-post` à la mise en ligne.
+PBIR) et `semantic-model-authoring` (modèle TMDL). Plus tard : `linkedin-post` à la mise en ligne.
 
 ## Tenue de ce fichier
 Ce fichier ne contient que des règles : jamais d'historique, de compte rendu de session ni

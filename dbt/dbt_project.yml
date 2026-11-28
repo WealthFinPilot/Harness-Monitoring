@@ -1,5 +1,5 @@
-# Projet dbt du jalon 1 : staging typé (une vue par CSV de l'export) et marts du coût, écrits en
-# Parquet pour Power BI. Les tables sources (schéma `brut`) sont écrites par pipeline/ingestion.py.
+# Projet dbt : staging typé (une vue par CSV de l'export), marts du coût (jalon 1) et de la
+# qualité du harness (jalon 2), écrits en Parquet pour Power BI. Les tables sources (schéma `brut`) sont écrites par pipeline/ingestion.py.
 name: harness_monitoring
 version: "1.0.0"
 profile: harness_monitoring

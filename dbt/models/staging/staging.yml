@@ -81,3 +81,45 @@ models:
         data_tests: [not_null]
       - name: decision
         data_tests: [not_null]
+
+  - name: stg_evaluations
+    description: >
+      Un passage de l'évaluateur de jalon par ligne ; rang `passage` de l'exporteur (horodatage
+      exact), NULL sans contrat nommé ou pour une session disparue de l'export.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [contrat, passage]
+          config:
+            where: "contrat is not null and passage is not null"
+    columns:
+      - name: session
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sessions')
+                field: session
+      - name: contrat
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_contrats')
+                field: contrat
+      - name: cout_m
+        data_tests: [not_null]
+      - name: jour
+        data_tests: [not_null]
+
+  - name: stg_contrats
+    description: Un contrat de jalon par ligne ; `modifications_approx` est un compte approximatif.
+    columns:
+      - name: contrat
+        data_tests: [unique, not_null]
+      - name: projet
+        data_tests: [not_null]
+      - name: statut
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ouvert, accepté, refusé, abandonné, autre, introuvable]

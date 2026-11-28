@@ -57,3 +57,10 @@ def test_calendrier_commence_au_premier_jour_mesure(execution):
     debut = duckdb.sql(f"SELECT min(jour) FROM read_parquet('"
                        f"{(mart / 'dim_calendrier.parquet').as_posix()}')").fetchall()[0][0]
     assert str(debut) == "2026-10-17"
+
+
+def test_recoupement_qualite_sans_ecart(execution):
+    """C2 sur le synthétique : chaque indicateur de la page 2 est égal entre CSV et Parquet."""
+    from outils.recoupement_qualite import main as recouper
+    _, mart = execution
+    assert recouper(["--export", str(V2), "--mart", str(mart)]) == 0

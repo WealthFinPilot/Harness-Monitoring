@@ -1,0 +1,77 @@
+/// Un passage de l'évaluateur de jalon par ligne, lu dans fait_evaluations.parquet. Projet = projet du contrat, jamais celui de la session qui a lancé l'évaluation.
+table Évaluations
+	lineageTag: 0a0a58f4-1453-4564-917c-eb5a135663dc
+
+	/// Passages de l'évaluateur, avec ou sans contrat nommé.
+	measure Passages = COUNTROWS ( 'Évaluations' )
+		formatString: #,##0
+		displayFolder: Volume
+		lineageTag: 90005ceb-6156-4492-a10f-d1b99072a5fe
+
+	/// Coût de tous les passages, en millions d'équivalents tokens d'entrée.
+	measure 'Coût des passages' = SUM ( 'Évaluations'[cout_m] )
+		formatString: #,##0.00" M"
+		displayFolder: Coût
+		lineageTag: 3059c020-ab6f-4055-9ff8-f4db0a77f14d
+
+	column session
+		dataType: string
+		isHidden
+		lineageTag: f13d7840-a5e3-4899-b568-9769578b9cd4
+		summarizeBy: none
+		sourceColumn: session
+
+	column contrat
+		dataType: string
+		isHidden
+		lineageTag: 500b3c72-06e2-4d86-9aea-cebc75e0e420
+		summarizeBy: none
+		sourceColumn: contrat
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: cbf1653f-2dc4-42b9-9ea4-e395eb135ba6
+		summarizeBy: none
+		sourceColumn: projet
+
+	/// Rang du passage dans son contrat (1, 2, 3…), calculé par l'exporteur sur l'horodatage exact.
+	column 'Rang du passage'
+		dataType: int64
+		lineageTag: 134a427a-6163-43cf-9cf1-93500c76e1ea
+		summarizeBy: none
+		sourceColumn: passage
+
+	column Verdict
+		dataType: string
+		lineageTag: 4af7e678-e12c-427a-bfd2-54d5001a7b37
+		summarizeBy: none
+		sourceColumn: verdict
+
+	column cout_m
+		dataType: double
+		isHidden
+		lineageTag: bf1ae4f8-9357-423d-b9d1-ba827fdf65da
+		summarizeBy: none
+		sourceColumn: cout_m
+
+	column jour
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 1fad35ea-584e-4a95-b388-43103d37a4d6
+		summarizeBy: none
+		sourceColumn: jour
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fait_evaluations = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_evaluations.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"session", "contrat", "projet", "passage", "verdict", "cout_m", "jour"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"session", type text}, {"contrat", type text}, {"projet", type text}, {"passage", Int64.Type}, {"verdict", type text}, {"cout_m", type number}, {"jour", type date}})
+				in
+				    Types
+

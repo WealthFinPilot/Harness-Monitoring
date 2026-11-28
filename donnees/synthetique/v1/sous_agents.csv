@@ -1,9 +1,13 @@
 session,type,lancements,cout,appels_api,jetons_bruts
+0fa935f3fd25,evaluateur-jalon,1,150000.0,9,480000
 1711d8347274,Explore,1,300100.0,18,950000
 1711d8347274,evaluateur-jalon,2,1020500.4,60,3300000
 370a74cc0808,verif-donnees,1,450300.0,25,1400000
 4567cd76227a,Explore,1,220000.0,12,700000
+4567cd76227a,evaluateur-jalon,1,260000.0,15,820000
 84b81c6edfaa,documentaliste,1,280000.0,15,900000
+84b81c6edfaa,evaluateur-jalon,1,310000.0,18,990000
 b030d74a1309,evaluateur-jalon,1,410000.0,25,1300000
 f793bd6147d0,Explore,2,610220.1,38,1900000
 f793bd6147d0,documentaliste,1,380040.0,22,1250000
+f793bd6147d0,evaluateur-jalon,1,95000.0,6,300000

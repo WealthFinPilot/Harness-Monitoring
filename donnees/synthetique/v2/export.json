@@ -1,13 +1,15 @@
 {
-  "version_schema": 1,
+  "version_schema": 2,
   "variante": "public",
   "granularite_temps": "jour UTC",
-  "genere_le": "2026-11-20",
-  "sessions": 10,
+  "genere_le": "2026-11-21",
+  "sessions": 12,
   "barrieres": 8,
+  "evaluations": 11,
+  "contrats": 8,
   "periode": [
     "2026-10-17",
-    "2026-11-20"
+    "2026-11-21"
   ],
   "j3_accepte": null,
   "plafond_boucle_pct": 2.0

@@ -145,8 +145,6 @@ là-bas, nulle part ailleurs).
   porte que `appels` en v1. Un coût par modèle exige un export v2.
 - `[HYPOTHÈSE]` Familles Opus / Sonnet / Haiku dérivées du libellé `modele` en staging, par
   correspondance de motif ; libellé non reconnu → famille « autre », comptée et signalée.
-- `[INCONNU]` « Cycles » de l'évaluateur : `verdicts.csv` est par session, sans identifiant de
-  jalon ; non calculable en v1. Relève du jalon 2.
 - Levé le 2026-11-27 : dbt-core et dbt-duckdb s'installent sous Python 3.14 (§ 7) ; repli inutile.
 - `[INCONNU]` Stockage du paramètre de dossier Power Query dans le TMDL du PBIP.
 - `[INCONNU]` Types lus par Power BI dans les Parquet de DuckDB (date, entier 64 bits, décimal).
@@ -281,3 +279,10 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   commits). Avant le push, prénom de l'auteur neutralisé dans les fichiers et dans tout
   l'historique (réécriture locale, rien n'était poussé) ; filtre `chemin-neutre` complété par
   `smudge = cat`.
+- 2026-11-28 — Export v2 accepté (D16 du harness) : `version_schema` 2, variante `public` seule ;
+  `evaluations.csv` et `contrats.csv` ajoutés, inconnue « cycles » du § 10 levée.
+- 2026-11-28 — Premier export v2 vide d'évaluations : verrou périmé du journaliseur (passage
+  interrompu, aucune erreur journalisée), corrigé côté harness (`c85d86f`). Recoupé ensuite :
+  46 passages, 36 contrats évalués, 53 contrats. `@verif-donnees` : non bloquant ; 7 contrats
+  acceptés après un dernier REFUSÉ, 17 jamais évalués, 1 passage lancé depuis un autre projet.
+- 2026-11-28 — Jalon 2 ouvert : `jalons/2026-11-28-iteration-2.md`.

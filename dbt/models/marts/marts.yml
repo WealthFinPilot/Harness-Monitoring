@@ -1,6 +1,6 @@
 models:
   - name: dim_projet
-    description: Une ligne par projet pseudonymisé.
+    description: Une ligne par projet pseudonymisé ayant une session ou un contrat.
     columns:
       - name: projet
         data_tests: [unique, not_null]
@@ -74,3 +74,48 @@ models:
               arguments:
                 to: ref('dim_calendrier')
                 field: jour
+
+  - name: fait_evaluations
+    description: >
+      Un passage de l'évaluateur par ligne ; projet du contrat, jamais de la session.
+    columns:
+      - name: session
+        data_tests: [not_null]
+      - name: contrat
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fait_contrats')
+                field: contrat
+      - name: projet
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
+      - name: jour
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendrier')
+                field: jour
+
+  - name: fait_contrats
+    description: >
+      Un contrat par ligne : passages, coût de l'évaluation, verdicts du premier et du dernier
+      passage, clôture par décision après un dernier REFUSÉ.
+    columns:
+      - name: contrat
+        data_tests: [unique, not_null]
+      - name: projet
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
+      - name: nb_passages
+        data_tests: [not_null]
+      - name: clos_par_decision
+        data_tests: [not_null]

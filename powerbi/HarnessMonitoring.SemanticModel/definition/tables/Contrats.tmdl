@@ -1,0 +1,173 @@
+/// Un contrat de jalon par ligne (P03-C01…), lu dans fait_contrats.parquet : passages de l'évaluateur, coût de l'évaluation, verdicts du premier et du dernier passage. Grain de toute la page 2 : un taux « au premier passage » compte des contrats, pas des passages.
+table Contrats
+	lineageTag: 5b2499e4-4938-4010-9d3c-7b869599c18c
+
+	/// Contrats connus de l'export, évalués ou non.
+	measure 'Nombre de contrats' = COUNTROWS ( Contrats )
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: d4c97077-2211-4699-ace0-3827b7a81739
+
+	/// Contrats ayant au moins un passage de l'évaluateur (n des taux). BLANK s'il n'y en a aucun : une ligne sans contrat évalué disparaît des tableaux.
+	measure 'Contrats évalués' = CALCULATE ( COUNTROWS ( Contrats ), Contrats[est_evalue] = TRUE () )
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: cc718990-6946-4dd9-bb88-5638846eda3d
+
+	/// Contrats évalués, 0 compris (tableau par statut).
+	measure Évalués = [Contrats évalués] + 0
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: 26a14657-6584-4647-9f30-bc8ad5d313c1
+
+	/// Contrats sans aucun passage de l'évaluateur, 0 compris.
+	measure 'Non évalués' = CALCULATE ( COUNTROWS ( Contrats ), Contrats[est_evalue] = FALSE () ) + 0
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: 41503c6a-7378-431b-ae79-f6bcac42c13b
+
+	/// Contrats clos (accepté, refusé, abandonné) dont le dernier passage, au sens du rang, est REFUSÉ : la clôture vient d'une décision de l'auteur, pas du verdict.
+	measure 'Clos par décision' = CALCULATE ( COUNTROWS ( Contrats ), Contrats[clos_par_decision] = TRUE () ) + 0
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: d7aedd23-6ccc-48fa-a6fd-1a9678e6d3fe
+
+	/// Contrats évalués dont le premier passage est ACCEPTÉ.
+	measure 'Acceptés au premier passage' = CALCULATE ( COUNTROWS ( Contrats ), Contrats[Verdict au premier passage] = "ACCEPTÉ" ) + 0
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: 2c8c5724-1b9f-4d42-bbe4-eaf62b421ee6
+
+	/// Part des contrats évalués acceptés dès le premier passage.
+	measure 'Taux au premier passage' = DIVIDE ( [Acceptés au premier passage], [Contrats évalués] )
+		formatString: 0 %
+		displayFolder: Taux
+		lineageTag: 6bafba93-136b-4b3d-b7cd-852ebd01fef2
+
+	/// Taux au premier passage avec son effectif : un taux seul ment sur 36 contrats.
+	measure 'Acceptés au premier passage (x / n)' = FORMAT ( [Taux au premier passage], "0 %" ) & " · " & [Acceptés au premier passage] & " / " & [Contrats évalués]
+		displayFolder: Taux
+		lineageTag: 59ee5813-c13b-4710-a2de-63b2b9653135
+
+	/// Clos par décision rapportés aux contrats évalués à statut de clôture lisible ; les introuvables, sans statut, en sont exclus.
+	measure 'Clos après un dernier REFUSÉ (x / n)' =
+			VAR n = CALCULATE ( COUNTROWS ( Contrats ), Contrats[est_evalue] = TRUE (), Contrats[Statut] IN { "accepté", "refusé", "abandonné" } ) + 0
+			VAR x = [Clos par décision]
+			RETURN FORMAT ( DIVIDE ( x, n ), "0 %" ) & " · " & x & " / " & n
+		displayFolder: Taux
+		lineageTag: 33733051-326c-40c6-b9a3-d7bad6db163e
+
+	/// Contrats jamais évalués rapportés à tous les contrats de l'export.
+	measure 'Jamais évalués (x / n)' = FORMAT ( DIVIDE ( [Non évalués], [Nombre de contrats] ), "0 %" ) & " · " & [Non évalués] & " / " & [Nombre de contrats]
+		displayFolder: Taux
+		lineageTag: 3c1da8db-e127-426c-af4a-41694dad41ab
+
+	/// Contrats évalués dont le fichier n'existe plus : comptés, jamais filtrés.
+	measure 'Introuvables (x / n)' =
+			VAR x = CALCULATE ( COUNTROWS ( Contrats ), Contrats[Statut] = "introuvable" ) + 0
+			RETURN FORMAT ( DIVIDE ( x, [Nombre de contrats] ), "0 %" ) & " · " & x & " / " & [Nombre de contrats]
+		displayFolder: Taux
+		lineageTag: c99bd811-50af-483a-b020-a2d9105716ad
+
+	/// Part de chaque nombre de passages parmi les contrats évalués, avec l'effectif ; n ignore le filtre du nombre de passages et garde les autres.
+	measure 'Part des contrats évalués (x / n)' =
+			VAR x = [Contrats évalués]
+			VAR n = CALCULATE ( [Contrats évalués], REMOVEFILTERS ( Contrats[Nombre de passages] ) )
+			RETURN IF ( NOT ISBLANK ( x ), FORMAT ( DIVIDE ( x, n ), "0 %" ) & " (" & x & " / " & n & ")" )
+		displayFolder: Taux
+		lineageTag: d8af7470-7110-4b56-9c6c-7d05a56e664e
+
+	/// Coût moyen de l'évaluation par contrat évalué, en millions d'équivalents tokens d'entrée ; un contrat jamais évalué n'entre pas dans la moyenne.
+	measure 'Coût moyen par contrat évalué' = AVERAGE ( Contrats[cout_evaluation_m] )
+		formatString: #,##0.000" M"
+		displayFolder: Coût
+		lineageTag: 729f7f4c-9028-485b-bc70-a5afa87852f9
+
+	/// Pseudonyme du contrat : projet du contrat, puis rang dans le projet.
+	column Contrat
+		dataType: string
+		lineageTag: 5b098ea8-1702-4ed5-8204-34d13b1174a2
+		summarizeBy: none
+		sourceColumn: contrat
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: 9d4cf5e3-bac1-4838-bb5d-ae64162ad46e
+		summarizeBy: none
+		sourceColumn: projet
+
+	column Ouvert
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 36881723-d17b-4504-9f99-f5744862b9bc
+		summarizeBy: none
+		sourceColumn: ouvert
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// ouvert, accepté, refusé, abandonné ; « autre » si la ligne Statut est hors norme ; « introuvable » si le contrat a été évalué mais que son fichier n'existe plus.
+	column Statut
+		dataType: string
+		lineageTag: 533a9d81-e7a1-46d7-8587-820974814307
+		summarizeBy: none
+		sourceColumn: statut
+
+	/// Compte approximatif des puces de la section « Modifications du contrat » : sa forme varie d'un projet à l'autre.
+	column 'Modifications (approx.)'
+		dataType: int64
+		lineageTag: ba94298f-bfc6-4eef-8d4d-a59f93308a89
+		summarizeBy: none
+		sourceColumn: modifications_approx
+
+	column est_evalue
+		dataType: boolean
+		isHidden
+		lineageTag: d56f21ed-804c-41dc-be7b-cedb88059dab
+		summarizeBy: none
+		sourceColumn: est_evalue
+
+	/// Passages de l'évaluateur sur ce contrat ; 0 s'il n'a jamais été évalué.
+	column 'Nombre de passages'
+		dataType: int64
+		lineageTag: 2ad65d25-7eb6-4905-bd23-4657169ff4bd
+		summarizeBy: none
+		sourceColumn: nb_passages
+
+	column cout_evaluation_m
+		dataType: double
+		isHidden
+		lineageTag: 65c9a7c4-cc86-46ab-982b-cff80adbc674
+		summarizeBy: none
+		sourceColumn: cout_evaluation_m
+
+	column 'Verdict au premier passage'
+		dataType: string
+		lineageTag: ecfcb8db-b963-4cde-9bd7-a48958afa41f
+		summarizeBy: none
+		sourceColumn: verdict_premier
+
+	/// Verdict du passage de rang maximal, jamais du dernier jour.
+	column 'Verdict au dernier passage'
+		dataType: string
+		lineageTag: 91faa47a-70f6-4c96-b8e4-c6eedddab65a
+		summarizeBy: none
+		sourceColumn: verdict_dernier
+
+	column clos_par_decision
+		dataType: boolean
+		isHidden
+		lineageTag: 586cef49-5c2e-4e31-bc10-1c5c0422282e
+		summarizeBy: none
+		sourceColumn: clos_par_decision
+
+	partition fait_contrats = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_contrats.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"contrat", "projet", "ouvert", "statut", "modifications_approx", "est_evalue", "nb_passages", "cout_evaluation_m", "verdict_premier", "verdict_dernier", "clos_par_decision"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"contrat", type text}, {"projet", type text}, {"ouvert", type date}, {"statut", type text}, {"modifications_approx", Int64.Type}, {"est_evalue", type logical}, {"nb_passages", Int64.Type}, {"cout_evaluation_m", type number}, {"verdict_premier", type text}, {"verdict_dernier", type text}, {"clos_par_decision", type logical}})
+				in
+				    Types
+

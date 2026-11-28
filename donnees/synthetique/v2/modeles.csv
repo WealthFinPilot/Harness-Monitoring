@@ -12,9 +12,13 @@ session,role,modele,appels
 84b81c6edfaa,principal,claude-opus-4-7,190
 84b81c6edfaa,sous-agent,claude-opus-4-7,40
 84b81c6edfaa,sous-agent,claude-sonnet-4-6,30
+943dc8b935e2,principal,claude-sonnet-4-6,46
+943dc8b935e2,sous-agent,claude-opus-4-7,14
 960de2f60d4d,principal,claude-sonnet-4-6,70
 b030d74a1309,principal,claude-haiku-4-5,2
 b030d74a1309,sous-agent,claude-opus-4-7,25
+bb48a1b521d7,principal,claude-haiku-4-5,28
+bb48a1b521d7,sous-agent,claude-opus-4-7,10
 c0585abb3798,principal,claude-opus-4-7,170
 c0585abb3798,sous-agent,claude-haiku-4-5,30
 c0585abb3798,sous-agent,claude-sonnet-4-6,45

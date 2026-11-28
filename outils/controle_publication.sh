@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Contrôle de publication (critère C5 du jalon 1). Code de sortie 1 au moindre contrôle en échec.
+# Contrôle de publication (critère C5 du jalon 1, C4 du jalon 2). Code de sortie 1 au moindre
+# contrôle en échec.
 #
 # Deux modes :
 #   bash outils/controle_publication.sh          contrôle complet : dernier commit (HEAD) ET index
@@ -19,6 +20,10 @@ set -u
 MODE="${1:-complet}"
 CHEMIN='[A-Za-z]:[/\x5c]Users[/\x5c][^<\s\x{2026}]'   # gabarits <compte> et … admis
 HEURE='[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}'
+# Nom de fichier de contrat (AAAA-MM-JJ-slug) : son slug décrit le travail d'un projet privé ;
+# l'exporteur le remplace par un pseudonyme (P03-C01) et ne doit jamais le laisser passer.
+CONTRAT='[0-9]{4}-[0-9]{2}-[0-9]{2}-[A-Za-z]'
+PYTHON="${PYTHON:-.venv/Scripts/python}"
 INTERDITS='\.duckdb$|\.wal$|\.pbix$|(^|/)\.pbi/cache\.abf$|(^|/)\.pbi/localSettings\.json$|^jalons/|^\.kickoff/'
 echec=0
 
@@ -81,9 +86,43 @@ echo "== 3. Horodatages plus fins que le jour dans les CSV de donnees/ (HEAD)"
 if git grep -nE "$HEURE" HEAD -- 'donnees/*.csv' 'donnees/**/*.csv'; then echo "ÉCHEC"; echec=1; else echo "aucun"; fi
 
 echo
-echo "== 4. Variante de l'export réel"
-git grep -n '"variante"' HEAD -- donnees/export/export.json
+echo "== 4. Version et variante de l'export réel"
+git grep -n -E '"(version_schema|variante)"' HEAD -- donnees/export/export.json
 git grep -q '"variante": "public"' HEAD -- donnees/export/export.json || { echo "ÉCHEC"; echec=1; }
+git grep -q '"version_schema": 2' HEAD -- donnees/export/export.json || { echo "ÉCHEC"; echec=1; }
+
+echo
+echo "== 5. Noms de fichier de contrat dans les CSV de donnees/ (HEAD)"
+if git grep -nE "$CONTRAT" HEAD -- 'donnees/*.csv' 'donnees/**/*.csv'; then echo "ÉCHEC"; echec=1; else echo "aucun"; fi
+
+echo
+echo "== 6. Parquet suivis de donnees/, lus par DuckDB (compressés : grep n'y voit rien)"
+# Chaque Parquet est extrait de HEAD dans un dossier temporaire, puis chaque colonne, convertie
+# en texte, est cherchée pour les deux motifs (horodatage plus fin que le jour, nom de contrat).
+tmp="$(mktemp -d)"
+git ls-files 'donnees/*.parquet' 'donnees/**/*.parquet' | sort -u | while read -r f; do
+  mkdir -p "$tmp/$(dirname "$f")"; git show "HEAD:$f" > "$tmp/$f"; echo "$f"
+done
+if ! "$PYTHON" - "$tmp" "$HEURE" "$CONTRAT" <<'PY'
+import sys
+from pathlib import Path
+import duckdb
+racine, motifs = Path(sys.argv[1]), sys.argv[2:]
+trouve = 0
+with duckdb.connect(":memory:") as con:
+    for f in sorted(racine.rglob("*.parquet")):
+        colonnes = [r[0] for r in con.execute("SELECT name FROM parquet_schema(?) WHERE num_children IS NULL OR num_children = 0", [f.as_posix()]).fetchall() if r[0] != "duckdb_schema"]
+        for c in colonnes:
+            for m in motifs:
+                n = con.execute(f'SELECT count(*) FROM read_parquet(?) WHERE regexp_matches(CAST("{c}" AS VARCHAR), ?)', [f.as_posix(), m]).fetchone()[0]
+                if n:
+                    trouve += 1
+                    print(f"{f.relative_to(racine).as_posix()} : colonne {c}, {n} valeur(s) au motif {m}")
+print(f"{len(list(racine.rglob('*.parquet')))} Parquet lus, {trouve} trouvaille(s)")
+sys.exit(1 if trouve else 0)
+PY
+then echo "ÉCHEC"; echec=1; fi
+rm -rf "$tmp"
 
 index
 
