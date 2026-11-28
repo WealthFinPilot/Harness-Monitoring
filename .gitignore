@@ -27,3 +27,6 @@ logs/
 
 # Dossier jetable du README (essai de la chaîne sur le jeu synthétique)
 essai/
+
+# Power BI Desktop : requêtes enregistrées dans la vue de requête DAX, brouillons locaux
+**/DAXQueries/
