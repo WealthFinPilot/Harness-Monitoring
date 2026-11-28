@@ -286,3 +286,8 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   46 passages, 36 contrats évalués, 53 contrats. `@verif-donnees` : non bloquant ; 7 contrats
   acceptés après un dernier REFUSÉ, 17 jamais évalués, 1 passage lancé depuis un autre projet.
 - 2026-11-28 — Jalon 2 ouvert : `jalons/2026-11-28-iteration-2.md`.
+- 2026-11-28 — Jalon 2 accepté (évaluateur : C1, C2, C4 PASS ; C3 constaté à l'écran par
+  l'auteur). Premier passage : 67 % (24 / 36) ; 7 contrats clos après un dernier REFUSÉ ;
+  17 / 53 jamais évalués. Passages d'une session disparue gardés sans rang (validé par l'auteur).
+- 2026-11-28 — En DAX, un nom de table commençant par une lettre accentuée (`Évaluations`) doit
+  être entre apostrophes : sans elles, la mesure est en erreur de syntaxe au chargement.
