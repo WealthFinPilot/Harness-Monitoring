@@ -277,3 +277,7 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-11-27 — Réserves de l'évaluateur levées : contrôle de l'index (hook pre-commit, `core.hooksPath
   outils/hooks`, testé : refuse un chemin de poste indexé sur un clone sans filtre) ; commande et
   état de la base en tête de la sortie de `python -m pipeline`.
+- 2026-11-27 — Publié : dépôt public `WealthFinPilot/Harness-Monitoring`, branche `main` (16
+  commits). Avant le push, prénom de l'auteur neutralisé dans les fichiers et dans tout
+  l'historique (réécriture locale, rien n'était poussé) ; filtre `chemin-neutre` complété par
+  `smudge = cat`.
