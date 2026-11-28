@@ -274,3 +274,6 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   test du lecteur constaté par l'auteur). Réserves : ligne de commande absente de la preuve C2 ;
   filtre `chemin-neutre` non versionné, donc un clone sans configuration publierait le chemin au
   `git add`.
+- 2026-11-27 — Réserves de l'évaluateur levées : contrôle de l'index (hook pre-commit, `core.hooksPath
+  outils/hooks`, testé : refuse un chemin de poste indexé sur un clone sans filtre) ; commande et
+  état de la base en tête de la sortie de `python -m pipeline`.
