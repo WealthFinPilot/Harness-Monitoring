@@ -20,8 +20,11 @@ git log -1 --format='%h %s'
 echo
 echo "== Témoin : le motif doit trouver 2 lignes sur 3 (deux chemins réels, un gabarit <compte>)"
 temoin="$(mktemp -d)"
-python -c "import sys; b=chr(92); open(sys.argv[1],'w').write('a = C:'+b+'Users'+b+'quelquun'+b+'x\nb = C:/Users/autre/x\nc = C:'+b+'Users'+b+'<compte>'+b+'x\n')" "$temoin/t.txt"
-n="$(git grep --no-index -cP "$CHEMIN" "$temoin/t.txt" | cut -d: -f2)"
+# Chemins assemblés par morceaux : le source de ce script ne doit pas contenir de chemin entier,
+# sinon le contrôle 2 le trouverait à juste titre. Le témoin vit hors du dépôt (git grep
+# --no-index refuse un fichier extérieur au dépôt courant : on se place dans son dossier).
+python -c "import sys; b=chr(92); u='Us'+'ers'; open(sys.argv[1],'w').write('a = C:'+b+u+b+'quelquun'+b+'x\nb = C:/'+u+'/autre/x\nc = C:'+b+u+b+'<compte>'+b+'x\n')" "$temoin/t.txt"
+n="$(cd "$temoin" && git grep --no-index -cP "$CHEMIN" t.txt | cut -d: -f2)"
 rm -rf "$temoin"
 echo "lignes trouvées : ${n:-0}"
 [ "${n:-0}" = "2" ] || { echo "ÉCHEC : motif inopérant, contrôle sans valeur"; echec=1; }
