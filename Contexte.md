@@ -260,3 +260,11 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   date de début de collecte des barrières ; identifiant d'événement de barrière ; `<synthetic>`
   (4 appels sur 10 578, famille « autre ») marqué ou exclu ; durée d'une session reprise sur
   plusieurs jours (2 sessions > 24 h, rattachées à leur jour de début).
+- 2026-11-27 — Power BI : modèle construit hors ligne par le MCP `powerbi-modeling-mcp`, page
+  PBIR générée par `outils/generer_page_cout.py` ; aperçu par le Desktop Bridge (version Store :
+  `PBI_DESKTOP_PATH` sur le `PBIDesktop.exe` du paquet). Plugin `fabric-skills` écarté : cloud,
+  et son MCP distant porte le même nom que le MCP local.
+- 2026-11-27 — Filtre git `chemin-neutre` sur `expressions.tmdl` : le chemin réel du paramètre
+  reste local, le dépôt ne reçoit que la valeur neutre (risque n° 1 du § 11 traité).
+- 2026-11-27 — C3 : lignes et coût identiques au token près entre Parquet (DuckDB) et Desktop
+  (DAX par le MCP) pour les 5 marts ; relevé à confirmer à l'écran par l'auteur.

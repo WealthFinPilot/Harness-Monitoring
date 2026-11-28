@@ -58,7 +58,8 @@ Poste local uniquement. Chaîne : export pseudonymisé → Python → DuckDB →
   paramètre de dossier Power Query finit dans `expressions.tmdl` ; le filtre git
   `chemin-neutre` (`outils/chemin_neutre.py`, à configurer par clone) la neutralise au commit.
 - Avant chaque push : aucun motif `AAAA-MM-JJTHH` dans les CSV, aucun chemin de poste dans les
-  fichiers de `git ls-files`.
+  fichiers de `git ls-files`. Motif sûr : `git grep -nP '[A-Za-z]:[/\x5c]Users[/\x5c][^<\s\x{2026}]'`
+  (`\x5c` : un `\\` tapé dans la commande arrive simple et la classe ne voit plus la barre inverse).
 
 ## Filet de sécurité
 Tant que `git init` n'est pas fait, aucun retour en arrière n'est possible : ne remplace aucun
