@@ -2,3 +2,4 @@
 # sous Windows réécrirait les CSV en CRLF à l'extraction.
 * text=auto eol=lf
 *.parquet binary
+powerbi/HarnessMonitoring.SemanticModel/definition/expressions.tmdl filter=chemin-neutre
