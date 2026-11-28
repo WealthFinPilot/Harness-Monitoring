@@ -1,0 +1,4 @@
+/// Coût d'usage du harness Claude Code, lu dans les Parquet de donnees/mart/ (export public pseudonymisé).
+database HarnessMonitoring
+	compatibilityLevel: 1702
+

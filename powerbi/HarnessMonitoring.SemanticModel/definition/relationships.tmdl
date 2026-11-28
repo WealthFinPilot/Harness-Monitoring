@@ -1,0 +1,24 @@
+relationship 'Coût des sessions_projet_Projet_Projet'
+	fromColumn: 'Coût des sessions'.projet
+	toColumn: Projet.Projet
+
+relationship 'Coût des sous-agents_projet_Projet_Projet'
+	fromColumn: 'Coût des sous-agents'.projet
+	toColumn: Projet.Projet
+
+relationship 'Appels par modèle_projet_Projet_Projet'
+	fromColumn: 'Appels par modèle'.projet
+	toColumn: Projet.Projet
+
+relationship 'Coût des sessions_jour_Calendrier_Jour'
+	fromColumn: 'Coût des sessions'.jour
+	toColumn: Calendrier.Jour
+
+relationship 'Coût des sous-agents_jour_Calendrier_Jour'
+	fromColumn: 'Coût des sous-agents'.jour
+	toColumn: Calendrier.Jour
+
+relationship 'Appels par modèle_jour_Calendrier_Jour'
+	fromColumn: 'Appels par modèle'.jour
+	toColumn: Calendrier.Jour
+

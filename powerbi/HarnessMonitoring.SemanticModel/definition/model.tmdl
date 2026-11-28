@@ -1,0 +1,17 @@
+model HarnessMonitoring
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Projet
+ref table Calendrier
+ref table 'Coût des sessions'
+ref table 'Coût des sous-agents'
+ref table 'Appels par modèle'
+

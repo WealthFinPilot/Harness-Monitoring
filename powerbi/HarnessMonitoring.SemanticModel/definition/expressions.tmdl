@@ -1,0 +1,4 @@
+/// Dossier local des Parquet écrits par python -m pipeline (donnees/mart/), terminé par une barre oblique inverse. Power BI n'admet pas de chemin relatif : chaque lecteur y met son chemin. Valeur neutre dans le dépôt public, jamais un chemin de poste.
+expression 'Dossier des marts' = "C:\chemin\vers\Harness-Monitoring\donnees\mart\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 143ce2f6-e86d-4800-b18c-93d9f87352f2
+

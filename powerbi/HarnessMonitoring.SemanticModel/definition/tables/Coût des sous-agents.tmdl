@@ -1,0 +1,62 @@
+/// Une ligne par session et type de sous-agent, lu dans fait_cout_sous_agents.parquet. Coût en millions d'équivalents tokens d'entrée.
+table 'Coût des sous-agents'
+	lineageTag: 811a77f6-4d6a-4a99-97b2-263cc4e14da3
+
+	/// Coût des sous-agents ventilé par Type de sous-agent, en millions d'équivalents tokens d'entrée.
+	measure 'Coût par type de sous-agent' = SUM('Coût des sous-agents'[cout_m])
+		formatString: #,##0.00" M"
+		displayFolder: Coût
+		lineageTag: 06d337de-f8e7-4b82-b4d3-0b6df4f62985
+
+	/// Nombre de lancements de sous-agents.
+	measure Lancements = SUM('Coût des sous-agents'[lancements])
+		formatString: #,##0
+		displayFolder: Volume
+		lineageTag: 6db94521-1f60-48e3-b072-8748dd0d4a5c
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: 2a4a360a-6fc6-4e11-aa40-37cbcd4e1ac7
+		summarizeBy: none
+		sourceColumn: projet
+
+	column jour
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 5de2017a-8075-4a8f-a32c-7113a22a9484
+		summarizeBy: none
+		sourceColumn: jour
+
+	/// Type déclaré du sous-agent (Explore, documentaliste, evaluateur-jalon…).
+	column 'Type de sous-agent'
+		dataType: string
+		lineageTag: 94504ebe-84c1-4cd4-88ea-89033487e8b1
+		summarizeBy: none
+		sourceColumn: type_sous_agent
+
+	column lancements
+		dataType: int64
+		isHidden
+		lineageTag: f3fb2141-75c9-41e2-9d87-2b31b164b450
+		summarizeBy: none
+		sourceColumn: lancements
+
+	column cout_m
+		dataType: double
+		isHidden
+		lineageTag: d09f7c0a-568b-4cf3-a52a-36d1ac8c4607
+		summarizeBy: none
+		sourceColumn: cout_m
+
+	partition fait_cout_sous_agents = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_cout_sous_agents.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"projet", "jour", "type_sous_agent", "lancements", "cout_m"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"projet", type text}, {"jour", type date}, {"type_sous_agent", type text}, {"lancements", Int64.Type}, {"cout_m", type number}})
+				in
+				    Types
+

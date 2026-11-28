@@ -1,0 +1,108 @@
+/// Une ligne par session, lu dans fait_cout_sessions.parquet. Coût en millions d'équivalents tokens d'entrée (pondération : entrée 1, cache écrit 1,25 ou 2, cache relu 0,1, sortie 5) ; jamais en dollars.
+table 'Coût des sessions'
+	lineageTag: bf92a0b4-b19b-42f7-8f3c-79b87226267d
+
+	/// Coût principal + sous-agents, en millions d'équivalents tokens d'entrée (pas des dollars). Les deux parts sont disjointes dans le journal du harness.
+	measure 'Coût total' = SUM('Coût des sessions'[cout_total_m])
+		formatString: #,##0.00" M"
+		displayFolder: Coût
+		lineageTag: bccf6139-3a9d-4a8a-8b3e-052802682bb3
+
+	/// Coût de la session principale seule, hors sous-agents, en millions d'équivalents tokens d'entrée.
+	measure 'Coût principal' = SUM('Coût des sessions'[cout_principal_m])
+		formatString: #,##0.00" M"
+		displayFolder: Coût
+		lineageTag: 00725c8c-b168-4d2d-b155-0e459303ad1e
+
+	/// Coût cumulé des sous-agents lancés par les sessions, en millions d'équivalents tokens d'entrée. Même total que Coût par type de sous-agent, au grain session.
+	measure 'Coût sous-agents' = SUM('Coût des sessions'[cout_sous_agents_m])
+		formatString: #,##0.00" M"
+		displayFolder: Coût
+		lineageTag: 74085709-020c-462f-b9e8-42980f0327e0
+
+	/// Part du coût total portée par les sous-agents, dans le contexte filtré.
+	measure 'Part des sous-agents' = DIVIDE([Coût sous-agents], [Coût total])
+		formatString: 0.0 %
+		displayFolder: Coût
+		lineageTag: b32c65fc-a510-40f8-a7c1-583bee541b59
+
+	/// Part du coût du projet courant dans le coût de tous les projets visibles (filtres de page conservés).
+	measure 'Part du coût' =
+			VAR _total = CALCULATE([Coût total], ALLSELECTED('Projet'[Projet]))
+			RETURN DIVIDE([Coût total], _total)
+		formatString: 0.0 %
+		displayFolder: Pareto
+		lineageTag: db99d601-21f8-4643-ac4b-d7581302a602
+
+	/// Part cumulée du coût, projets classés du plus au moins coûteux ; ligne du Pareto. Vide hors d'un projet unique.
+	measure 'Part cumulée du coût' =
+			// Pareto : projets classés par coût décroissant ; part cumulée du projet courant et de tous
+			// ceux qui le précèdent. À coût égal, l'ordre alphabétique départage, pour un cumul strictement croissant.
+			VAR _projet = SELECTEDVALUE('Projet'[Projet])
+			VAR _cout = [Coût total]
+			VAR _projets = ADDCOLUMNS(ALLSELECTED('Projet'[Projet]), "@cout", [Coût total])
+			VAR _cumul = SUMX(FILTER(_projets, [@cout] > _cout || ([@cout] = _cout && 'Projet'[Projet] <= _projet)), [@cout])
+			VAR _total = SUMX(_projets, [@cout])
+			RETURN IF(NOT ISBLANK(_projet) && NOT ISBLANK(_cout), DIVIDE(_cumul, _total))
+		formatString: 0 %
+		displayFolder: Pareto
+		lineageTag: ba85fb55-c4bc-480f-9382-e276b4f76a44
+
+	/// Seuil de Pareto tracé sur l'axe secondaire : les projets à gauche du croisement concentrent 80 % du coût.
+	measure 'Repère 80 %' = IF(NOT ISBLANK([Coût total]), 0.8)
+		formatString: 0 %
+		displayFolder: Pareto
+		lineageTag: ccac52e9-b860-4041-af1f-f8c2521a8a84
+
+	/// Nombre de sessions. Indicateur de volume seulement : les décisions se prennent sur le coût, pas sur le nombre de sessions.
+	measure Sessions = COUNTROWS('Coût des sessions')
+		formatString: #,##0
+		displayFolder: Volume
+		lineageTag: cf5f74b1-e485-4f39-83e0-be0f53e9c63b
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: 53d61678-a9b5-4907-951b-01953287f3ee
+		summarizeBy: none
+		sourceColumn: projet
+
+	column jour
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 1d6597c9-2dc6-49de-8a25-de8206cfe6cd
+		summarizeBy: none
+		sourceColumn: jour
+
+	column cout_principal_m
+		dataType: double
+		isHidden
+		lineageTag: dbc081e5-69ad-4aa1-9b7b-8684c9cf705b
+		summarizeBy: none
+		sourceColumn: cout_principal_m
+
+	column cout_sous_agents_m
+		dataType: double
+		isHidden
+		lineageTag: 752985c5-8ea4-40eb-90a1-99b90c5637ac
+		summarizeBy: none
+		sourceColumn: cout_sous_agents_m
+
+	column cout_total_m
+		dataType: double
+		isHidden
+		lineageTag: 7e89e2eb-0493-4300-9db4-1f2e651c1ef7
+		summarizeBy: none
+		sourceColumn: cout_total_m
+
+	partition fait_cout_sessions = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_cout_sessions.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"projet", "jour", "cout_principal_m", "cout_sous_agents_m", "cout_total_m"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"projet", type text}, {"jour", type date}, {"cout_principal_m", type number}, {"cout_sous_agents_m", type number}, {"cout_total_m", type number}})
+				in
+				    Types
+

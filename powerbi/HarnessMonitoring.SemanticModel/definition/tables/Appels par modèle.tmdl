@@ -1,0 +1,71 @@
+/// Une ligne par session, rôle et modèle, lu dans fait_appels_modeles.parquet. En appels et non en coût : l'export v1 ne ventile pas le coût par modèle.
+table 'Appels par modèle'
+	lineageTag: f610593b-7758-461e-aeb9-76e2e158d063
+
+	/// Nombre d'appels d'API (réponses de modèle). En appels, pas en coût : l'export v1 ne ventile pas le coût par modèle.
+	measure Appels = SUM('Appels par modèle'[appels])
+		formatString: #,##0
+		displayFolder: Appels
+		lineageTag: 7f856056-d3a8-4bf1-bd9a-5a41e11d2ee9
+
+	/// Part des appels de la famille au sein du rôle courant (principal ou sous-agent).
+	measure 'Part des appels' =
+			VAR _total = CALCULATE([Appels], REMOVEFILTERS('Appels par modèle'[Famille], 'Appels par modèle'[Modèle]))
+			RETURN DIVIDE([Appels], _total)
+		formatString: 0.0 %
+		displayFolder: Appels
+		lineageTag: a86a5d18-7800-496b-bf05-e66ebe129f0d
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: 204a7b0f-ea42-48ff-a73e-d9357e01ec67
+		summarizeBy: none
+		sourceColumn: projet
+
+	column jour
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: ff7e78c8-a38f-4609-af93-e4c637a1f1f2
+		summarizeBy: none
+		sourceColumn: jour
+
+	/// principal (session principale) ou sous-agent.
+	column Rôle
+		dataType: string
+		lineageTag: d83da531-4bde-4c09-a293-1321a85ddb05
+		summarizeBy: none
+		sourceColumn: role
+
+	/// Opus, Sonnet, Haiku, ou autre pour un libellé non reconnu (<synthetic> des transcripts).
+	column Famille
+		dataType: string
+		lineageTag: c571a45e-be17-4340-a4f0-120ec31f11a8
+		summarizeBy: none
+		sourceColumn: famille
+
+	/// Libellé exact du modèle dans les transcripts.
+	column Modèle
+		dataType: string
+		lineageTag: e09ad953-7dd2-43a0-93ab-ccfaabbc472c
+		summarizeBy: none
+		sourceColumn: modele
+
+	column appels
+		dataType: int64
+		isHidden
+		lineageTag: 8284d9b5-2e90-433f-8d92-287792aae673
+		summarizeBy: none
+		sourceColumn: appels
+
+	partition fait_appels_modeles = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_appels_modeles.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"projet", "jour", "role", "famille", "modele", "appels"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"projet", type text}, {"jour", type date}, {"role", type text}, {"famille", type text}, {"modele", type text}, {"appels", Int64.Type}})
+				in
+				    Types
+

@@ -1,0 +1,21 @@
+/// Un projet pseudonymisé par ligne (harness, P01…), lu dans dim_projet.parquet. Les pseudonymes viennent de l'exporteur du harness ; aucune table de correspondance n'est publiée.
+table Projet
+	lineageTag: f87aad7b-cae4-4f63-bbfc-05f8b715c6e4
+
+	/// Pseudonyme du projet ; « harness » désigne le dépôt de configuration Claude Code lui-même.
+	column Projet
+		dataType: string
+		lineageTag: a86784e1-fd0b-42ae-a183-7840bbce1ff0
+		summarizeBy: none
+		sourceColumn: projet
+
+	partition dim_projet = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "dim_projet.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"projet"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"projet", type text}})
+				in
+				    Types
+

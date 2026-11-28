@@ -1,0 +1,48 @@
+/// Un jour par ligne, du 2026-10-17 (premier jour mesuré) au dernier jour de session, lu dans dim_calendrier.parquet. Rien n'existe avant : une absence n'est pas un zéro.
+table Calendrier
+	lineageTag: b83fd65c-b10b-4251-a8b2-d5f5dc060d49
+	dataCategory: Time
+
+	/// Jour UTC. Aucune heure n'est publiée.
+	column Jour
+		dataType: dateTime
+		isUnique
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: a47bd125-0b8b-47eb-b63e-03a82ad8968d
+		summarizeBy: none
+		sourceColumn: jour
+
+	/// Année et semaine ISO 8601 (AAAA-Wss), semaine du lundi au dimanche.
+	column 'Semaine ISO'
+		dataType: string
+		lineageTag: 12d55593-09b4-44a8-8a1b-a379e16d8cc6
+		summarizeBy: none
+		sourceColumn: semaine_iso
+		sortByColumn: 'Début de semaine'
+
+	/// Lundi de la semaine ISO ; clé de tri de Semaine ISO.
+	column 'Début de semaine'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b15e1a52-34f0-49ac-a984-f260bc34e6ad
+		summarizeBy: none
+		sourceColumn: debut_semaine
+
+	/// Mois civil AAAA-MM.
+	column Mois
+		dataType: string
+		lineageTag: 6c522b99-d4cc-4b9b-8df6-800acb47d7e8
+		summarizeBy: none
+		sourceColumn: mois
+
+	partition dim_calendrier = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "dim_calendrier.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"jour", "semaine_iso", "debut_semaine", "mois"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"jour", type date}, {"semaine_iso", type text}, {"debut_semaine", type date}, {"mois", type text}})
+				in
+				    Types
+
