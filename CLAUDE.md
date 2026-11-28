@@ -6,13 +6,8 @@ jalon tient son rôle, si les barrières se déclenchent, et si la boucle d'amé
 2 % du coût mensuel après la construction.
 
 ## Jalon en cours
-Livrables : `pipeline/` (ingestion Python), `dbt/` (staging et marts du coût), `tests/`,
-`donnees/synthetique/` (v1 et v2), `donnees/mart/` (Parquet), et la page 1 de `powerbi/` (PBIP)
-« Où part le coût d'usage du harness ? ».
-Jalon en cours : `jalons/2026-11-27-iteration-1.md` — lis-le avant de déclarer quoi que ce soit
-terminé.
-
-Ce projet s'arrête si, après trois sessions de travail, le critère C1 du jalon 1 n'est pas atteint.
+Jalon en cours : aucun.
+Dernier jalon clos : `jalons/2026-11-27-iteration-1.md` (accepté le 2026-11-27).
 
 ## Niveau d'explication
 PBIP / TMDL, passerelle Parquet et SQL propre à DuckDB (`COPY`, transactions, types) : explique,

@@ -270,3 +270,7 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   (DAX par le MCP) pour les 5 marts ; relevé à confirmer à l'écran par l'auteur.
 - 2026-11-27 — Marts triés (`order by`) : sans ordre fixé, chaque exécution réécrivait un Parquet
   versionné au contenu identique mais aux octets différents.
+- 2026-11-27 — Jalon 1 accepté par `evaluateur-jalon` (C1, C2, C3, C5 PASS attestés ; C4 PASS,
+  test du lecteur constaté par l'auteur). Réserves : ligne de commande absente de la preuve C2 ;
+  filtre `chemin-neutre` non versionné, donc un clone sans configuration publierait le chemin au
+  `git add`.
