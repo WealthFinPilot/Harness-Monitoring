@@ -24,3 +24,6 @@ dbt/.user.yml
 logs/
 # Réglages locaux de Claude Code
 .claude/settings.local.json
+
+# Dossier jetable du README (essai de la chaîne sur le jeu synthétique)
+essai/
