@@ -103,23 +103,40 @@ tmp="$(mktemp -d)"
 git ls-files 'donnees/*.parquet' 'donnees/**/*.parquet' | sort -u | while read -r f; do
   mkdir -p "$tmp/$(dirname "$f")"; git show "HEAD:$f" > "$tmp/$f"; echo "$f"
 done
-if ! "$PYTHON" - "$tmp" "$HEURE" "$CONTRAT" <<'PY'
+if ! PYTHONIOENCODING=utf-8 "$PYTHON" - "$tmp" "$HEURE" "$CONTRAT" <<'PY'
 import sys
 from pathlib import Path
 import duckdb
+import tempfile
 racine, motifs = Path(sys.argv[1]), sys.argv[2:]
-trouve = 0
-with duckdb.connect(":memory:") as con:
-    for f in sorted(racine.rglob("*.parquet")):
+
+
+def chercher(con, dossier: Path, bavard: bool = True) -> int:
+    """Nombre de couples (colonne, motif) trouvés dans les Parquet du dossier."""
+    trouve = 0
+    for f in sorted(dossier.rglob("*.parquet")):
         colonnes = [r[0] for r in con.execute("SELECT name FROM parquet_schema(?) WHERE num_children IS NULL OR num_children = 0", [f.as_posix()]).fetchall() if r[0] != "duckdb_schema"]
         for c in colonnes:
             for m in motifs:
                 n = con.execute(f'SELECT count(*) FROM read_parquet(?) WHERE regexp_matches(CAST("{c}" AS VARCHAR), ?)', [f.as_posix(), m]).fetchone()[0]
                 if n:
                     trouve += 1
-                    print(f"{f.relative_to(racine).as_posix()} : colonne {c}, {n} valeur(s) au motif {m}")
+                    if bavard:
+                        print(f"{f.relative_to(dossier).as_posix()} : colonne {c}, {n} valeur(s) au motif {m}")
+    return trouve
+
+
+with duckdb.connect(":memory:") as con, tempfile.TemporaryDirectory() as t:
+    # Témoin : un Parquet compressé portant un horodatage fin et un nom de contrat (valeurs
+    # assemblées ici, jamais écrites dans un fichier suivi) doit donner deux trouvailles.
+    temoin = (Path(t) / "temoin.parquet").as_posix()
+    con.execute(f"COPY (SELECT '2026-11-28' || 'T10:00' AS a, '2026-11-01' || '-mon-jalon.md' AS b, 'P03-C01' AS c) "
+                f"TO '{temoin}' (FORMAT parquet, COMPRESSION zstd)")
+    n_temoin = chercher(con, Path(t), bavard=False)
+    print(f"Témoin : 2 trouvailles attendues dans un Parquet compressé, {n_temoin} trouvée(s)")
+    trouve = chercher(con, racine)
 print(f"{len(list(racine.rglob('*.parquet')))} Parquet lus, {trouve} trouvaille(s)")
-sys.exit(1 if trouve else 0)
+sys.exit(1 if trouve or n_temoin != 2 else 0)
 PY
 then echo "ÉCHEC"; echec=1; fi
 rm -rf "$tmp"
