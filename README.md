@@ -116,6 +116,7 @@ horodatage plus fin que le jour :
 
 ```bash
 git config filter.chemin-neutre.clean "python outils/chemin_neutre.py"
+git config filter.chemin-neutre.smudge cat
 git config filter.chemin-neutre.required true
 git config core.hooksPath outils/hooks
 ```

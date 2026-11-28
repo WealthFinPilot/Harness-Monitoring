@@ -9,7 +9,8 @@ jamais qu'une valeur neutre. Le contrôle C5 avant push reste le second garde-fo
 
 Activation (une fois par clone, la configuration de filtre n'est pas versionnée) :
     git config filter.chemin-neutre.clean "python outils/chemin_neutre.py"
-    git config filter.chemin-neutre.required true
+    git config filter.chemin-neutre.smudge cat      # requis avec required=true, sinon
+    git config filter.chemin-neutre.required true   # l'extraction du fichier échoue
 
 Lit l'entrée standard, écrit la sortie standard ; tout le reste du fichier passe à l'identique
 (octets et fins de ligne compris).
