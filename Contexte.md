@@ -314,3 +314,14 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   `PBI_DESKTOP_PATH` sur l'alias `PBIDesktopStore.exe` de la version Store (stable d'une mise à
   jour à l'autre), hors de tout dépôt. Aperçu et captures par `powerbi-report-author preview
   --host desktop` ; valeurs vérifiées en DAX par le MCP connecté à l'instance ouverte.
+- 2026-12-04 — Jalon 3 accepté (évaluateur : C1, C2, C4 PASS ; C3 constaté, valeurs vérifiées en
+  DAX dans Desktop), comme socle de données. Jugement de l'auteur : les pages servent un
+  vérificateur, pas un décideur ; pas de réponse à la question du titre, trop d'information, trop
+  peu de visuels. Les indicateurs d'analyse vont au moteur (harness), pas au rapport.
+- 2026-12-04 — Jalon 4 décidé, « Synthèse décisionnelle », à ouvrir dans une autre session : une
+  page de tuiles (question, réponse en une phrase, feu, action), les pages 1 à 3 en annexe ; critère
+  phare testé sur une personne non technique. À trancher à l'ouverture : décisions visées, classées
+  (agents, skills, barrières, erreurs avant / après le wiki, consommation) ; premier public
+  (l'auteur avec les vrais noms, en privé, ou la vitrine pseudonymisée) ; seuils des feux. Les
+  erreurs d'outils exigent un export v4 (relevé du harness et dates repères de ses changements).
+
