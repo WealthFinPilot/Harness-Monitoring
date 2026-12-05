@@ -330,4 +330,10 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   Poisson exactes, orange < 2,5 %, rouge < 0,15 %) ; poids validés : premier coup 75 %, 10
   demandes pour 10 sessions, tolérance de consommation 15 %. Le contrôle de fin de jalon se juge
   sur la forme de la répartition des issues, jamais sur un taux seul.
+- 2026-12-05 — Demandes de l'auteur sur la maquette : table « Maintenant » (date d'arrêt des
+  données, `genere_le`), seule référence de tout calcul de date, jamais la date du jour ; Pareto
+  sur la fenêtre active (4 semaines closes), par projet, type de sous-agent ou skill, car un
+  projet clos resterait en tête d'un cumul ; une icône par tuile. Habillage console sombre
+  (storytelling : on évalue le harness d'un LLM), robot en pixels original, pas la mascotte
+  officielle (marque d'Anthropic, dépôt public).
 
