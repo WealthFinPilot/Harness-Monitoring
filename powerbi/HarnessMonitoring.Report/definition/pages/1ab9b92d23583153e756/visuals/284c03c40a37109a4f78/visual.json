@@ -4,7 +4,7 @@
   "position": {
     "x": 32,
     "y": 120,
-    "width": 1856,
+    "width": 912,
     "height": 152,
     "z": 2000,
     "tabOrder": 2000
@@ -69,7 +69,8 @@
                 }
               },
               "queryRef": "Barrières.Barrières de session absente",
-              "nativeQueryRef": "Barrières de session absente"
+              "nativeQueryRef": "Barrières de session absente",
+              "displayName": "Session en cours"
             }
           ]
         }

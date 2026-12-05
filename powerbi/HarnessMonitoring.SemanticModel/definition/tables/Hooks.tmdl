@@ -35,7 +35,7 @@ table Hooks
 		lineageTag: f7a98151-d996-474d-bef0-ab811e639276
 
 	/// Décisions possibles du hook, pour un seul hook (colonne de tableau croisé sans hiérarchie de lignes).
-	measure 'Décision du hook' = SELECTEDVALUE ( Hooks[Décisions] )
+	measure 'Décision du hook' = IF ( HASONEVALUE ( Hooks[Hook] ), SELECTEDVALUE ( Hooks[Décisions] ) )
 		displayFolder: Inventaire
 		lineageTag: 5eaa653f-0184-479b-83aa-035371da566b
 
@@ -44,8 +44,8 @@ table Hooks
 		displayFolder: Inventaire
 		lineageTag: 23f3cbd5-bfa5-4f84-a6ea-cf1be1d326ec
 
-	/// « actif » ou « inactif », pour un seul hook.
-	measure 'État du hook' = SELECTEDVALUE ( Hooks[État] )
+	/// « actif » ou « inactif », pour un seul hook ; vide sur la ligne de total.
+	measure 'État du hook' = IF ( HASONEVALUE ( Hooks[Hook] ), SELECTEDVALUE ( Hooks[État] ) )
 		displayFolder: Inventaire
 		lineageTag: 436517c5-96a8-4cc9-9b7d-c5e09a22b2c3
 

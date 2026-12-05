@@ -310,3 +310,7 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   (performance par projet, évolution de la consommation des skills et des agents, dérives,
   évolution du wiki). Hors de ce dépôt public, qui reste en pseudonymes ; lieu à décider.
 - 2026-12-04 — Jalon 3 ouvert : `jalons/2026-12-04-iteration-3.md`.
+- 2026-12-04 — Pilotage de Desktop par Claude : variable d'environnement utilisateur Windows
+  `PBI_DESKTOP_PATH` sur l'alias `PBIDesktopStore.exe` de la version Store (stable d'une mise à
+  jour à l'autre), hors de tout dépôt. Aperçu et captures par `powerbi-report-author preview
+  --host desktop` ; valeurs vérifiées en DAX par le MCP connecté à l'instance ouverte.

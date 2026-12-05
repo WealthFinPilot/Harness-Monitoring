@@ -30,11 +30,22 @@ import generer_page_qualite as qualite  # noqa: E402
 NOM_PAGE = identifiant("page-barrieres")
 
 # Régions de la grille 12 × 12 des pages 1 et 2 : [colonne début, ligne début, colonne fin, ligne fin].
+# Règles en haut à droite : les quatre tableaux ont besoin de toute la hauteur restante pour
+# afficher chaque ligne sans défilement (8 catégories, 6 hooks, 3 décisions, plus en-tête et total).
 REGIONS = {
-    "header": (1, 1, 13, 2), "kpis": (1, 2, 13, 4),
-    "par_hook": (1, 4, 8, 9), "par_decision": (8, 4, 13, 6), "par_categorie": (8, 6, 13, 9),
-    "hebdo": (1, 9, 7, 13), "regles": (7, 9, 13, 13),
+    "header": (1, 1, 7, 2), "kpis": (1, 2, 7, 4), "regles": (7, 1, 13, 4),
+    "par_hook": (1, 4, 8, 9), "hebdo": (1, 9, 8, 13),
+    "par_decision": (8, 4, 13, 7), "par_categorie": (8, 7, 13, 13),
 }
+TAILLE_TABLEAU = "14D"  # 18 sur les pages 1 et 2 : à 18, les tableaux de cette page défilent
+
+
+def compact(visuel: dict) -> dict:
+    """Ramène le texte d'un tableau de la page 2 à TAILLE_TABLEAU (en-têtes, lignes, totaux)."""
+    for nom in ("columnHeaders", "rowHeaders", "values", "total"):
+        for bloc in visuel["objects"].get(nom, []):
+            bloc["properties"]["fontSize"] = lit(TAILLE_TABLEAU)
+    return visuel
 H, B, CH = "Hooks", "Barrières", "Collecte hebdo"
 
 
@@ -50,7 +61,10 @@ def rectangle(region: str) -> dict:
 def visuels() -> dict[str, dict]:
     """Les sept visuels de la page, clés = identifiants logiques. Titres et textes alternatifs
     sans apostrophe : ils sont écrits en littéraux PBIR délimités par des apostrophes."""
-    court, tableau = qualite.court, qualite.tableau
+    court = qualite.court
+
+    def tableau(*args) -> dict:
+        return compact(qualite.tableau(*args))
     v: dict[str, dict] = {}
     v["page3_titre"] = {"region": "header", "visualType": "textbox",
                         "objects": {"general": [{"properties": {"paragraphs": [
@@ -60,7 +74,7 @@ def visuels() -> dict[str, dict]:
                         "vco": conteneur(None, "Titre de la page", fond=False)}
 
     cartes = [mesure(H, "Hooks instrumentés"), mesure(H, "Hooks actifs à zéro"), mesure(B, "Événements"),
-              mesure(B, "Barrières de session absente")]
+              court(mesure(B, "Barrières de session absente"), "Session en cours")]
     v["page3_cartes"] = {"region": "kpis", "visualType": "cardVisual",
                          "query": {"queryState": {"Data": {"projections": cartes}}},
                          "objects": {"value": [{"properties": {"fontSize": lit("26D"), "fontColor": couleur(TEXTE)},
@@ -117,7 +131,7 @@ def visuels() -> dict[str, dict]:
               "« blocages ». Jours UTC ; projets et sessions pseudonymisés."]
     v["page3_regles"] = {"region": "regles", "visualType": "textbox",
                          "objects": {"general": [{"properties": {"paragraphs":
-                             [paragraphe(regles[0], "18px", gras=True)] + [paragraphe(t, "15px") for t in regles[1:]]}}]},
+                             [paragraphe(regles[0], "15px", gras=True)] + [paragraphe(t, "13px") for t in regles[1:]]}}]},
                          "vco": conteneur(None, "Quatre règles de lecture : catégorie et faux positifs, début de "
                                                 "collecte, calcul du taux, décisions et pseudonymisation")}
     return v
