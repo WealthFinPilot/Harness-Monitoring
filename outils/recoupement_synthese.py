@@ -172,6 +172,13 @@ def depuis_export(dossier: Path) -> dict[str, object]:
         part = par_projet[tete[0]] / sum(par_projet.values())
         out["Consommation : nombres de la phrase"] = [
             str(derniere.isocalendar()[1]), fr(c, 1), fr(100 * ratio), str(n_fen), str(n_fen), fr(100 * part)]
+        out["Consommation : chiffre clé"] = [fr(100 * ratio), fr(med, 1)]
+        semaine: dict[str, float] = defaultdict(float)
+        for s in sessions:
+            if close_fin - timedelta(days=6) <= s["j"] <= close_fin:
+                semaine[s["projet"]] += s["c"]
+        out["Consommation : projet en tête de la dernière semaine close"] = (
+            sorted(semaine.items(), key=lambda kv: (-kv[1], kv[0]))[0] if semaine else (None, None))
 
     # Tuile 2 : issue de chaque contrat évalué et non ouvert.
     passages: dict[str, list[tuple[int, str]]] = defaultdict(list)
@@ -210,6 +217,7 @@ def depuis_export(dossier: Path) -> dict[str, object]:
             motif = None if f1 == "vert" else ("premier_coup_bas" if p_bas < p_haut else "premier_coup_haut")
         out["Contrôle : feu, motif"] = (feu, motif)
         out["Contrôle : probabilité"] = proba
+        out["Contrôle : chiffre clé"] = [fr(100 * pc / n), fr(100 * float(p0)), str(tr), str(ac)]
         out["Contrôle : nombres de la phrase"] = (
             [str(n)] if feu == "vert" else
             [str(ac + tr), str(tr), str(ac)] if motif == "refus_non_corriges" else
@@ -231,6 +239,7 @@ def depuis_export(dossier: Path) -> dict[str, object]:
         out["Barrières : feu"] = feu
         out["Barrières : probabilité"] = proba
         taux = 10 * len(demandes) / exposees
+        out["Barrières : chiffre clé"] = [str(len(demandes)), str(exposees), fr(mu)]
         nombres = [fr(taux, 1), "10", fr(float(lam))]
         if feu != "vert":
             _, nb = sorted(Counter(b["hook"] for b in demandes).items(), key=lambda kv: (-kv[1], kv[0]))[0]
@@ -238,6 +247,7 @@ def depuis_export(dossier: Path) -> dict[str, object]:
         out["Barrières : nombres de la phrase"] = nombres
 
     out["Entretien : feu"] = "gris"
+    out["Entretien : chiffre clé"] = [fr(100 * float(r["entretien_plafond"]))]
 
     # Séries hebdomadaires, de la semaine du premier jour mesuré à celle de Maintenant.
     series: dict[tuple[str, str], tuple] = {}
@@ -281,7 +291,8 @@ def depuis_marts(dossier: Path) -> dict[str, object]:
                 "WHERE axe = ? ORDER BY rang", [axe]).fetchall()]
     t = {r[0]: r for r in con.execute(
         f"SELECT tuile, feu, motif, valeur, reference, probabilite, phrase, semaine, conso_m, "
-        f"premier_coup, apres_correction, tranche, indeterminee, demandes, effectif, attendues "
+        f"premier_coup, apres_correction, tranche, indeterminee, demandes, effectif, attendues, "
+        f"chiffre || ' ' || chiffre_detail, tete_semaine, tete_semaine_m "
         f"FROM {lit('fait_synthese')}").fetchall()}
     nombres = lambda phrase: NOMBRE.findall(phrase)  # noqa: E731
     c = t["consommation"]
@@ -289,19 +300,24 @@ def depuis_marts(dossier: Path) -> dict[str, object]:
     if c[1] != "gris":
         out["Consommation : semaine, valeur, médiane"] = (int(c[7][1:]), c[8], c[4])
         out["Consommation : nombres de la phrase"] = nombres(c[6])
+        out["Consommation : chiffre clé"] = nombres(c[16])
+        out["Consommation : projet en tête de la dernière semaine close"] = (c[17], c[18])
     k = t["controle"]
     out["Contrôle : issues (premier coup, après correction, tranché, indéterminé)"] = tuple(k[9:13])
     out["Contrôle : feu, motif"] = (k[1], k[2])
     if k[1] != "gris":
         out["Contrôle : probabilité"] = k[5]
         out["Contrôle : nombres de la phrase"] = nombres(k[6])
+        out["Contrôle : chiffre clé"] = nombres(k[16])
     b = t["barrieres"]
     out["Barrières : demandes, sessions, attendues"] = (b[13], b[14], b[15])
     out["Barrières : feu"] = b[1]
     if b[1] != "gris":
         out["Barrières : probabilité"] = b[5]
         out["Barrières : nombres de la phrase"] = nombres(b[6])
+        out["Barrières : chiffre clé"] = nombres(b[16])
     out["Entretien : feu"] = t["entretien"][1]
+    out["Entretien : chiffre clé"] = nombres(t["entretien"][16])
     out["Séries hebdomadaires"] = {
         (serie, sem): (int(v) if v is not None and serie in ("sessions", "projets_80") else v, p)
         for serie, sem, v, p in con.execute(

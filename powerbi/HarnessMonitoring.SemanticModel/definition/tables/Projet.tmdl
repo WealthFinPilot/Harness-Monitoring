@@ -9,6 +9,14 @@ table Projet
 		summarizeBy: none
 		sourceColumn: projet
 
+	/// Nom affiché : nom réel du projet s'il figure dans le fichier privé de correspondance (table Noms réels), pseudonyme sinon.
+	column 'Nom affiché' =
+			VAR n = MAXX ( FILTER ( 'Noms réels', 'Noms réels'[pseudonyme] = Projet[Projet] ), 'Noms réels'[nom] )
+			RETURN IF ( ISBLANK ( n ) || TRIM ( n ) = "", Projet[Projet], n )
+		dataType: string
+		lineageTag: 30080c27-f53f-4455-8be5-850eaa645f02
+		summarizeBy: none
+
 	partition dim_projet = m
 		mode: import
 		source =

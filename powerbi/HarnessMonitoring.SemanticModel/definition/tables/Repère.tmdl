@@ -1,0 +1,133 @@
+/// Date d'arrêt des données (genere_le de l'export) et bornes de temps qui en découlent, lues dans dim_maintenant.parquet : une seule ligne. Tout calcul de date du rapport s'y réfère, jamais la date du jour.
+table Repère
+	lineageTag: c55b8409-f7f1-44ea-a9bd-94708cd9fd16
+
+	/// Sous-titre des pages : « 4 décembre 2026, date d'arrêt des données ».
+	measure 'Date d''arrêt (texte)' = FORMAT ( MAX ( 'Repère'[Maintenant] ), "d mmmm yyyy", "fr-FR" ) & ", date d’arrêt des données"
+		displayFolder: Textes
+		lineageTag: 9a61adec-ae75-4ba0-951c-ea413589762a
+
+	/// Bornes de la fenêtre active, pour le sous-titre du Pareto : semaines ISO et dates.
+	measure 'Fenêtre active (texte)' =
+			VAR deb = MAX ( 'Repère'[Début de la fenêtre] )
+			VAR fin = MAX ( 'Repère'[Fin de la fenêtre] )
+			RETURN
+				"Semaines " & FORMAT ( WEEKNUM ( deb, 21 ), "0" ) & " à " & FORMAT ( WEEKNUM ( fin, 21 ), "0" )
+					& " (" & FORMAT ( deb, "d mmm", "fr-FR" ) & " → " & FORMAT ( fin, "d mmm yyyy", "fr-FR" ) & ")"
+		displayFolder: Textes
+		lineageTag: ffb3c6a4-406d-4d96-8ea8-23b34090c433
+
+	/// Robot du terminal de Claude Code (Clay), devant le titre de chaque page.
+	measure 'Robot Claude Code' = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='54' height='34' viewBox='1 0 16 10' shape-rendering='crispEdges' fill='%23D97757'><rect x='3' y='0' width='12' height='2'/><rect x='3' y='2' width='2' height='2'/><rect x='6' y='2' width='6' height='2'/><rect x='13' y='2' width='2' height='2'/><rect x='1' y='4' width='16' height='2'/><rect x='3' y='6' width='12' height='2'/><rect x='4' y='8' width='1' height='2'/><rect x='6' y='8' width='1' height='2'/><rect x='11' y='8' width='1' height='2'/><rect x='13' y='8' width='1' height='2'/></svg>"
+		displayFolder: Images
+		lineageTag: 8b950192-60dc-4b93-9990-ae3fc4a78b6e
+		dataCategory: ImageUrl
+
+	/// Les trois points de la barre de fenêtre de console (64 × 20).
+	measure 'Trois points de console' = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='20' viewBox='0 0 64 20'><circle cx='8' cy='10' r='7' fill='%23FF5F57'/><circle cx='30' cy='10' r='7' fill='%23FEBC2E'/><circle cx='52' cy='10' r='7' fill='%2328C840'/></svg>"
+		displayFolder: Images
+		lineageTag: f3ad9845-3fbc-4228-8643-613556d19c2d
+		dataCategory: ImageUrl
+
+	/// Date d'arrêt des données : genere_le de l'export, jour UTC.
+	column Maintenant
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c60a4d3c-6568-4380-9fa6-b24893a1bb7b
+		summarizeBy: none
+		sourceColumn: maintenant
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Semaine ISO de Maintenant (AAAA-Wss), jamais close.
+	column 'Semaine de Maintenant'
+		dataType: string
+		lineageTag: a105dc8e-7867-4114-ba45-c61c7bbdbae2
+		summarizeBy: none
+		sourceColumn: semaine_maintenant
+
+	/// Dernière semaine ISO entièrement écoulée à Maintenant.
+	column 'Dernière semaine close'
+		dataType: string
+		lineageTag: 9c087d6d-1810-49f9-875f-3a9bb96e717e
+		summarizeBy: none
+		sourceColumn: derniere_semaine_close
+
+	/// Lundi de la dernière semaine close.
+	column 'Début de la dernière semaine close'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 4dbcab54-9b91-444d-bd1b-23df2a0d8a58
+		summarizeBy: none
+		sourceColumn: derniere_close_debut
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Dimanche de la dernière semaine close.
+	column 'Fin de la dernière semaine close'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c2164588-3684-40e8-871b-ec72b05d318b
+		summarizeBy: none
+		sourceColumn: derniere_close_fin
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Premier jour de la fenêtre active (les dernières semaines closes).
+	column 'Début de la fenêtre'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 0158feee-512b-4506-b9b9-a50d81d7b0aa
+		summarizeBy: none
+		sourceColumn: fenetre_debut
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Dernier jour de la fenêtre active : la fin de la dernière semaine close.
+	column 'Fin de la fenêtre'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: f723e821-633b-4f2c-97f0-8d47774400de
+		summarizeBy: none
+		sourceColumn: fenetre_fin
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Nombre de semaines closes de la fenêtre active (réglage du seed).
+	column 'Semaines de la fenêtre'
+		dataType: int64
+		formatString: 0
+		lineageTag: a1458a92-ae48-45b7-b1ce-133911a775ed
+		summarizeBy: none
+		sourceColumn: fenetre_semaines
+
+	/// Premier jour mesuré : rien n'existe avant.
+	column 'Début de la mesure'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 98c4b966-57d3-4af2-8420-3e3af3816471
+		summarizeBy: none
+		sourceColumn: periode_debut
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Premier jour de collecte des barrières.
+	column 'Barrières depuis'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 4b6a36cf-0217-4448-a235-8b116e79f809
+		summarizeBy: none
+		sourceColumn: barrieres_depuis
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_maintenant = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "dim_maintenant.parquet")),
+					Colonnes = Table.SelectColumns(Source, {"maintenant", "semaine_maintenant", "derniere_semaine_close", "derniere_close_debut", "derniere_close_fin", "fenetre_debut", "fenetre_fin", "fenetre_semaines", "periode_debut", "barrieres_depuis"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"maintenant", type date}, {"semaine_maintenant", type text}, {"derniere_semaine_close", type text}, {"derniere_close_debut", type date}, {"derniere_close_fin", type date}, {"fenetre_debut", type date}, {"fenetre_fin", type date}, {"fenetre_semaines", Int64.Type}, {"periode_debut", type date}, {"barrieres_depuis", type date}})
+				in
+					Types
+

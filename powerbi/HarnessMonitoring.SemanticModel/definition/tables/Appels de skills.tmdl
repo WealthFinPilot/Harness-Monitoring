@@ -1,0 +1,57 @@
+/// Appels de skills par session, lus dans fait_skills.parquet. L'export ne porte pas de coût par skill : seulement des appels.
+table 'Appels de skills'
+	lineageTag: 8d829bfb-fc80-4ab3-9e9e-a1ca94a5cec1
+
+	/// Appels de skills.
+	measure 'Appels de skill' = SUM ( 'Appels de skills'[appels] )
+		formatString: #,##0
+		lineageTag: b8f3cd13-b961-47d0-8d67-bcb22a9dc333
+
+	column session
+		dataType: string
+		isHidden
+		lineageTag: fdcd1f4e-3e68-4d07-9e98-0ef8edfb6b28
+		summarizeBy: none
+		sourceColumn: session
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: d4445923-a663-40ff-9434-cf8627984522
+		summarizeBy: none
+		sourceColumn: projet
+
+	column jour
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 93d7706a-33c0-4e1a-9af1-a301639781c8
+		summarizeBy: none
+		sourceColumn: jour
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Nom du skill.
+	column Skill
+		dataType: string
+		lineageTag: 5b62aa7c-0615-4f9f-8f88-f386d26c660d
+		summarizeBy: none
+		sourceColumn: skill
+
+	column appels
+		dataType: int64
+		isHidden
+		lineageTag: ef15c88a-6e02-4274-90b6-27f2db3385d6
+		summarizeBy: none
+		sourceColumn: appels
+
+	partition fait_skills = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_skills.parquet")),
+					Colonnes = Table.SelectColumns(Source, {"session", "projet", "jour", "skill", "appels"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"session", type text}, {"projet", type text}, {"jour", type date}, {"skill", type text}, {"appels", Int64.Type}})
+				in
+					Types
+

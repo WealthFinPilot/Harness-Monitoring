@@ -244,6 +244,14 @@ models:
         data_tests: [not_null]
       - name: action
         data_tests: [not_null]
+      - name: chiffre
+        description: Chiffre clé affiché en gros dans la tuile ; « — » quand le feu est gris.
+        data_tests: [not_null]
+      - name: chiffre_detail
+        description: Précision du chiffre clé (référence, cible, effectif).
+        data_tests: [not_null]
+      - name: tete_semaine
+        description: Projet le plus consommateur de la dernière semaine close (tuile consommation).
 
   - name: fait_synthese_semaine
     description: >

@@ -1,0 +1,550 @@
+/// Une ligne par tuile de la page Synthèse, lue dans fait_synthese.parquet : question, feu, phrase-réponse, règle, action et les nombres de la tuile. Feux et phrases sont calculés en amont (dbt) ; le rapport ne fait que les afficher. Chaque visuel de tuile filtre Tuile ; les mesures ci-dessous lisent la tuile courante.
+///
+/// Images SVG : dessinées à leur taille d'affichage (en pixels, canevas 1920 × 1080), la même que celle des visuels écrits par outils/generer_page_synthese.py ; changer l'une impose de changer l'autre.
+table Synthèse
+	lineageTag: e9c4b2f5-c948-4a88-8147-a24ecbc73027
+
+	/// Question de la tuile, telle que le mart l'écrit, avec espaces insécables avant ? % : ; et traits d'union insécables dans « -t-il ».
+	measure 'Question de la tuile' = SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( 'Synthèse'[Question] ), "-t-", UNICHAR ( 8209 ) & "t" & UNICHAR ( 8209 ) ), " ?", UNICHAR ( 160 ) & "?" ), " %", UNICHAR ( 160 ) & "%" ), " :", UNICHAR ( 160 ) & ":" ), " ;", UNICHAR ( 160 ) & ";" )
+		displayFolder: Textes
+		lineageTag: ac5c8bc2-6296-4e53-8734-e9c7d896e50a
+
+	/// Phrase-réponse du mart, espaces insécables avant ? % : ; (pas de signe seul en début de ligne). Un pseudonyme de projet y est remplacé par son nom affiché (nom réel s'il est connu, sinon le pseudonyme).
+	measure Réponse =
+			VAR phrase = SELECTEDVALUE ( 'Synthèse'[Phrase] )
+			VAR pseudo = SELECTEDVALUE ( 'Synthèse'[Élément principal] )
+			VAR nom = IF ( NOT ISBLANK ( pseudo ), LOOKUPVALUE ( Projet[Nom affiché], Projet[Projet], pseudo ) )
+			VAR texte = IF ( NOT ISBLANK ( nom ) && nom <> pseudo, SUBSTITUTE ( phrase, pseudo, nom ), phrase )
+			RETURN SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( texte, " ?", UNICHAR ( 160 ) & "?" ), " %", UNICHAR ( 160 ) & "%" ), " :", UNICHAR ( 160 ) & ":" ), " ;", UNICHAR ( 160 ) & ";" )
+		displayFolder: Textes
+		lineageTag: 62e3395d-17e2-49cc-846c-4f00bee651da
+
+	/// « Règle : … », règle du feu écrite par le mart à partir du seed des poids.
+	measure 'Règle du feu' =
+			VAR r = SELECTEDVALUE ( 'Synthèse'[Règle] )
+			RETURN IF ( NOT ISBLANK ( r ), SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( "Règle : " & LOWER ( LEFT ( r, 1 ) ) & MID ( r, 2, LEN ( r ) ), " ?", UNICHAR ( 160 ) & "?" ), " %", UNICHAR ( 160 ) & "%" ), " :", UNICHAR ( 160 ) & ":" ), " ;", UNICHAR ( 160 ) & ";" ) )
+		displayFolder: Textes
+		lineageTag: b6843151-9ef4-4802-84b2-15e5cdb66525
+
+	/// « Action : … », libellé du seed des actions pour ce feu.
+	measure 'Action attendue' =
+			VAR a = SELECTEDVALUE ( 'Synthèse'[Action] )
+			RETURN IF ( NOT ISBLANK ( a ), SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( "Action : " & LOWER ( LEFT ( a, 1 ) ) & MID ( a, 2, LEN ( a ) ), " ?", UNICHAR ( 160 ) & "?" ), " %", UNICHAR ( 160 ) & "%" ), " :", UNICHAR ( 160 ) & ":" ), " ;", UNICHAR ( 160 ) & ";" ) )
+		displayFolder: Textes
+		lineageTag: 8d19e628-a60e-4db6-b781-ad124faef7e5
+
+	/// Statut en mots : vert « Sous contrôle » (rien d'anormal détectable), orange « À surveiller », rouge « Action requise », gris « Non mesurable ».
+	measure 'Statut du feu' =
+			SWITCH (
+				SELECTEDVALUE ( 'Synthèse'[Feu] ),
+				"vert", "Sous contrôle",
+				"orange", "À surveiller",
+				"rouge", "Action requise",
+				"gris", "Non mesurable"
+			)
+		displayFolder: Textes
+		lineageTag: 6553897d-4d58-49b4-ac73-4cdfebc7dc38
+
+	/// Lien de la tuile vers sa page ; la tuile grise sans page le dit.
+	measure 'Lien de la tuile' = IF ( SELECTEDVALUE ( 'Synthèse'[Tuile] ) = "entretien", "Pas de détail tant que la donnée manque", "Voir le détail →" )
+		displayFolder: Textes
+		lineageTag: 63b791e4-70de-4762-86cc-53c58cafb7b7
+
+	/// Projet le plus consommateur de la dernière semaine close, avec sa consommation (nom affiché).
+	measure 'Projet en tête (semaine close)' =
+			VAR pseudo = CALCULATE ( SELECTEDVALUE ( 'Synthèse'[Projet en tête de la semaine] ), 'Synthèse'[Tuile] = "consommation" )
+			VAR conso = CALCULATE ( SELECTEDVALUE ( 'Synthèse'[Consommation du projet en tête] ), 'Synthèse'[Tuile] = "consommation" )
+			VAR nom = LOOKUPVALUE ( Projet[Nom affiché], Projet[Projet], pseudo )
+			RETURN IF ( NOT ISBLANK ( pseudo ), COALESCE ( nom, pseudo ) & " · " & FORMAT ( conso, "0.0", "fr-FR" ) & " M" )
+		displayFolder: Textes
+		lineageTag: 696b474f-6157-43e1-aec5-7dcca93121e9
+
+	/// Couleur d'état du feu (pastille, bandeau de tuile) ; seuls les feux portent une couleur de signal.
+	measure 'Couleur du feu' =
+			SWITCH (
+				SELECTEDVALUE ( 'Synthèse'[Feu] ),
+				"vert", "#0AAC23",
+				"orange", "#D29922",
+				"rouge", "#DC3C3D",
+				"#87867F"
+			)
+		displayFolder: Couleurs
+		lineageTag: 980de406-3ce0-42b4-ac4b-dcd5f6a32d09
+
+	/// Fond de l'encadré d'action : teinté quand le feu demande d'agir.
+	measure 'Fond de l''action' =
+			SWITCH (
+				SELECTEDVALUE ( 'Synthèse'[Feu] ),
+				"rouge", "#3A1F1E",
+				"orange", "#3A3020",
+				"#141413"
+			)
+		displayFolder: Couleurs
+		lineageTag: 95c54a47-dbde-4be7-88bb-82f0c2906f7d
+
+	/// Fond de la tuile (438 × 876) : carte gris chaud, bandeau supérieur à la couleur du feu.
+	measure 'Fond de tuile' =
+			VAR c = [Couleur du feu]
+			VAR svg = "<svg xmlns='http://www.w3.org/2000/svg' width='438' height='876' viewBox='0 0 438 876' preserveAspectRatio='none'><clipPath id='c'><rect width='438' height='876' rx='10'/></clipPath><g clip-path='url(#c)'><rect width='438' height='876' fill='#1F1E1D'/><rect width='438' height='7' fill='" & c & "'/></g></svg>"
+			RETURN IF ( HASONEVALUE ( 'Synthèse'[Tuile] ), "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" ) )
+		displayFolder: Images
+		lineageTag: c669fb46-d2be-4c9d-85fc-0a14ecbdf47e
+		dataCategory: ImageUrl
+
+	/// En-tête de la tuile (386 × 58) : icône du thème en Ivory sur gris chaud, libellé en blanc.
+	measure 'En-tête de tuile' =
+			VAR t = SELECTEDVALUE ( 'Synthèse'[Tuile] )
+			VAR icone =
+				SWITCH (
+					t,
+					"consommation", "<path d='M4 16a8 8 0 1 1 16 0'/><path d='M12 16l4-5'/><circle cx='12' cy='16' r='1.5'/>",
+					"controle", "<circle cx='10.5' cy='10.5' r='6'/><path d='M15 15l5 5'/><path d='M8 10.5l2 2 3.5-4'/>",
+					"barrieres", "<path d='M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z'/><path d='M9 12h6'/>",
+					"entretien", "<path d='M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z'/>"
+				)
+			VAR libelle = UPPER ( SELECTEDVALUE ( 'Synthèse'[Libellé] ) )
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='386' height='58' viewBox='0 0 386 58'>"
+					& "<rect width='58' height='58' rx='12' fill='#30302E'/>"
+					& "<g transform='translate(12.2 12.2) scale(1.4)' fill='none' stroke='#FAF9F5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>" & icone & "</g>"
+					& "<text x='76' y='36' font-family='Consolas, monospace' font-size='18' font-weight='600' letter-spacing='0.7' fill='#FFFFFF'>" & libelle & "</text>"
+					& "</svg>"
+			RETURN IF ( NOT ISBLANK ( t ), "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" ) )
+		displayFolder: Images
+		lineageTag: a38acdb7-519a-48cc-9440-3be4589a91f1
+		dataCategory: ImageUrl
+
+	/// Pastille du feu (386 × 28) : symbole et statut en mots, jamais la couleur seule.
+	measure 'Badge du feu' =
+			VAR feu = SELECTEDVALUE ( 'Synthèse'[Feu] )
+			VAR alerte = "<path d='M10 5v6' stroke='#fff' stroke-width='2.4' stroke-linecap='round'/><circle cx='10' cy='14.5' r='1.4' fill='#fff'/>"
+			VAR symbole =
+				SWITCH (
+					feu,
+					"vert", "<circle cx='10' cy='10' r='9' fill='#0AAC23'/><path d='M5.5 10.5l3 3 6-6.5' stroke='#fff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/>",
+					"orange", "<circle cx='10' cy='10' r='9' fill='#D29922'/>" & alerte,
+					"rouge", "<circle cx='10' cy='10' r='9' fill='#DC3C3D'/>" & alerte,
+					"<circle cx='10' cy='10' r='8' fill='none' stroke='#87867F' stroke-width='2'/><path d='M6 10h8' stroke='#87867F' stroke-width='2.2' stroke-linecap='round'/>"
+				)
+			VAR couleurTexte = SWITCH ( feu, "vert", "#3FB950", "orange", "#E3B341", "rouge", "#F85149", "#C2C0B6" )
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='386' height='28' viewBox='0 0 386 28'>"
+					& "<g transform='translate(1 2) scale(1.2)'>" & symbole & "</g>"
+					& "<text x='34' y='20' font-family='Segoe UI, sans-serif' font-size='17' font-weight='600' fill='" & couleurTexte & "'>" & [Statut du feu] & "</text>"
+					& "</svg>"
+			RETURN IF ( NOT ISBLANK ( feu ), "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" ) )
+		displayFolder: Images
+		lineageTag: 3159adaa-25e7-4ab3-8100-ce0d1eb503eb
+		dataCategory: ImageUrl
+
+	/// Chiffre clé, sa précision et la tendance de la tuile (386 × 250). Consommation : courbe hebdomadaire, tirets pour les semaines partielles et pour la médiane de référence. Contrôle : répartition des issues et repère de la cible. Barrières : demandes par hook et repère du nombre attendu. Entretien : cadre vide, la donnée manque.
+	measure 'Graphique de la tuile' =
+			VAR t = SELECTEDVALUE ( 'Synthèse'[Tuile] )
+			VAR W = 386
+			VAR gris = SELECTEDVALUE ( 'Synthèse'[Feu] ) = "gris"
+			VAR parts = SUBSTITUTE ( SELECTEDVALUE ( 'Synthèse'[Précision du chiffre] ), " · ", "|" )
+			VAR nParts = PATHLENGTH ( parts )
+			VAR tete =
+				"<text x='0' y='54' font-size='50' font-weight='600' fill='" & IF ( gris, "#87867F", "#FAF9F5" ) & "'>"
+					& SELECTEDVALUE ( 'Synthèse'[Chiffre] ) & "</text>"
+					& CONCATENATEX (
+						GENERATESERIES ( 1, nParts ),
+						"<text x='150' y='" & FORMAT ( 37 + 19 * ( [Value] - ( nParts + 1 ) / 2 ), "0.0", "en-US" )
+							& "' font-size='15' fill='#9C9A92'>"
+							& SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( PATHITEM ( parts, [Value] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+							& "</text>",
+						"",
+						[Value], ASC
+					)
+			-- Tuile 1 : consommation hebdomadaire.
+			VAR serie = FILTER ( ALL ( 'Séries hebdomadaires' ), 'Séries hebdomadaires'[Série] = "consommation" )
+			VAR nb = COUNTROWS ( serie )
+			VAR mediane = SELECTEDVALUE ( 'Synthèse'[Référence] )
+			VAR haut = MAX ( MAXX ( serie, 'Séries hebdomadaires'[valeur] ), mediane ) * 1.1
+			VAR sem_close = MAX ( 'Repère'[Dernière semaine close] )
+			VAR courante = MAX ( 'Repère'[Semaine de Maintenant] )
+			VAR pts =
+				ADDCOLUMNS (
+					serie,
+					"@x", ( RANKX ( serie, 'Séries hebdomadaires'[Début de semaine], , ASC ) - 1 ) * ( W - 12 ) / MAX ( nb - 1, 1 ) + 6,
+					"@y", 194 - DIVIDE ( 'Séries hebdomadaires'[valeur], haut ) * 108
+				)
+			VAR toutes = CONCATENATEX ( pts, FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Séries hebdomadaires'[Début de semaine], ASC )
+			VAR pleines = CONCATENATEX ( FILTER ( pts, NOT 'Séries hebdomadaires'[Partielle] ), FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Séries hebdomadaires'[Début de semaine], ASC )
+			VAR yMed = FORMAT ( 194 - DIVIDE ( mediane, haut ) * 108, "0.0", "en-US" )
+			VAR point = FILTER ( pts, 'Séries hebdomadaires'[Semaine ISO] = sem_close )
+			VAR premiere = MINX ( serie, 'Séries hebdomadaires'[Semaine ISO] )
+			VAR derniere = MAXX ( serie, 'Séries hebdomadaires'[Semaine ISO] )
+			VAR courbe =
+				IF ( NOT ISBLANK ( mediane ), "<line x1='0' y1='" & yMed & "' x2='" & W & "' y2='" & yMed & "' stroke='#87867F' stroke-width='1.2' stroke-dasharray='5 5'/>" )
+					& "<polyline points='" & toutes & "' fill='none' stroke='#D97757' stroke-width='2.4' stroke-dasharray='4 4'/>"
+					& "<polyline points='" & pleines & "' fill='none' stroke='#D97757' stroke-width='2.4' stroke-linejoin='round'/>"
+					& IF ( NOT ISEMPTY ( point ), "<circle cx='" & FORMAT ( MAXX ( point, [@x] ), "0.0", "en-US" ) & "' cy='" & FORMAT ( MAXX ( point, [@y] ), "0.0", "en-US" ) & "' r='5' fill='#D97757'/>" )
+					& "<text x='0' y='222' font-size='14' fill='#9C9A92'>S" & RIGHT ( premiere, 2 ) & "</text>"
+					& IF ( NOT ISBLANK ( mediane ), "<text x='" & W / 2 & "' y='222' font-size='14' fill='#9C9A92' text-anchor='middle'>médiane - - -</text>" )
+					& "<text x='" & W & "' y='222' font-size='14' fill='#9C9A92' text-anchor='end'>S" & RIGHT ( sem_close, 2 )
+					& IF ( derniere = courante, " · S" & RIGHT ( courante, 2 ) & " en cours" ) & "</text>"
+			-- Tuiles 2 et 3 : barre segmentée, repère en tirets, légende à gauche.
+			VAR pc = SELECTEDVALUE ( 'Synthèse'[Du premier coup] )
+			VAR ac = SELECTEDVALUE ( 'Synthèse'[Après correction] )
+			VAR tr = SELECTEDVALUE ( 'Synthèse'[Tranchés] )
+			VAR issues =
+				FILTER (
+					{
+						( 1, pc, "#D97757", "#FFFFFF", "du premier coup" ),
+						( 2, ac, "#5B9AD9", "#0B0B0B", "après correction" ),
+						( 3, tr, "#E3DACC", "#141413", "tranchés par Sébastien" )
+					},
+					[Value2] > 0
+				)
+			VAR deb = MAX ( 'Repère'[Barrières depuis] )
+			VAR fin = MAX ( 'Repère'[Maintenant] )
+			VAR demandes = FILTER ( ALL ( 'Barrières' ), 'Barrières'[Décision] = "demande" && 'Barrières'[jour] >= deb && 'Barrières'[jour] <= fin )
+			VAR parHook = GROUPBY ( demandes, 'Barrières'[hook], "@n", SUMX ( CURRENTGROUP (), 1 ) )
+			VAR rangs =
+				ADDCOLUMNS (
+					parHook,
+					"@r",
+						VAR n0 = [@n]
+						VAR h0 = 'Barrières'[hook]
+						RETURN COUNTROWS ( FILTER ( parHook, [@n] > n0 || ( [@n] = n0 && 'Barrières'[hook] < h0 ) ) ) + 1
+				)
+			VAR nh = COUNTROWS ( rangs )
+			VAR hooks =
+				UNION (
+					SELECTCOLUMNS (
+						FILTER ( rangs, [@r] <= IF ( nh <= 3, 3, 2 ) ),
+						"Value1", [@r], "Value2", [@n],
+						"Value3", SWITCH ( [@r], 1, "#D97757", 2, "#5B9AD9", "#E3DACC" ),
+						"Value4", SWITCH ( [@r], 1, "#FFFFFF", 2, "#0B0B0B", "#141413" ),
+						"Value5", 'Barrières'[hook]
+					),
+					FILTER ( ROW ( "Value1", 3, "Value2", SUMX ( FILTER ( rangs, [@r] >= 3 ), [@n] ), "Value3", "#E3DACC", "Value4", "#141413", "Value5", "autres hooks" ), nh > 3 )
+				)
+			VAR segments = UNION ( FILTER ( issues, t = "controle" ), FILTER ( hooks, t = "barrieres" ) )
+			VAR total = SUMX ( segments, [Value2] )
+			VAR repere = IF ( t = "controle", SELECTEDVALUE ( 'Synthèse'[Référence] ) * total, SELECTEDVALUE ( 'Synthèse'[Attendues] ) )
+			VAR echelle = MAX ( total, repere )
+			VAR nSeg = COUNTROWS ( segments )
+			VAR utile = W * DIVIDE ( total, echelle ) - 2 * ( nSeg - 1 )
+			VAR places =
+				ADDCOLUMNS (
+					segments,
+					"@w", utile * DIVIDE ( [Value2], total ),
+					"@x",
+						VAR k = [Value1]
+						RETURN utile * DIVIDE ( SUMX ( FILTER ( segments, [Value1] < k ), [Value2] ), total ) + 2 * COUNTROWS ( FILTER ( segments, [Value1] < k ) )
+				)
+			VAR xRep = W * DIVIDE ( repere, echelle )
+			VAR barre =
+				CONCATENATEX (
+					places,
+					"<rect x='" & FORMAT ( [@x], "0.0", "en-US" ) & "' y='106' width='" & FORMAT ( [@w], "0.0", "en-US" ) & "' height='36' rx='4' fill='" & [Value3] & "'/>"
+						& IF ( [@w] >= 26, "<text x='" & FORMAT ( [@x] + 8, "0.0", "en-US" ) & "' y='130' font-size='15' font-weight='600' fill='" & [Value4] & "'>" & [Value2] & "</text>" ),
+					"",
+					[Value1], ASC
+				)
+					& "<line x1='" & FORMAT ( xRep, "0.0", "en-US" ) & "' y1='86' x2='" & FORMAT ( xRep, "0.0", "en-US" ) & "' y2='148' stroke='#FAF9F5' stroke-width='2' stroke-dasharray='4 3'/>"
+					& "<text x='" & FORMAT ( IF ( xRep > W - 70, xRep - 5, xRep + 5 ), "0.0", "en-US" ) & "' y='98' font-size='13' fill='#FAF9F5'" & IF ( xRep > W - 70, " text-anchor='end'" ) & ">"
+					& IF ( t = "controle", "cible", "attendu" ) & "</text>"
+					& CONCATENATEX (
+						places,
+						"<rect x='0' y='" & ( 164 + 24 * ( [Value1] - 1 ) ) & "' width='12' height='12' rx='2' fill='" & [Value3] & "'/>"
+							& "<text x='20' y='" & ( 175 + 24 * ( [Value1] - 1 ) ) & "' font-size='15' fill='#C2C0B6'>"
+							& SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [Value5], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>",
+						"",
+						[Value1], ASC
+					)
+			-- Tuile 4 : cadre vide.
+			VAR vide =
+				"<rect x='1' y='86' width='" & W - 2 & "' height='108' rx='6' fill='none' stroke='#3D3D3A' stroke-width='2' stroke-dasharray='6 5'/>"
+					& "<text x='" & W / 2 & "' y='145' font-size='15' fill='#9C9A92' text-anchor='middle'>Donnée absente de l’export</text>"
+			VAR corps =
+				SWITCH (
+					t,
+					"consommation", courbe,
+					"controle", IF ( total > 0, barre ),
+					"barrieres", IF ( total > 0, barre ),
+					vide
+				)
+			VAR svg = "<svg xmlns='http://www.w3.org/2000/svg' width='386' height='250' viewBox='0 0 386 250' font-family='Segoe UI, sans-serif'>" & tete & corps & "</svg>"
+			RETURN IF ( NOT ISBLANK ( t ), "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" ) )
+		displayFolder: Images
+		lineageTag: e045277e-b55d-4218-ae87-8ceef9c0d323
+		dataCategory: ImageUrl
+
+	/// Bilan des quatre feux en pastilles (640 × 40), aligné à droite dans l'en-tête de la Synthèse.
+	measure 'Bilan des feux' =
+			VAR t = ALL ( 'Synthèse' )
+			VAR nv = COUNTROWS ( FILTER ( t, 'Synthèse'[Feu] = "vert" ) ) + 0
+			VAR no = COUNTROWS ( FILTER ( t, 'Synthèse'[Feu] = "orange" ) ) + 0
+			VAR nr = COUNTROWS ( FILTER ( t, 'Synthèse'[Feu] = "rouge" ) ) + 0
+			VAR ng = COUNTROWS ( FILTER ( t, 'Synthèse'[Feu] = "gris" ) ) + 0
+			VAR lignes =
+				FILTER (
+					{
+						( 1, nv, "#0AAC23", nv & " sous contrôle" ),
+						( 2, no, "#D29922", no & " à surveiller" ),
+						( 3, nr, "#DC3C3D", nr & IF ( nr > 1, " actions requises", " action requise" ) ),
+						( 4, ng, "#87867F", ng & IF ( ng > 1, " non mesurables", " non mesurable" ) )
+					},
+					[Value2] > 0
+				)
+			VAR larges = ADDCOLUMNS ( lignes, "@w", LEN ( [Value4] ) * 8.2 + 40 )
+			VAR totalW = SUMX ( larges, [@w] ) + 10 * ( COUNTROWS ( larges ) - 1 )
+			VAR places =
+				ADDCOLUMNS (
+					larges,
+					"@x",
+						VAR k = [Value1]
+						RETURN 639 - totalW + SUMX ( FILTER ( larges, [Value1] < k ), [@w] ) + 10 * COUNTROWS ( FILTER ( larges, [Value1] < k ) )
+				)
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='640' height='40' viewBox='0 0 640 40' font-family='Segoe UI, sans-serif'>"
+					& CONCATENATEX (
+						places,
+						"<rect x='" & FORMAT ( [@x], "0.0", "en-US" ) & "' y='3' width='" & FORMAT ( [@w], "0.0", "en-US" ) & "' height='34' rx='17' fill='#1F1E1D' stroke='#3D3D3A'/>"
+							& "<circle cx='" & FORMAT ( [@x] + 17, "0.0", "en-US" ) & "' cy='20' r='5' fill='" & [Value3] & "'/>"
+							& "<text x='" & FORMAT ( [@x] + 29, "0.0", "en-US" ) & "' y='25' font-size='15' fill='#C2C0B6'>" & [Value4] & "</text>",
+						"",
+						[Value1], ASC
+					)
+					& "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 9e8a7447-fe91-48e2-966c-68e607ab7a55
+		dataCategory: ImageUrl
+
+	/// Clé de la tuile : consommation, controle, barrieres, entretien.
+	column Tuile
+		dataType: string
+		lineageTag: 247a3b76-5191-4354-9046-e162715fd3b6
+		summarizeBy: none
+		sourceColumn: tuile
+		sortByColumn: Ordre
+
+	/// Ordre d'affichage des tuiles.
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 65490dfa-1e52-48df-94b6-9e2f0074b14f
+		summarizeBy: none
+		sourceColumn: ordre
+
+	/// Libellé de la tuile, tel qu'affiché (Consommation, Contrôle, Barrières, Entretien).
+	column Libellé
+		dataType: string
+		lineageTag: 0702cbc9-e1ce-47b8-89f5-8676a0a65edb
+		summarizeBy: none
+		sourceColumn: libelle
+		sortByColumn: Ordre
+
+	/// Question à laquelle la tuile répond.
+	column Question
+		dataType: string
+		lineageTag: c60532d2-911a-4d50-937b-d0ba4d31c62a
+		summarizeBy: none
+		sourceColumn: question
+
+	/// vert, orange, rouge ou gris (non mesurable). Vert veut dire « rien d'anormal détectable », pas « bon ».
+	column Feu
+		dataType: string
+		lineageTag: 6298831a-aa82-4bfd-9d56-1db0b0dd7684
+		summarizeBy: none
+		sourceColumn: feu
+
+	/// Raison d'un feu non vert de la tuile Contrôle : premier_coup_bas, premier_coup_haut, refus_non_corriges.
+	column Motif
+		dataType: string
+		isHidden
+		lineageTag: f5bd0ca9-49a3-42df-8289-919a73d5ed44
+		summarizeBy: none
+		sourceColumn: motif
+
+	/// Valeur jugée par le feu : rapport à la médiane, part du premier coup, demandes pour 10 sessions.
+	column Valeur
+		dataType: double
+		isHidden
+		lineageTag: 2a68ed8a-ac1a-4c51-a8fe-21345c890bdb
+		summarizeBy: none
+		sourceColumn: valeur
+
+	/// Référence du feu : médiane (M), cible du premier coup, cible pour 10 sessions, plafond.
+	column Référence
+		dataType: double
+		isHidden
+		lineageTag: 738f2198-5f16-41d1-bd39-01385fb4cc5d
+		summarizeBy: none
+		sourceColumn: reference
+
+	/// Effectif du jugement : semaines closes couvertes, jalons contrôlés, sessions exposées.
+	column Effectif
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f3eee517-ecf9-4bc8-a54e-63047f024e3b
+		summarizeBy: none
+		sourceColumn: effectif
+
+	/// Probabilité d'un écart au moins aussi grand si la cible était tenue (loi exacte).
+	column Probabilité
+		dataType: double
+		isHidden
+		lineageTag: 5a46c00b-1832-4643-993a-fdc21ee82f29
+		summarizeBy: none
+		sourceColumn: probabilite
+
+	/// Phrase-réponse, construite par le mart (pseudonymes).
+	column Phrase
+		dataType: string
+		isHidden
+		lineageTag: bcc7fd44-fad2-4cf6-afb2-0f6cb276da10
+		summarizeBy: none
+		sourceColumn: phrase
+
+	/// Règle du feu, écrite par le mart à partir des poids du seed.
+	column Règle
+		dataType: string
+		isHidden
+		lineageTag: d2f83961-0051-4b4a-8a58-f3434b6116f9
+		summarizeBy: none
+		sourceColumn: regle
+
+	/// Semaine jugée par la tuile Consommation (Sss).
+	column Semaine
+		dataType: string
+		isHidden
+		lineageTag: 4f49bfff-4d8a-4182-97ca-cdc270e08d79
+		summarizeBy: none
+		sourceColumn: semaine
+
+	/// Consommation de la semaine jugée, en millions d'équivalents tokens d'entrée.
+	column 'Consommation de la semaine'
+		dataType: double
+		isHidden
+		lineageTag: eac9257d-66db-48e6-88bb-5890eb79ea24
+		summarizeBy: none
+		sourceColumn: conso_m
+
+	/// Projet en tête de la fenêtre active (tuile Consommation) ou hook le plus demandeur (tuile Barrières).
+	column 'Élément principal'
+		dataType: string
+		isHidden
+		lineageTag: ce47cc3f-297b-4ea9-b60a-c8b0b918c82a
+		summarizeBy: none
+		sourceColumn: element_principal
+
+	/// Part de l'élément principal.
+	column 'Part de l''élément principal'
+		dataType: double
+		isHidden
+		lineageTag: 6cafa512-9b9d-4f34-aa5b-cec44659de30
+		summarizeBy: none
+		sourceColumn: part_element_principal
+
+	/// Action attendue pour ce feu (seed des actions).
+	column Action
+		dataType: string
+		isHidden
+		lineageTag: 371a3c40-46ff-415c-bb4b-743a70331c42
+		summarizeBy: none
+		sourceColumn: action
+
+	/// Chiffre clé affiché en gros ; « — » quand le feu est gris.
+	column Chiffre
+		dataType: string
+		isHidden
+		lineageTag: 1b42f18b-1e5e-42a9-aefd-5e6df740f54e
+		summarizeBy: none
+		sourceColumn: chiffre
+
+	/// Précision du chiffre clé ; ses parties séparées par « · » vont chacune à la ligne.
+	column 'Précision du chiffre'
+		dataType: string
+		isHidden
+		lineageTag: 01394d74-fc85-464e-95e7-dc91822c7766
+		summarizeBy: none
+		sourceColumn: chiffre_detail
+
+	/// Projet le plus consommateur de la dernière semaine close (pseudonyme).
+	column 'Projet en tête de la semaine'
+		dataType: string
+		isHidden
+		lineageTag: b0bfcd67-4dc0-4c87-ac21-33f8efdca1a3
+		summarizeBy: none
+		sourceColumn: tete_semaine
+
+	/// Consommation de ce projet sur la dernière semaine close (M).
+	column 'Consommation du projet en tête'
+		dataType: double
+		isHidden
+		lineageTag: 1a665fe5-e03f-4511-b29d-7c8ff09f6979
+		summarizeBy: none
+		sourceColumn: tete_semaine_m
+
+	/// Contrats validés par l'évaluateur à la première relecture.
+	column 'Du premier coup'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 304eee65-5b0b-4172-ac64-252e7f92513b
+		summarizeBy: none
+		sourceColumn: premier_coup
+
+	/// Contrats refusés au moins une fois, puis acceptés par l'évaluateur.
+	column 'Après correction'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 64a510e5-0009-40db-83ab-8d6f87937e7e
+		summarizeBy: none
+		sourceColumn: apres_correction
+
+	/// Contrats refusés puis clos sur décision de Sébastien.
+	column Tranchés
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d9da99d5-d902-4c7b-873a-38abb7f8ad09
+		summarizeBy: none
+		sourceColumn: tranche
+
+	/// Contrats dont l'issue ne se lit pas (premier verdict perdu) : hors base du feu.
+	column Indéterminés
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1b02ad62-a719-4712-a5e2-909a285aaf75
+		summarizeBy: none
+		sourceColumn: indeterminee
+
+	/// Demandes de confirmation depuis le début de la collecte des barrières.
+	column Demandes
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9a2a05b8-fc0e-46f4-926d-b8dce468aa05
+		summarizeBy: none
+		sourceColumn: demandes
+
+	/// Demandes attendues à la cible pour les sessions exposées.
+	column Attendues
+		dataType: double
+		isHidden
+		lineageTag: 8f213517-6d9f-496e-8a23-285707571584
+		summarizeBy: none
+		sourceColumn: attendues
+
+	partition fait_synthese = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_synthese.parquet")),
+					Colonnes = Table.SelectColumns(Source, {"tuile", "ordre", "question", "feu", "motif", "valeur", "reference", "effectif", "probabilite", "phrase", "regle", "semaine", "conso_m", "element_principal", "part_element_principal", "action", "chiffre", "chiffre_detail", "tete_semaine", "tete_semaine_m", "premier_coup", "apres_correction", "tranche", "indeterminee", "demandes", "attendues"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"tuile", type text}, {"ordre", Int64.Type}, {"question", type text}, {"feu", type text}, {"motif", type text}, {"valeur", type number}, {"reference", type number}, {"effectif", Int64.Type}, {"probabilite", type number}, {"phrase", type text}, {"regle", type text}, {"semaine", type text}, {"conso_m", type number}, {"element_principal", type text}, {"part_element_principal", type number}, {"action", type text}, {"chiffre", type text}, {"chiffre_detail", type text}, {"tete_semaine", type text}, {"tete_semaine_m", type number}, {"premier_coup", Int64.Type}, {"apres_correction", Int64.Type}, {"tranche", Int64.Type}, {"indeterminee", Int64.Type}, {"demandes", Int64.Type}, {"attendues", type number}}),
+					// Libellé affiché de chaque tuile : présentation seulement, la clé reste « tuile ».
+					Libelles = Table.AddColumn(Types, "libelle", each Record.FieldOrDefault([consommation = "Consommation", controle = "Contrôle", barrieres = "Barrières", entretien = "Entretien"], [tuile], [tuile]), type text)
+				in
+					Libelles
+

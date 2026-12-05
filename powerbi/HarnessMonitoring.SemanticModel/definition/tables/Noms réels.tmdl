@@ -1,0 +1,30 @@
+/// Correspondance privée pseudonyme → nom réel, produite par le harness et rangée hors du dépôt ; lue par Power BI seul, depuis le paramètre « Fichier des noms réels » (CSV UTF-8, colonnes pseudonyme et nom). Fichier absent, illisible ou paramètre vide : table vide, et le rapport affiche les pseudonymes. Les données chargées vivent dans le cache du PBIP, exclu du dépôt.
+table 'Noms réels'
+	isHidden
+	lineageTag: cb6831b7-d7e9-4e73-8bc5-f3b2e4095999
+
+	column pseudonyme
+		dataType: string
+		isHidden
+		lineageTag: 565e4b25-be90-4320-8c26-727486be4952
+		summarizeBy: none
+		sourceColumn: pseudonyme
+
+	column nom
+		dataType: string
+		isHidden
+		lineageTag: f51fea02-32c4-4173-810e-d32235e2ceff
+		summarizeBy: none
+		sourceColumn: nom
+
+	partition noms_reels = m
+		mode: import
+		source =
+				let
+					Vide = #table(type table [pseudonyme = text, nom = text], {}),
+					// Table.Buffer force la lecture dans le try : sans lui, l'erreur d'un fichier absent sortirait plus tard, hors de portée du repli.
+					Lus = try Table.Buffer(Table.SelectColumns(Table.PromoteHeaders(Csv.Document(File.Contents(#"Fichier des noms réels"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]), {"pseudonyme", "nom"})) otherwise Vide,
+					Types = Table.TransformColumnTypes(Lus, {{"pseudonyme", type text}, {"nom", type text}})
+				in
+					Types
+

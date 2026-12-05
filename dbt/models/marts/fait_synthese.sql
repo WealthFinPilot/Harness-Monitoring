@@ -57,6 +57,17 @@ principal_fenetre as (
     select element, part from {{ ref('fait_pareto_fenetre') }} where axe = 'Projets' and rang = 1
 ),
 
+tete_semaine as (
+    -- Projet le plus consommateur de la dernière semaine close (question du lecteur de la tuile).
+    select s.projet, sum(s.cout_total_m) as conso_m
+    from {{ ref('fait_cout_sessions') }} as s
+    cross join m
+    where s.jour between m.derniere_close_debut and m.derniere_close_fin
+    group by s.projet
+    order by conso_m desc, s.projet
+    limit 1
+),
+
 tuile_conso as (
     select
         'consommation' as tuile,
@@ -83,10 +94,19 @@ tuile_conso as (
         'S' || strftime(c.lundi, '%V') as semaine,
         c.conso_m,
         p.element as element_principal,
-        p.part as part_element_principal
+        p.part as part_element_principal,
+        -- Chiffre clé de la tuile, en gros, et sa précision à droite.
+        case when c.semaines_couvertes < c.fenetre_semaines + 1 then '—'
+             else {{ fr('100 * c.conso_m / c.mediane_m') }} || ' %' end as chiffre,
+        case when c.semaines_couvertes < c.fenetre_semaines + 1 then
+            'il faut ' || (c.fenetre_semaines + 1) || ' semaines complètes'
+        else 'de la médiane (' || {{ fr('c.mediane_m', 1) }} || ' M)' end as chiffre_detail,
+        ts.projet as tete_semaine,
+        ts.conso_m as tete_semaine_m
     from conso as c
     cross join reglage as r
     left join principal_fenetre as p on true
+    left join tete_semaine as ts on true
 ),
 
 -- ── Tuile 2 : contrôle de fin de jalon ───────────────────────────────────────────────────────
@@ -182,6 +202,12 @@ tuile_controle as (
         cast(null as varchar),
         cast(null as double),
         cast(null as varchar),
+        cast(null as double),
+        case when n = 0 then '—' else {{ fr('100 * pc / n') }} || ' %' end,
+        case when n = 0 then 'aucun jalon contrôlé'
+             else 'validés du premier coup · cible ' || {{ fr('100 * cible_premier_coup') }} || ' % · '
+                  || tr || ' tranchés pour ' || ac || ' corrigés' end,
+        cast(null as varchar),
         cast(null as double)
     from controle
 ),
@@ -248,7 +274,12 @@ tuile_barrieres as (
         cast(null as varchar),
         cast(null as double),
         hook,
-        part_hook
+        part_hook,
+        case when sessions = 0 then '—' else cast(demandes as varchar) end,
+        case when sessions = 0 then 'aucune session depuis le début de la collecte'
+             else 'demandes pour ' || sessions || ' sessions · ' || {{ fr('attendues') }} || ' attendues' end,
+        cast(null as varchar),
+        cast(null as double)
     from barrieres
 ),
 
@@ -269,6 +300,10 @@ tuile_entretien as (
         'Jugé sur un mois complet, plafond de ' || {{ fr('100 * r.plafond') }} || ' %.',
         cast(null as varchar),
         cast(null as double),
+        cast(null as varchar),
+        cast(null as double),
+        '—',
+        'plafond : ' || {{ fr('100 * r.plafond') }} || ' % · de la consommation du mois',
         cast(null as varchar),
         cast(null as double)
     from reglage as r

@@ -50,3 +50,15 @@ relationship Barrières_projet_Projet_Projet
 relationship Barrières_jour_Calendrier_Jour
 	fromColumn: Barrières.jour
 	toColumn: Calendrier.Jour
+
+relationship 'Pareto de la fenêtre_projet_Projet_Projet'
+	fromColumn: 'Pareto de la fenêtre'.projet
+	toColumn: Projet.Projet
+
+relationship 'Appels de skills_projet_Projet_Projet'
+	fromColumn: 'Appels de skills'.projet
+	toColumn: Projet.Projet
+
+relationship 'Appels de skills_jour_Calendrier_Jour'
+	fromColumn: 'Appels de skills'.jour
+	toColumn: Calendrier.Jour

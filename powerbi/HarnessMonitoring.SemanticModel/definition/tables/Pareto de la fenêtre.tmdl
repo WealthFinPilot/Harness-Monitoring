@@ -1,0 +1,106 @@
+/// Classement de la fenêtre active (les dernières semaines closes, table Repère), lu dans fait_pareto_fenetre.parquet : projets et types de sous-agents par consommation, skills par appels. Jamais sur toute la période : un projet clos ne reste pas en tête parce qu'il a beaucoup consommé autrefois.
+table 'Pareto de la fenêtre'
+	lineageTag: e00075e2-7184-49fb-939a-bd4bf3062ec4
+
+	/// Valeur de l'élément sur la fenêtre active : M pour les projets et les sous-agents, appels pour les skills.
+	measure 'Valeur sur la fenêtre' = SUM ( 'Pareto de la fenêtre'[valeur] )
+		formatString: #,##0.0
+		lineageTag: c50f7725-472f-4d5b-b94a-803a3ff29764
+
+	/// Part cumulée de l'élément, du premier au courant (ligne du Pareto).
+	measure 'Part cumulée (Pareto)' = MAX ( 'Pareto de la fenêtre'[part_cumulee] )
+		formatString: 0 %
+		lineageTag: 4c1fc594-52c0-4818-a236-859cedf430eb
+
+	/// Repère des 80 % du Pareto.
+	measure 'Seuil des 80 %' = IF ( NOT ISBLANK ( [Valeur sur la fenêtre] ), 0.8 )
+		formatString: 0 %
+		lineageTag: 8da19026-576b-4cf5-bf01-5ecf7c79685d
+
+	/// Sous-titre du Pareto : axe choisi, unité et éléments qui font 80 %.
+	measure 'Sous-titre du Pareto' =
+			VAR axe = SELECTEDVALUE ( 'Pareto de la fenêtre'[Axe] )
+			VAR n = CALCULATE ( COUNTROWS ( 'Pareto de la fenêtre' ), 'Pareto de la fenêtre'[Dans les 80 %] = TRUE () )
+			VAR tous = COUNTROWS ( 'Pareto de la fenêtre' )
+			RETURN
+				IF (
+					NOT ISBLANK ( axe ),
+					n & " sur " & tous & " font 80 % · " & IF ( axe = "Skills", "en appels", "en millions d’équivalents tokens d’entrée" ) & " · " & [Fenêtre active (texte)]
+				)
+		lineageTag: 7a1069b9-fbc6-4caf-a5b2-dcd7534abbaf
+
+	/// Axe du classement : Projets, Types de sous-agents, Skills.
+	column Axe
+		dataType: string
+		lineageTag: 40ac6357-49ea-4c98-a94d-6ae70f05ef9c
+		summarizeBy: none
+		sourceColumn: axe
+
+	/// Élément classé (pseudonyme pour un projet).
+	column Élément
+		dataType: string
+		isHidden
+		lineageTag: ceda3647-6c5c-4820-93e7-b0e7d80284fa
+		summarizeBy: none
+		sourceColumn: element
+
+	/// Pseudonyme du projet, pour l'axe Projets seulement (clé vers Projet).
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: 9078471b-1699-4009-90de-ea8662f347b7
+		summarizeBy: none
+		sourceColumn: projet
+
+	column valeur
+		dataType: double
+		isHidden
+		lineageTag: bf745cc3-4661-40bd-b409-71dc38cad543
+		summarizeBy: none
+		sourceColumn: valeur
+
+	/// M ou appels.
+	column Unité
+		dataType: string
+		lineageTag: 91e51f63-9db0-47e4-bd16-3c0df9c12618
+		summarizeBy: none
+		sourceColumn: unite
+
+	/// Rang dans l'axe, 1 = plus grande valeur.
+	column Rang
+		dataType: int64
+		formatString: 0
+		lineageTag: ba1d2f31-f1ae-4e48-964e-6c8623c0661c
+		summarizeBy: none
+		sourceColumn: rang
+
+	column part_cumulee
+		dataType: double
+		isHidden
+		lineageTag: ec68f8e8-01be-465e-bf62-bfd8068b4bfa
+		summarizeBy: none
+		sourceColumn: part_cumulee
+
+	/// Vrai si l'élément est nécessaire pour atteindre 80 % de l'axe.
+	column 'Dans les 80 %'
+		dataType: boolean
+		lineageTag: fb2cccdc-2bbd-460e-b85e-710c9c70549e
+		summarizeBy: none
+		sourceColumn: dans_80
+
+	/// Libellé affiché : nom affiché du projet (réel s'il est connu) pour l'axe Projets, l'élément sinon. Les visuels le trient par valeur décroissante.
+	column Libellé = IF ( 'Pareto de la fenêtre'[Axe] = "Projets", COALESCE ( RELATED ( Projet[Nom affiché] ), 'Pareto de la fenêtre'[Élément] ), 'Pareto de la fenêtre'[Élément] )
+		dataType: string
+		lineageTag: 54bc31c2-36b7-46c2-b200-b90dbacfa851
+		summarizeBy: none
+
+	partition fait_pareto_fenetre = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_pareto_fenetre.parquet")),
+					Colonnes = Table.SelectColumns(Source, {"axe", "element", "projet", "valeur", "unite", "rang", "part_cumulee", "dans_80"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"axe", type text}, {"element", type text}, {"projet", type text}, {"valeur", type number}, {"unite", type text}, {"rang", Int64.Type}, {"part_cumulee", type number}, {"dans_80", type logical}})
+				in
+					Types
+

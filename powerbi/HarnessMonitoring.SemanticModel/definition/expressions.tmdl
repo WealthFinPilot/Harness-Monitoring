@@ -4,3 +4,8 @@ expression 'Dossier des marts' = "C:\chemin\vers\Harness-Monitoring\donnees\mart
 
 	annotation PBI_ResultType = Text
 
+/// Chemin du fichier privé de correspondance pseudonyme → nom réel (CSV UTF-8, colonnes pseudonyme et nom), rangé hors du dépôt. Vide dans le dépôt public : le rapport affiche alors les pseudonymes.
+expression 'Fichier des noms réels' = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: 69dc8194-278a-4364-8f6d-461a911cbf3e
+
+	annotation PBI_ResultType = Text

@@ -1,0 +1,128 @@
+/// Séries hebdomadaires de la synthèse et des pages thème, lues dans fait_synthese_semaine.parquet : une ligne par série et par semaine ISO. Une semaine partielle (début de collecte, semaine de Maintenant) se trace en tirets, jamais comme une semaine pleine.
+table 'Séries hebdomadaires'
+	lineageTag: c043f284-4b7d-4dc2-a35b-f7a040b44a19
+
+	/// Valeur de la série pour la semaine : M pour la consommation, compte pour les sessions et les projets à 80 %, part pour les sous-agents, taux pour 10 sessions pour les demandes.
+	measure 'Valeur hebdomadaire' = SUM ( 'Séries hebdomadaires'[valeur] )
+		formatString: #,##0.0
+		lineageTag: 85dfef40-61c0-4d99-8fdf-b968cdfd60c2
+
+	/// Valeur des seules semaines complètes (trait plein des courbes).
+	measure 'Valeur des semaines complètes' = CALCULATE ( SUM ( 'Séries hebdomadaires'[valeur] ), 'Séries hebdomadaires'[Partielle] = FALSE () )
+		formatString: #,##0.0
+		lineageTag: 2455793c-f5e3-401a-a41f-c194443d8e38
+
+	/// Mini-courbe d'une série (300 × 70), pour les cartes des pages thème : tirets pour les semaines partielles, point sur la dernière semaine close. La série vient du filtre du visuel.
+	measure 'Mini-courbe' =
+			VAR serie = FILTER ( 'Séries hebdomadaires', NOT ISBLANK ( 'Séries hebdomadaires'[valeur] ) )
+			VAR nb = COUNTROWS ( serie )
+			VAR haut = MAXX ( serie, 'Séries hebdomadaires'[valeur] ) * 1.1
+			VAR bas = MIN ( MINX ( serie, 'Séries hebdomadaires'[valeur] ), 0 )
+			VAR sem_close = MAX ( 'Repère'[Dernière semaine close] )
+			VAR pts =
+				ADDCOLUMNS (
+					serie,
+					"@x", ( RANKX ( serie, 'Séries hebdomadaires'[Début de semaine], , ASC ) - 1 ) * 288 / MAX ( nb - 1, 1 ) + 6,
+					"@y", 64 - DIVIDE ( 'Séries hebdomadaires'[valeur] - bas, haut - bas ) * 58
+				)
+			VAR toutes = CONCATENATEX ( pts, FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Séries hebdomadaires'[Début de semaine], ASC )
+			VAR pleines = CONCATENATEX ( FILTER ( pts, NOT 'Séries hebdomadaires'[Partielle] ), FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Séries hebdomadaires'[Début de semaine], ASC )
+			VAR point = FILTER ( pts, 'Séries hebdomadaires'[Semaine ISO] = sem_close )
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='300' height='70' viewBox='0 0 300 70'>"
+					& "<polyline points='" & toutes & "' fill='none' stroke='#D97757' stroke-width='2' stroke-dasharray='4 4'/>"
+					& "<polyline points='" & pleines & "' fill='none' stroke='#D97757' stroke-width='2' stroke-linejoin='round'/>"
+					& IF ( NOT ISEMPTY ( point ), "<circle cx='" & FORMAT ( MAXX ( point, [@x] ), "0.0", "en-US" ) & "' cy='" & FORMAT ( MAXX ( point, [@y] ), "0.0", "en-US" ) & "' r='4' fill='#D97757'/>" )
+					& "</svg>"
+			RETURN IF ( nb > 0, "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" ) )
+		lineageTag: 1681ffce-43cb-4b9e-afc9-e3d036b3085f
+		dataCategory: ImageUrl
+
+	/// Mini-courbe de la série consommation.
+	measure 'Mini-courbe consommation' = CALCULATE ( [Mini-courbe], 'Séries hebdomadaires'[Série] = "consommation" )
+		displayFolder: Mini-courbes
+		lineageTag: c754e278-4b08-4f83-9df9-e5ed86434322
+		dataCategory: ImageUrl
+
+	/// Mini-courbe de la série sessions.
+	measure 'Mini-courbe sessions' = CALCULATE ( [Mini-courbe], 'Séries hebdomadaires'[Série] = "sessions" )
+		displayFolder: Mini-courbes
+		lineageTag: df157903-77e8-4bbb-8d16-b3a60c4f5489
+		dataCategory: ImageUrl
+
+	/// Mini-courbe de la série part_sous_agents.
+	measure 'Mini-courbe part des sous-agents' = CALCULATE ( [Mini-courbe], 'Séries hebdomadaires'[Série] = "part_sous_agents" )
+		displayFolder: Mini-courbes
+		lineageTag: 2087cc0e-3b79-444d-9cbf-70e93f7e8b75
+		dataCategory: ImageUrl
+
+	/// Mini-courbe de la série projets_80.
+	measure 'Mini-courbe projets à 80 %' = CALCULATE ( [Mini-courbe], 'Séries hebdomadaires'[Série] = "projets_80" )
+		displayFolder: Mini-courbes
+		lineageTag: e8c2a5ba-8496-4ead-97d4-eb41a7fcd46b
+		dataCategory: ImageUrl
+
+	/// Mini-courbe de la série demandes_pour_10_sessions.
+	measure 'Mini-courbe demandes pour 10 sessions' = CALCULATE ( [Mini-courbe], 'Séries hebdomadaires'[Série] = "demandes_pour_10_sessions" )
+		displayFolder: Mini-courbes
+		lineageTag: da30779a-748c-4a4f-b165-95ee3d1e6833
+		dataCategory: ImageUrl
+
+	/// Semaine ISO (AAAA-Wss), du lundi au dimanche.
+	column 'Semaine ISO'
+		dataType: string
+		lineageTag: 2ed6bff3-9ae0-4d0f-93f5-b26befb09186
+		summarizeBy: none
+		sourceColumn: semaine_iso
+		sortByColumn: 'Début de semaine'
+
+	/// Libellé court de la semaine (S48), trié par date.
+	column 'Semaine (court)'
+		dataType: string
+		lineageTag: a99c8971-4470-4623-ade6-7761578f64fe
+		summarizeBy: none
+		sourceColumn: semaine_courte
+		sortByColumn: 'Début de semaine'
+
+	/// Lundi de la semaine ISO.
+	column 'Début de semaine'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 363b85f8-8ae5-40cd-8e28-028e8dae5095
+		summarizeBy: none
+		sourceColumn: debut_semaine
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// consommation, sessions, part_sous_agents, projets_80, demandes_pour_10_sessions.
+	column Série
+		dataType: string
+		lineageTag: ca706c47-3763-4b9b-9c12-fa744cfe406e
+		summarizeBy: none
+		sourceColumn: serie
+
+	column valeur
+		dataType: double
+		isHidden
+		lineageTag: 6bcdf116-0052-48dd-b74e-867eea5ba4cd
+		summarizeBy: none
+		sourceColumn: valeur
+
+	/// Vrai si la mesure ne couvre pas les 7 jours de la semaine.
+	column Partielle
+		dataType: boolean
+		lineageTag: e5a183c8-a3ee-452c-abb0-711e674affcf
+		summarizeBy: none
+		sourceColumn: partielle
+
+	partition fait_synthese_semaine = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_synthese_semaine.parquet")),
+					Colonnes = Table.SelectColumns(Source, {"semaine_iso", "debut_semaine", "serie", "valeur", "partielle"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"semaine_iso", type text}, {"debut_semaine", type date}, {"serie", type text}, {"valeur", type number}, {"partielle", type logical}}),
+					Court = Table.AddColumn(Types, "semaine_courte", each "S" & Text.End([semaine_iso], 2), type text)
+				in
+					Court
+

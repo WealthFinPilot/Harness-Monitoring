@@ -1,6 +1,6 @@
-"""Filtre git « clean » de expressions.tmdl : remplace la valeur du paramètre Power Query
-« Dossier des marts » par une valeur neutre au moment où git lit le fichier (git add, diff,
-status).
+"""Filtre git « clean » de expressions.tmdl : remplace la valeur des paramètres Power Query
+« Dossier des marts » et « Fichier des noms réels » par une valeur neutre au moment où git lit le
+fichier (git add, diff, status). Le second désigne un fichier privé rangé hors du dépôt.
 
 Pourquoi : Power BI Desktop n'admet pas de chemin relatif ; pour lire les Parquet, chaque
 lecteur règle ce paramètre sur son chemin local, et Desktop l'écrit en clair dans le TMDL à
@@ -33,9 +33,14 @@ NEUTRE = rb'"C:\chemin\vers\Harness-Monitoring\donnees\mart\"'
 MOTIF = re.compile(rb"^(expression 'Dossier des marts' = )\"[^\"\r\n]*\"", re.MULTILINE)
 
 
+MOTIF_NOMS = re.compile("^(expression 'Fichier des noms réels' = )\"[^\"\r\n]*\"".encode("utf-8"), re.MULTILINE)
+
+
 def neutraliser(contenu: bytes) -> bytes:
-    """Rend le contenu avec la valeur du paramètre remplacée par la valeur neutre."""
-    return MOTIF.sub(lambda m: m.group(1) + NEUTRE, contenu)
+    """Rend le contenu avec la valeur des paramètres remplacée par leur valeur neutre (vide pour
+    le fichier privé des noms réels : le rapport affiche alors les pseudonymes)."""
+    contenu = MOTIF.sub(lambda m: m.group(1) + NEUTRE, contenu)
+    return MOTIF_NOMS.sub(lambda m: m.group(1) + b'""', contenu)
 
 
 def localiser() -> None:
