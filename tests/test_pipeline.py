@@ -64,3 +64,24 @@ def test_recoupement_qualite_sans_ecart(execution):
     from outils.recoupement_qualite import main as recouper
     _, mart = execution
     assert recouper(["--export", str(V2), "--mart", str(mart)]) == 0
+
+
+def test_recoupement_barrieres_sans_ecart(execution):
+    """C2 du jalon 3 sur le synthétique : chaque indicateur de la page 3 est égal entre CSV et
+    Parquet."""
+    from outils.recoupement_barrieres import main as recouper
+    _, mart = execution
+    assert recouper(["--export", str(V2), "--mart", str(mart)]) == 0
+
+
+def test_hook_a_zero_et_grille_sans_semaine_avant_collecte(execution):
+    """barriere-suppression, actif et jamais déclenché, figure avec 0 ; confirmer-push, journalisé
+    depuis le dimanche 2026-11-01, commence à la semaine 2026-W44, partielle (1 jour)."""
+    _, mart = execution
+    hooks = duckdb.sql(f"SELECT hook, evenements FROM read_parquet('"
+                       f"{(mart / 'dim_hook.parquet').as_posix()}')").fetchall()
+    assert ("barriere-suppression", 0) in hooks
+    premiere = duckdb.sql(f"SELECT semaine_iso, jours_collectes, semaine_partielle FROM read_parquet('"
+                          f"{(mart / 'fait_collecte_semaine.parquet').as_posix()}') "
+                          f"WHERE hook = 'confirmer-push' ORDER BY debut_semaine LIMIT 1").fetchall()[0]
+    assert premiere == ("2026-W44", 1, True)

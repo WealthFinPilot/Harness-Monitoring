@@ -89,7 +89,7 @@ echo
 echo "== 4. Version et variante de l'export réel"
 git grep -n -E '"(version_schema|variante)"' HEAD -- donnees/export/export.json
 git grep -q '"variante": "public"' HEAD -- donnees/export/export.json || { echo "ÉCHEC"; echec=1; }
-git grep -q '"version_schema": 2' HEAD -- donnees/export/export.json || { echo "ÉCHEC"; echec=1; }
+git grep -q '"version_schema": 3' HEAD -- donnees/export/export.json || { echo "ÉCHEC"; echec=1; }
 
 echo
 echo "== 5. Noms de fichier de contrat dans les CSV de donnees/ (HEAD)"

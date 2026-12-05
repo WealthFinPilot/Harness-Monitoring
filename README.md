@@ -4,20 +4,23 @@ Un système de management de la qualité mesure ses processus : indicateurs, seu
 projet applique la même démarche à mon outil de travail, le *harness* Claude Code (la
 configuration de skills, sous-agents et hooks qui encadre mes sessions de développement).
 
-Deux questions traitées :
+Trois questions traitées :
 1. **Où part le coût d'usage ?** Par projet, par mécanisme (session principale contre
    sous-agents) et par famille de modèle (page 1).
 2. **L'évaluateur de jalon tient-il son rôle ?** Verdict au premier passage, cycles de correction
    par contrat, coût de l'évaluation, contrats clos par décision de l'auteur après un dernier refus,
    contrats jamais évalués ou introuvables (page 2).
+3. **Les barrières se déclenchent-elles ?** Événements par hook rapportés aux sessions exposées,
+   décision, catégorie, évolution par semaine ; un hook jamais déclenché s'affiche à zéro
+   (page 3).
 
-Les questions suivantes (les barrières se déclenchent-elles, la boucle d'amélioration reste-t-elle
-sous 2 % du coût mensuel) attendent une itération dédiée.
+La question suivante (l'entretien du harness reste-t-il sous 2 % du coût mensuel) attend une
+itération dédiée.
 
 ## Chaîne
 
 ```text
-export public pseudonymisé (9 CSV + export.json)
+export public pseudonymisé (10 CSV + export.json)
   → Python : ingestion rejouable dans DuckDB (pipeline/)
   → dbt : staging typé, marts du coût et de la qualité en étoile (dbt/)
   → Parquet (donnees/mart/)
@@ -32,7 +35,7 @@ dbt-duckdb, Power BI Desktop au format PBIP.
 ### Source
 
 Le seul fichier d'entrée est un export que le harness produit lui-même, en **variante publique** :
-le projet ne lit jamais les journaux ni les transcripts de Claude Code. Le schéma (version 2) est
+le projet ne lit jamais les journaux ni les transcripts de Claude Code. Le schéma (version 3) est
 le contrat de données ; l'ingestion refuse tout export dont `export.json` porte une autre version
 ou une autre variante.
 
@@ -44,10 +47,11 @@ ou une autre variante.
 | `outils.csv` | session × outil | appels (outils MCP regroupés par serveur) |
 | `skills.csv` | session × skill | invocations |
 | `verdicts.csv` | session × verdict | verdicts de l'évaluateur de jalon |
-| `barrieres.csv` | déclenchement | jour, hook, décision (bloque, demande, signale), outil, agent, projet |
+| `barrieres.csv` | déclenchement | jour, hook, décision (bloque, demande, signale), outil, agent, projet, session, identifiant d'événement, catégorie (liste fermée) |
+| `hooks.csv` | hook instrumenté | décisions possibles, début de journalisation, actif |
 | `evaluations.csv` | passage de l'évaluateur | session, contrat, rang du passage dans le contrat, verdict, coût, jour |
 | `contrats.csv` | contrat de jalon | projet, date d'ouverture, statut, nombre de modifications (approximatif) |
-| `export.json` | export | version et variante du schéma, date, effectifs, période |
+| `export.json` | export | version et variante du schéma, date, effectifs, période, début de collecte des barrières |
 
 ### Ce qui a été retiré avant publication
 
@@ -58,8 +62,8 @@ ou une autre variante.
   qui décrit le travail, n'est jamais publié.
 - **Temps au jour UTC** : aucune heure n'est publiée, l'horodatage exact dessinerait le rythme
   de travail.
-- **Retirés** : répertoires de travail, motifs des barrières (chemins de fichiers), toute valeur
-  détectée par un hook.
+- **Retirés** : répertoires de travail, motifs des barrières (chemins de fichiers, publiés
+  seulement traduits en catégorie fermée), toute valeur détectée par un hook.
 
 ### Unités et règles de lecture
 
@@ -79,19 +83,27 @@ ou une autre variante.
 - **Tout taux est affiché avec son effectif** (x / n) : sur 36 contrats évalués, un pourcentage
   seul ne se lit pas.
 - Une donnée absente est un champ vide, lu comme NULL, jamais comme zéro.
+- **Barrières** : chaque hook n'est mesuré qu'à partir de son début de journalisation (le
+  2026-11-26 au plus tôt) ; avant, rien n'est montré. Le taux de déclenchement rapporte les
+  événements d'un hook aux sessions commencées depuis ce début (« e / s », pour 10 sessions). La
+  catégorie dit quelle règle a déclenché, pas si le déclenchement était fondé : les faux positifs
+  ne sont pas mesurables. `bloque`, `demande` et `signale` ne s'additionnent pas en « blocages ».
+  Une semaine dont la collecte ne couvre pas 7 jours est marquée partielle.
 
-### Volumétrie (export du 2026-11-28)
+### Volumétrie (export du 2026-12-04)
 
-135 sessions dans 14 projets, 91 lignes de sous-agents, 213 de modèles, 18 barrières ; 298,3 M
-d'équivalents tokens, dont 8,0 % pour les sous-agents. 46 passages de l'évaluateur sur 36
-contrats évalués, 53 contrats en tout (un projet n'a que des contrats).
+163 sessions dans 17 projets, 122 lignes de sous-agents, 264 de modèles ; 360,3 M d'équivalents tokens, dont
+11,1 % pour les sous-agents. 57 passages de l'évaluateur sur 44 contrats évalués, 66 contrats en
+tout. 110 barrières de 6 hooks instrumentés, collectées depuis le 2026-11-26.
 
 ## Règles d'ingestion
 
 - Clé `session` : une session déjà en base est **remplacée avec toutes ses lignes filles**, dans
   une seule transaction ; rejouer le même export ne change rien.
-- `barrieres` n'a pas de clé naturelle (deux déclenchements identiques le même jour sont deux
-  lignes) : elle est remplacée en bloc.
+- `barrieres` est remplacée par sa clé `evenement` (hachage de l'horodatage exact, du hook, de
+  la session et du rang, stable d'un export à l'autre) ; `hooks` par sa clé `hook`. Un événement
+  ou un hook absent d'un export plus récent est conservé et signalé. Une barrière dont la session
+  manque à `sessions.csv` (session en cours au moment de l'export) est chargée et signalée.
 - `evaluations` suit la règle de sa session ; `contrats` est remplacé par sa clé `contrat`. Un
   contrat absent d'un export plus récent est conservé et signalé. Les passages d'une session
   disparue sont conservés sans rang : l'exporteur a renuméroté leur contrat sans eux.
@@ -99,8 +111,9 @@ contrats évalués, 53 contrats en tout (un projet n'a que des contrats).
   signalée**, jamais supprimée en silence : le journal amont est cumulatif, sa disparition est un
   défaut à remonter.
 - Un export incohérent (effectifs différents de `export.json`, session ou contrat en double,
-  ligne fille orpheline, évaluation d'un contrat inconnu, rang de passage en double, en-tête
-  inattendu) est refusé avant toute écriture.
+  ligne fille orpheline, évaluation d'un contrat inconnu, rang de passage en double, événement de
+  barrière vide ou en double, barrière d'un hook non inventorié, en-tête inattendu) est refusé
+  avant toute écriture.
 
 ## Rejouer le projet
 
@@ -144,8 +157,9 @@ git config core.hooksPath outils/hooks
 ```
 
 Contrôle complet avant publication (dernier commit et index, Parquet compris) :
-`bash outils/controle_publication.sh`. Recoupement des indicateurs de la page 2 entre l'export et
-les marts : `.venv/Scripts/python outils/recoupement_qualite.py`.
+`bash outils/controle_publication.sh`. Recoupement des indicateurs des pages 2 et 3 entre l'export
+et les marts : `.venv/Scripts/python outils/recoupement_qualite.py` et
+`.venv/Scripts/python outils/recoupement_barrieres.py`.
 
 ## Structure du dépôt
 
@@ -164,7 +178,7 @@ les marts : `.venv/Scripts/python outils/recoupement_qualite.py`.
 
 - Une seule source (Claude Code) : la dimension `agent_code` existe dès le staging, mais aucune
   comparaison entre agents de code n'est faite.
-- La page des barrières et la part de la boucle d'amélioration sous le plafond de 2 % attendent
-  une itération dédiée.
+- La part de l'entretien du harness sous le plafond de 2 % attend un export qui distingue les
+  sessions de chantier et d'entretien, et un mois clos.
 - La page 2 compte les contrats acceptés après un dernier refus et ceux jamais évalués ; elle ne
   dit pas pourquoi (l'évaluateur est optionnel pour un jalon sans code).

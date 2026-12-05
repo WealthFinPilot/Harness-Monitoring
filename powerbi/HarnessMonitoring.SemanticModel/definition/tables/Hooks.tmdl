@@ -1,0 +1,120 @@
+/// Un hook instrumenté par ligne, lu dans dim_hook.parquet : inventaire déclaré par le harness, avec ses événements, ses sessions exposées et son taux. Un hook jamais déclenché y figure avec 0, un vrai zéro puisqu'il était journalisé.
+table Hooks
+	lineageTag: 15a9c24a-6e15-494c-9a11-ff71ea2f13bb
+
+	/// Hooks de l'inventaire, actifs ou non.
+	measure 'Hooks instrumentés' = COUNTROWS ( Hooks )
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: 7ada54c5-a474-44a1-afd6-a845a1dc508e
+
+	/// Hooks actifs sans aucun événement depuis le début de leur collecte : affichés à 0, jamais retirés.
+	measure 'Hooks actifs à zéro' = CALCULATE ( COUNTROWS ( Hooks ), Hooks[actif] = TRUE (), Hooks[evenements] = 0 ) + 0
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: 67b98007-cab7-474e-a0ca-91c03eab5bdb
+
+	/// Événements du hook depuis le début de sa collecte, 0 compris.
+	measure 'Événements du hook' = SUM ( Hooks[evenements] ) + 0
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: 37d9236c-91df-4a18-a7a0-13b587e745ff
+
+	/// Sessions commencées depuis le début de collecte du hook (dénominateur du taux). Une session en cours, absente de l'export, n'y figure pas.
+	measure 'Sessions exposées' = SUM ( Hooks[sessions_exposees] )
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: 579ea986-372f-4240-9b5f-50fa1cd6ca29
+
+	/// Événements pour 10 sessions exposées, avec ses deux effectifs « e / s ». Défini pour un seul hook : chaque hook a sa propre période de collecte, un taux global n'aurait pas de dénominateur commun.
+	measure 'Taux pour 10 sessions (e / s)' =
+			VAR e = [Événements du hook]
+			VAR s = [Sessions exposées]
+			RETURN IF ( HASONEVALUE ( Hooks[Hook] ), FORMAT ( DIVIDE ( 10 * e, s ), "0.0" ) & " · " & e & " / " & s )
+		displayFolder: Taux
+		lineageTag: f7a98151-d996-474d-bef0-ab811e639276
+
+	/// Décisions possibles du hook, pour un seul hook (colonne de tableau croisé sans hiérarchie de lignes).
+	measure 'Décision du hook' = SELECTEDVALUE ( Hooks[Décisions] )
+		displayFolder: Inventaire
+		lineageTag: 5eaa653f-0184-479b-83aa-035371da566b
+
+	/// Début de collecte du hook, pour un seul hook.
+	measure 'Collecte depuis' = IF ( HASONEVALUE ( Hooks[Hook] ), FORMAT ( MIN ( Hooks[Début de collecte] ), "yyyy-mm-dd" ) )
+		displayFolder: Inventaire
+		lineageTag: 23f3cbd5-bfa5-4f84-a6ea-cf1be1d326ec
+
+	/// « actif » ou « inactif », pour un seul hook.
+	measure 'État du hook' = SELECTEDVALUE ( Hooks[État] )
+		displayFolder: Inventaire
+		lineageTag: 436517c5-96a8-4cc9-9b7d-c5e09a22b2c3
+
+	/// Nom du hook, tel que le harness l'inventorie.
+	column Hook
+		dataType: string
+		lineageTag: fbe5fb02-63ae-420e-abbe-9afe04cc39a5
+		summarizeBy: none
+		sourceColumn: hook
+
+	/// Décisions possibles du hook : bloque (arrête l'action), demande (exige une confirmation), signale (avertit sans arrêter).
+	column Décisions
+		dataType: string
+		lineageTag: c241c24d-1023-400d-9027-1bb0d028943a
+		summarizeBy: none
+		sourceColumn: decisions
+
+	/// Premier jour UTC de journalisation effective : avant, l'absence d'événement n'est pas un zéro.
+	column 'Début de collecte'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: aa416dde-3629-428d-84a7-020f33a4c2a4
+		summarizeBy: none
+		sourceColumn: journalise_depuis
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// « actif » si le hook est déclaré dans la configuration du harness, « inactif » sinon.
+	column État
+		dataType: string
+		lineageTag: a03f41be-29dc-471f-ae9b-f32415390360
+		summarizeBy: none
+		sourceColumn: etat
+
+	column actif
+		dataType: boolean
+		isHidden
+		lineageTag: c4a50636-1be6-4da4-9e78-79c5847ac903
+		summarizeBy: none
+		sourceColumn: actif
+
+	column evenements
+		dataType: int64
+		isHidden
+		lineageTag: 4ba01f5e-dc6d-46e5-81d2-1ed53a0f881b
+		summarizeBy: none
+		sourceColumn: evenements
+
+	column sessions_exposees
+		dataType: int64
+		isHidden
+		lineageTag: c10814dc-23b0-4eba-a1fb-7d144b534bea
+		summarizeBy: none
+		sourceColumn: sessions_exposees
+
+	column taux_pour_10_sessions
+		dataType: double
+		isHidden
+		lineageTag: 7fe176ca-5642-40b8-9acf-a919275f6360
+		summarizeBy: none
+		sourceColumn: taux_pour_10_sessions
+
+	partition dim_hook = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "dim_hook.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"hook", "decisions", "journalise_depuis", "actif", "evenements", "sessions_exposees", "taux_pour_10_sessions"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"hook", type text}, {"decisions", type text}, {"journalise_depuis", type date}, {"actif", type logical}, {"evenements", Int64.Type}, {"sessions_exposees", Int64.Type}, {"taux_pour_10_sessions", type number}}),
+				    Etat = Table.AddColumn(Types, "etat", each if [actif] then "actif" else "inactif", type text)
+				in
+				    Etat

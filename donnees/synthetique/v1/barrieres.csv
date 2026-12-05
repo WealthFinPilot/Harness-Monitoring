@@ -1,6 +1,6 @@
-jour,hook,decision,outil,agent,projet,session
-2026-10-17,protect-files,bloque,Edit,,harness,f793bd6147d0
-2026-10-21,check-python,signale,Bash,verif-donnees,P01,370a74cc0808
-2026-10-24,protect-secrets,bloque,Write,,harness,1711d8347274
-2026-10-24,protect-secrets,bloque,Write,,harness,1711d8347274
-2026-11-05,confirmer-push,demande,Bash,,P01,84b81c6edfaa
+jour,hook,decision,outil,agent,projet,session,evenement,categorie
+2026-10-17,protect-files,bloque,Edit,,harness,f793bd6147d0,9a6914338336,fichier de données protégé
+2026-10-21,check-python,signale,Bash,verif-donnees,P01,370a74cc0808,7adb0ffdf17d,syntaxe python
+2026-10-24,protect-secrets,bloque,Write,,harness,1711d8347274,2fe587bbd97c,token ou clé d'API
+2026-10-24,protect-secrets,bloque,Write,,harness,1711d8347274,3c02a07a9e1d,token ou clé d'API
+2026-11-05,confirmer-push,demande,Bash,,P01,84b81c6edfaa,d6742e3d6e3c,push

@@ -5,8 +5,14 @@ Règles (CLAUDE.md, « Règles de modélisation ») :
     avec toutes ses lignes filles (sous_agents, modeles, outils, skills, verdicts, evaluations) ;
   - `contrats` est remplacé par sa clé `contrat` ; un contrat de la base absent de l'export est
     conservé et signalé (option A du jalon 2, même raison que pour une session) ;
-  - `barrieres` n'a pas de clé naturelle (deux déclenchements identiques le même jour sont deux
-    lignes légitimes) : elle est remplacée en bloc ;
+  - `barrieres` est remplacée par sa clé `evenement` (version 3 : hachage de l'horodatage exact,
+    du hook, de la session et du rang, stable d'un export à l'autre). Un événement de la base
+    absent de l'export est conservé et signalé : le journal ne fait que s'allonger. Les barrières
+    sans `evenement` (base d'une ingestion v2) sont remplacées en bloc à la première ingestion v3 ;
+  - `hooks` est remplacée par sa clé `hook` ; un hook de la base absent de l'export est conservé
+    et signalé, comme un contrat ;
+  - une barrière dont la session manque à sessions.csv (session en cours au moment de l'export)
+    est chargée et signalée, jamais refusée : ce n'est pas une ligne fille de la session ;
   - une session de la base absente de l'export est conservée et signalée : le journal du harness
     est cumulatif, sa disparition est un défaut amont, pas une suppression à reproduire. Ses
     évaluations sont conservées, mais leur `passage` devient NULL : l'exporteur calcule le rang
@@ -37,9 +43,9 @@ import duckdb
 RACINE = Path(__file__).resolve().parents[1]
 BASE_DEFAUT = RACINE / "donnees" / "harness.duckdb"
 
-VERSION_SCHEMA, VARIANTE = 2, "public"
+VERSION_SCHEMA, VARIANTE = 3, "public"
 
-# Schéma de la variante publique (en-tête d'exporter.py, version 2), dans l'ordre des CSV.
+# Schéma de la variante publique (en-tête d'exporter.py, version 3), dans l'ordre des CSV.
 # Une seule définition sert au contrôle des en-têtes, à la lecture et à la création des tables.
 # Coûts en DECIMAL(18,2) : l'exporteur les arrondit à 2 décimales, le décimal garde des sommes
 # exactes (pas de dérive de virgule flottante entre DuckDB et Power BI, critère C3).
@@ -57,17 +63,20 @@ COLONNES: dict[str, list[tuple[str, str]]] = {
     "verdicts": [("session", "VARCHAR"), ("verdict", "VARCHAR"), ("nombre", "BIGINT")],
     "barrieres": [("jour", "DATE"), ("hook", "VARCHAR"), ("decision", "VARCHAR"),
                   ("outil", "VARCHAR"), ("agent", "VARCHAR"), ("projet", "VARCHAR"),
-                  ("session", "VARCHAR")],
+                  ("session", "VARCHAR"), ("evenement", "VARCHAR"), ("categorie", "VARCHAR")],
     # Version 2. contrat et passage vides si le lancement ne nomme aucun contrat ; verdict vide
     # s'il est illisible ; modifications vide pour un contrat « introuvable ».
     "evaluations": [("session", "VARCHAR"), ("contrat", "VARCHAR"), ("passage", "BIGINT"),
                     ("verdict", "VARCHAR"), ("cout", "DECIMAL(18,2)"), ("jour", "DATE")],
     "contrats": [("contrat", "VARCHAR"), ("projet", "VARCHAR"), ("ouvert", "DATE"),
                  ("statut", "VARCHAR"), ("modifications", "BIGINT")],
+    # Version 3. decisions : décisions possibles du hook, séparées par « | » ; actif : oui | non.
+    "hooks": [("hook", "VARCHAR"), ("decisions", "VARCHAR"), ("journalise_depuis", "DATE"),
+              ("actif", "VARCHAR")],
 }
 FILLES = ["sous_agents", "modeles", "outils", "skills", "verdicts", "evaluations"]
 # Effectifs annoncés par export.json pour chaque table qui en a un.
-ANNONCES = ["sessions", "barrieres", "evaluations", "contrats"]
+ANNONCES = ["sessions", "barrieres", "evaluations", "contrats", "hooks"]
 
 
 class ErreurExport(Exception):
@@ -84,6 +93,10 @@ class Rapport:
     absentes: list[str] = field(default_factory=list)
     contrats_absents: list[str] = field(default_factory=list)
     rangs_annules: int = 0
+    evenements_absents: list[str] = field(default_factory=list)
+    hooks_absents: list[str] = field(default_factory=list)
+    barrieres_v2_remplacees: int = 0
+    barrieres_session_absente: int = 0
     effectifs: dict[str, int] = field(default_factory=dict)
 
     def messages(self) -> list[str]:
@@ -97,15 +110,25 @@ class Rapport:
                           f"sans rang (passage NULL) : l'export a renuméroté leurs contrats.")
         lignes += [f"SIGNAL : contrat {c} présent en base, absent de l'export ; conservé avec son "
                    f"dernier statut connu." for c in self.contrats_absents]
+        lignes += [f"SIGNAL : événement de barrière {e} présent en base, absent de l'export ; "
+                   f"conservé (le journal ne fait que s'allonger)." for e in self.evenements_absents]
+        lignes += [f"SIGNAL : hook {h} présent en base, absent de l'export ; conservé." for h in self.hooks_absents]
+        if self.barrieres_v2_remplacees:
+            lignes.append(f"Migration : {self.barrieres_v2_remplacees} barrière(s) sans `evenement` "
+                          f"(ingestion v2) remplacée(s) en bloc par celles de l'export v3.")
+        if self.barrieres_session_absente:
+            lignes.append(f"SIGNAL : {self.barrieres_session_absente} barrière(s) dont la session manque à "
+                          f"sessions.csv (session en cours à l'export) ; chargée(s), non rattachée(s).")
         lignes.append("Effectifs en base : " + ", ".join(f"{t} {n}" for t, n in self.effectifs.items()))
         return lignes
 
 
 def lire_metadonnees(dossier: Path) -> dict:
-    """Lit export.json et refuse tout export autre que la version 2, variante publique.
+    """Lit export.json et refuse tout export autre que la version 3, variante publique.
 
-    Un export v1 est refusé : il n'a ni evaluations.csv ni contrats.csv, et l'ingérer viderait
-    la page 2 sans erreur. La variante est contrôlée en plus de la version : `complete` et
+    Un export v1 ou v2 est refusé : il lui manque des fichiers (evaluations.csv, contrats.csv,
+    hooks.csv) ou des colonnes (evenement, categorie), et l'ingérer viderait une page sans
+    erreur. La variante est contrôlée en plus de la version : `complete` et
     `public` partagent version_schema avec des colonnes différentes (debut/fin contre jour)."""
     fichier = dossier / "export.json"
     if not fichier.is_file():
@@ -143,9 +166,22 @@ def creer_tables(con: duckdb.DuckDBPyConnection) -> None:
     for table, colonnes in COLONNES.items():
         ddl = ", ".join(f"{nom} {typ}" for nom, typ in colonnes)
         con.execute(f"CREATE TABLE IF NOT EXISTS brut.{table} ({ddl})")
+    # Base créée par une ingestion v2 : brut.barrieres existe sans les colonnes de la version 3.
+    # Elles sont ajoutées vides ; les lignes sans `evenement` sont ensuite remplacées en bloc.
+    existantes = {r[0] for r in con.execute(
+        "SELECT column_name FROM information_schema.columns "
+        "WHERE table_schema = 'brut' AND table_name = 'barrieres'").fetchall()}
+    for nom, typ in COLONNES["barrieres"]:
+        if nom not in existantes:
+            con.execute(f"ALTER TABLE brut.barrieres ADD COLUMN {nom} {typ}")
     con.execute("""CREATE TABLE IF NOT EXISTS brut.ingestions (
         numero BIGINT, genere_le DATE, ingere_le DATE, table_nom VARCHAR,
         lignes_export BIGINT, lignes_base BIGINT)""")
+    # Bornes du dernier export ingéré (une ligne, remplacée à chaque ingestion) : la fin de
+    # `periode` borne la collecte des barrières ; sans elle, une semaine sans aucun événement en
+    # fin de période disparaîtrait au lieu de valoir zéro.
+    con.execute("""CREATE TABLE IF NOT EXISTS brut.export (
+        genere_le DATE, periode_debut DATE, periode_fin DATE, barrieres_depuis DATE)""")
 
 
 def charger_temporaires(con: duckdb.DuckDBPyConnection, dossier: Path) -> None:
@@ -166,19 +202,26 @@ def charger_temporaires(con: duckdb.DuckDBPyConnection, dossier: Path) -> None:
 def controler_coherence(con: duckdb.DuckDBPyConnection, meta: dict) -> None:
     """Refuse un export incohérent avec lui-même avant d'écrire quoi que ce soit en base :
     effectifs différents de ceux d'export.json, session ou contrat en double ou vide, ligne
-    fille orpheline, évaluation d'un contrat inconnu, rang de passage en double. Ces cas
-    signalent un export tronqué ou un défaut de l'exporteur."""
+    fille orpheline, évaluation d'un contrat inconnu, rang de passage en double, événement de
+    barrière vide ou en double, barrière d'un hook absent de hooks.csv. Ces cas signalent un
+    export tronqué ou un défaut de l'exporteur. Une barrière sans session connue n'en est pas
+    un : la session était en cours au moment de l'export."""
     lus = {t: con.execute(f"SELECT count(*) FROM nouv_{t}").fetchone()[0] for t in ANNONCES}
     annonces = {t: meta.get(t) for t in ANNONCES}
     if lus != annonces:
         ecarts = ", ".join(f"{t} {lus[t]} lu(es) pour {annonces[t]}" for t in ANNONCES if lus[t] != annonces[t])
         raise ErreurExport(f"export refusé : effectifs différents de ceux qu'export.json annonce ({ecarts})")
-    for table, cle in (("sessions", "session"), ("contrats", "contrat")):
+    for table, cle in (("sessions", "session"), ("contrats", "contrat"), ("barrieres", "evenement"),
+                       ("hooks", "hook")):
         n, n_distinctes, n_vides = con.execute(
             f"SELECT count(*), count(DISTINCT {cle}), count(*) FILTER ({cle} IS NULL) "
             f"FROM nouv_{table}").fetchone()
         if n_distinctes != n or n_vides:
             raise ErreurExport(f"export refusé : identifiant {cle} en double ou vide dans {table}.csv")
+    hooks_inconnus = con.execute("""SELECT count(*) FROM nouv_barrieres
+        WHERE hook IS NULL OR hook NOT IN (SELECT hook FROM nouv_hooks)""").fetchone()[0]
+    if hooks_inconnus:
+        raise ErreurExport(f"export refusé : {hooks_inconnus} barrière(s) d'un hook absent de hooks.csv")
     inconnus = con.execute("""SELECT count(*) FROM nouv_evaluations WHERE contrat IS NOT NULL
         AND contrat NOT IN (SELECT contrat FROM nouv_contrats)""").fetchone()[0]
     if inconnus:
@@ -199,7 +242,7 @@ def ingerer(dossier: Path, base: Path = BASE_DEFAUT) -> Rapport:
 
     Ordre : contrôles sans connexion (export.json, en-têtes), puis une transaction qui lit les
     CSV, contrôle leur cohérence, remplace les sessions de l'export et leurs lignes filles,
-    remplace les barrières en bloc et trace l'ingestion. Toute erreur annule la transaction."""
+    remplace les contrats, les barrières et les hooks par leur clé, et trace l'ingestion. Toute erreur annule la transaction."""
     dossier = Path(dossier)
     meta = lire_metadonnees(dossier)
     verifier_entetes(dossier)
@@ -237,8 +280,27 @@ def ingerer(dossier: Path, base: Path = BASE_DEFAUT) -> Rapport:
             ).fetchall()]
             con.execute("DELETE FROM brut.contrats WHERE contrat IN (SELECT contrat FROM nouv_contrats)")
             con.execute("INSERT INTO brut.contrats SELECT * FROM nouv_contrats")
-            con.execute("DELETE FROM brut.barrieres")
+            # Barrières : celles d'une ingestion v2 (sans clé) partent en bloc, puis remplacement
+            # par `evenement`. Les événements absents sont relevés avant le DELETE, qui ne les
+            # touche pas : ils restent en base.
+            rapport.barrieres_v2_remplacees = con.execute(
+                "SELECT count(*) FROM brut.barrieres WHERE evenement IS NULL").fetchone()[0]
+            con.execute("DELETE FROM brut.barrieres WHERE evenement IS NULL")
+            rapport.evenements_absents = [e for (e,) in con.execute(
+                "SELECT evenement FROM brut.barrieres EXCEPT SELECT evenement FROM nouv_barrieres ORDER BY 1"
+            ).fetchall()]
+            con.execute("DELETE FROM brut.barrieres WHERE evenement IN (SELECT evenement FROM nouv_barrieres)")
             con.execute("INSERT INTO brut.barrieres SELECT * FROM nouv_barrieres")
+            rapport.barrieres_session_absente = con.execute("""SELECT count(*) FROM nouv_barrieres
+                WHERE session IS NULL OR session NOT IN (SELECT session FROM nouv_sessions)""").fetchone()[0]
+            rapport.hooks_absents = [h for (h,) in con.execute(
+                "SELECT hook FROM brut.hooks EXCEPT SELECT hook FROM nouv_hooks ORDER BY 1").fetchall()]
+            con.execute("DELETE FROM brut.hooks WHERE hook IN (SELECT hook FROM nouv_hooks)")
+            con.execute("INSERT INTO brut.hooks SELECT * FROM nouv_hooks")
+            con.execute("DELETE FROM brut.export")
+            periode = meta.get("periode") or [None, None]
+            con.execute("INSERT INTO brut.export VALUES (?, ?, ?, ?)",
+                        [meta.get("genere_le"), periode[0], periode[1], meta.get("barrieres_depuis")])
             ingere_le = datetime.now(timezone.utc).date()  # jour UTC : aucune heure, nulle part
             for table in COLONNES:
                 lignes_export = con.execute(f"SELECT count(*) FROM nouv_{table}").fetchone()[0]

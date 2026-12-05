@@ -34,3 +34,19 @@ relationship Évaluations_jour_Calendrier_Jour
 	fromColumn: Évaluations.jour
 	toColumn: Calendrier.Jour
 
+
+relationship Barrières_hook_Hooks_Hook
+	fromColumn: Barrières.hook
+	toColumn: Hooks.Hook
+
+relationship 'Collecte hebdo_hook_Hooks_Hook'
+	fromColumn: 'Collecte hebdo'.hook
+	toColumn: Hooks.Hook
+
+relationship Barrières_projet_Projet_Projet
+	fromColumn: Barrières.projet
+	toColumn: Projet.Projet
+
+relationship Barrières_jour_Calendrier_Jour
+	fromColumn: Barrières.jour
+	toColumn: Calendrier.Jour

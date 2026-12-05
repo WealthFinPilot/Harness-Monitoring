@@ -9,7 +9,7 @@ model HarnessMonitoring
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["Projet","Calendrier","Coût des sessions","Coût des sous-agents","Appels par modèle","Contrats","Évaluations","Dossier des marts"]
+annotation PBI_QueryOrder = ["Projet","Calendrier","Coût des sessions","Coût des sous-agents","Appels par modèle","Contrats","Évaluations","Hooks","Barrières","Collecte hebdo","Dossier des marts"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -20,4 +20,6 @@ ref table 'Coût des sous-agents'
 ref table 'Appels par modèle'
 ref table Contrats
 ref table Évaluations
-
+ref table Hooks
+ref table Barrières
+ref table 'Collecte hebdo'

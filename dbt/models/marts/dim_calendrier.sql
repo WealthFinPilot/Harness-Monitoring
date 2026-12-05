@@ -1,6 +1,6 @@
 -- Dimension calendrier : un jour par ligne, du premier jour mesuré (var debut_mesure) au dernier
--- jour de session ou de passage de l'évaluateur (un passage peut tomber le lendemain du début
--- de sa session). Bornée à gauche par la règle « rien avant le 2026-10-17 » : l'axe ne montre
+-- jour de session, de passage de l'évaluateur ou de barrière (un passage ou une barrière peut
+-- tomber après le début de sa session, ou appartenir à une session encore absente de l'export). Bornée à gauche par la règle « rien avant le 2026-10-17 » : l'axe ne montre
 -- pas de semaines vides avant la mesure, qui se liraient comme un coût nul.
 with bornes as (
     select cast('{{ var("debut_mesure") }}' as date) as debut, max(jour) as fin
@@ -8,6 +8,8 @@ with bornes as (
         select jour from {{ ref('stg_sessions') }}
         union all
         select jour from {{ ref('stg_evaluations') }}
+        union all
+        select jour from {{ ref('stg_barrieres') }}
     )
 ),
 

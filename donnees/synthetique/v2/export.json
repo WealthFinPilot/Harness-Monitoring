@@ -1,10 +1,12 @@
 {
-  "version_schema": 2,
+  "version_schema": 3,
   "variante": "public",
   "granularite_temps": "jour UTC",
   "genere_le": "2026-11-21",
   "sessions": 12,
   "barrieres": 8,
+  "hooks": 6,
+  "barrieres_depuis": "2026-10-17",
   "evaluations": 11,
   "contrats": 8,
   "periode": [

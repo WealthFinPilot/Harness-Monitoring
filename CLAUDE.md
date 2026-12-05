@@ -6,7 +6,7 @@ jalon tient son rôle, si les barrières se déclenchent, et si la boucle d'amé
 2 % du coût mensuel après la construction.
 
 ## Jalon en cours
-Jalon en cours : aucun.
+Jalon en cours : `jalons/2026-12-04-iteration-3.md`.
 Dernier jalon clos : `jalons/2026-11-28-iteration-2.md` (accepté le 2026-11-28).
 
 ## Niveau d'explication
@@ -17,21 +17,22 @@ ce sont des pratiques nouvelles.
 - La seule entrée est `donnees/export/`, produit depuis Git Bash (le `~` n'y est développé que
   par le shell) par `python ~/Claude-Engineering/mesures/exporter.py --public --sortie
   donnees/export` (chemin externe, fragile : il vit dans le dépôt du harness).
-- Le schéma fait foi dans l'en-tête de `exporter.py`, version 2, variante `public`. Refuse tout
-  export dont `export.json` porte une `version_schema` autre que 2 ou une `variante` autre que
+- Le schéma fait foi dans l'en-tête de `exporter.py`, version 3, variante `public`. Refuse tout
+  export dont `export.json` porte une `version_schema` autre que 3 ou une `variante` autre que
   `public`.
 - Après chaque export, recoupe ses effectifs avec `export.json` et la dernière référence connue :
   un passage interrompu du journaliseur peut livrer un journal incomplet sans erreur.
 - IMPORTANT : ce projet ne lit jamais `~/.claude`, ni journal, ni transcripts, ni
-  `pseudonymes.json`. Une donnée absente de l'export se demande au harness (export v2), elle ne
+  `pseudonymes.json`. Une donnée absente de l'export se demande au harness (nouvelle version d'export), elle ne
   s'extrait pas ici.
 - L'export est cumulatif et écrasé à chaque fois : jamais de dossier daté, jamais de copie.
 
 ## Règles de modélisation
 - Clé d'ingestion : `session`. Une session déjà vue est remplacée, avec toutes ses lignes filles
   (sous_agents, modeles, outils, skills, verdicts, evaluations). `contrats` est remplacé par sa
-  clé `contrat`. `barrieres` n'a pas de clé naturelle : elle est remplacée en bloc à chaque
-  ingestion.
+  clé `contrat`, `barrieres` par `evenement`, `hooks` par `hook` ; un contrat, un événement ou
+  un hook absent de l'export est conservé et signalé. Une barrière de session absente de
+  `sessions.csv` (session en cours) est chargée, jamais refusée.
 - Un contrat se rattache à son projet par `contrats.projet`, jamais par la session : un passage
   peut être lancé depuis la session d'un autre projet. L'ordre des passages se lit dans
   `passage`, jamais dans `jour`.

@@ -1,12 +1,12 @@
 models:
   - name: dim_projet
-    description: Une ligne par projet pseudonymisé ayant une session ou un contrat.
+    description: Une ligne par projet pseudonymisé ayant une session, un contrat ou une barrière.
     columns:
       - name: projet
         data_tests: [unique, not_null]
 
   - name: dim_calendrier
-    description: Un jour par ligne, du premier jour mesuré au dernier jour de session.
+    description: Un jour par ligne, du premier jour mesuré au dernier jour de session, de passage ou de barrière.
     columns:
       - name: jour
         data_tests: [unique, not_null]
@@ -118,4 +118,63 @@ models:
       - name: nb_passages
         data_tests: [not_null]
       - name: clos_par_decision
+        data_tests: [not_null]
+
+  - name: dim_hook
+    description: >
+      Un hook instrumenté par ligne : événements, sessions exposées, taux pour 10 sessions. Un
+      hook jamais déclenché y figure avec 0.
+    columns:
+      - name: hook
+        data_tests: [unique, not_null]
+      - name: evenements
+        data_tests: [not_null]
+      - name: sessions_exposees
+        data_tests: [not_null]
+
+  - name: fait_barrieres
+    description: Un déclenchement de hook par ligne, identifié par `evenement`.
+    columns:
+      - name: evenement
+        data_tests: [unique, not_null]
+      - name: hook
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_hook')
+                field: hook
+      - name: projet
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
+      - name: jour
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendrier')
+                field: jour
+      - name: session_connue
+        data_tests: [not_null]
+
+  - name: fait_collecte_semaine
+    description: >
+      Une ligne par hook et semaine ISO de collecte ; 0 événement est un vrai zéro, aucune ligne
+      avant la collecte.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [hook, semaine_iso]
+    columns:
+      - name: hook
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_hook')
+                field: hook
+      - name: semaine_partielle
         data_tests: [not_null]

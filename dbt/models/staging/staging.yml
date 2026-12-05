@@ -75,12 +75,39 @@ models:
         data_tests: [not_null]
 
   - name: stg_barrieres
-    description: Déclenchements de hooks, sans clé naturelle.
+    description: Déclenchements de hooks, un par `evenement` (clé d'ingestion de la version 3).
     columns:
+      - name: evenement
+        data_tests: [unique, not_null]
       - name: jour
         data_tests: [not_null]
+      - name: hook
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_hooks')
+                field: hook
       - name: decision
         data_tests: [not_null]
+      - name: categorie
+        data_tests: [not_null]
+
+  - name: stg_hooks
+    description: Inventaire des hooks instrumentés, un par hook.
+    columns:
+      - name: hook
+        data_tests: [unique, not_null]
+      - name: decisions
+        data_tests: [not_null]
+      - name: journalise_depuis
+        data_tests: [not_null]
+
+  - name: stg_export
+    description: Bornes du dernier export ingéré, une seule ligne.
+    columns:
+      - name: periode_fin
+        data_tests: [unique, not_null]
 
   - name: stg_evaluations
     description: >

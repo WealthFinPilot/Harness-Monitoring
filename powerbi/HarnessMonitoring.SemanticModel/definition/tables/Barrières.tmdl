@@ -1,0 +1,99 @@
+/// Un déclenchement de hook par ligne, lu dans fait_barrieres.parquet. La catégorie dit quelle règle a déclenché, pas si le déclenchement était fondé : les faux positifs ne sont pas mesurables.
+table Barrières
+	lineageTag: c86926bb-8001-4ed2-a37d-df11ce78b3b1
+
+	/// Déclenchements de hooks, toutes décisions confondues (bloque, demande, signale ne s'additionnent pas en « blocages »).
+	measure Événements = COUNTROWS ( 'Barrières' )
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: 30ad2fb3-b2ed-420c-a7bb-82fc12e0a7a9
+
+	/// Part de la ligne parmi les événements, catégorie et décision ignorées, avec l'effectif « x / n ».
+	measure 'Part des événements (x / n)' =
+			VAR x = [Événements]
+			VAR n = CALCULATE ( [Événements], REMOVEFILTERS ( 'Barrières'[Catégorie], 'Barrières'[Décision] ) )
+			RETURN IF ( NOT ISBLANK ( x ), FORMAT ( DIVIDE ( x, n ), "0 %" ) & " · " & x & " / " & n )
+		displayFolder: Taux
+		lineageTag: 2d39ff21-1049-4028-977e-0d7717a557de
+
+	/// Barrières d'une session absente de l'export (session en cours au moment de l'export) : comptées, jamais exclues ; leur session ne compte pas parmi les sessions exposées.
+	measure 'Barrières de session absente' = CALCULATE ( COUNTROWS ( 'Barrières' ), 'Barrières'[session_connue] = FALSE () ) + 0
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: b6970c72-7d9e-4402-ad16-72be50e45c68
+
+	/// Identifiant de l'événement (hachage de l'horodatage exact, du hook, de la session et du rang) : clé d'ingestion.
+	column 'Identifiant d''événement'
+		dataType: string
+		lineageTag: 84aaf31b-8f32-4e56-93d9-cab76b746f4d
+		summarizeBy: none
+		sourceColumn: evenement
+
+	column jour
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 70e8ed78-8e6b-4c62-911f-4af635e7d65c
+		summarizeBy: none
+		sourceColumn: jour
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hook
+		dataType: string
+		isHidden
+		lineageTag: 7344de25-1aa0-4ce4-91a2-ca167047af75
+		summarizeBy: none
+		sourceColumn: hook
+
+	/// bloque : l'action est arrêtée ; demande : une confirmation est exigée ; signale : un avertissement, sans arrêt.
+	column Décision
+		dataType: string
+		lineageTag: afc30f88-a3ee-4ee0-9b7c-bc8bb8fcbf0a
+		summarizeBy: none
+		sourceColumn: decision
+
+	/// Règle qui a déclenché la barrière, en liste fermée ; « autre » est un défaut de la source, affiché tel quel.
+	column Catégorie
+		dataType: string
+		lineageTag: 433d6e4c-64d4-4d8b-9cb7-65ea89768266
+		summarizeBy: none
+		sourceColumn: categorie
+
+	/// Outil de Claude Code intercepté par le hook.
+	column Outil
+		dataType: string
+		lineageTag: 4b14bbb5-f3a9-489c-a44d-a2608eb3287a
+		summarizeBy: none
+		sourceColumn: outil
+
+	/// Sous-agent à l'origine de l'appel ; vide pour la session principale.
+	column Agent
+		dataType: string
+		lineageTag: f2e2fede-9397-4ec2-be82-f20d9c00a6e2
+		summarizeBy: none
+		sourceColumn: agent
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: 13b04809-0fbf-4877-bc19-b699f716564e
+		summarizeBy: none
+		sourceColumn: projet
+
+	column session_connue
+		dataType: boolean
+		isHidden
+		lineageTag: 0780d702-cb83-4669-85c8-25ff45834e07
+		summarizeBy: none
+		sourceColumn: session_connue
+
+	partition fait_barrieres = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_barrieres.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"evenement", "jour", "hook", "decision", "categorie", "outil", "agent", "projet", "session_connue"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"evenement", type text}, {"jour", type date}, {"hook", type text}, {"decision", type text}, {"categorie", type text}, {"outil", type text}, {"agent", type text}, {"projet", type text}, {"session_connue", type logical}})
+				in
+				    Types

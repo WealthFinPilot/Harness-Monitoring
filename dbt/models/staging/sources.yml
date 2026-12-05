@@ -1,9 +1,9 @@
 sources:
   - name: brut
     description: >
-      Tables écrites par pipeline/ingestion.py, une par CSV de l'export public (schéma v2),
-      typées à l'ingestion. Clé `session` ; `contrats` par sa clé `contrat` ; `barrieres` sans clé,
-      remplacée en bloc.
+      Tables écrites par pipeline/ingestion.py, une par CSV de l'export public (schéma v3),
+      typées à l'ingestion. Clé `session` ; `contrats` par sa clé `contrat` ; `barrieres` par sa
+      clé `evenement` ; `hooks` par sa clé `hook`. `export` : bornes du dernier export ingéré.
     schema: brut
     tables:
       - name: sessions
@@ -15,3 +15,5 @@ sources:
       - name: barrieres
       - name: evaluations
       - name: contrats
+      - name: hooks
+      - name: export

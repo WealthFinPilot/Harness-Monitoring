@@ -132,16 +132,23 @@ def visuels() -> dict[str, dict]:
 
 
 def ecrire_page() -> None:
-    """Écrit page.json et visuals/ de la page 2, puis l'inscrit dans pages.json (après la page 1)."""
+    """Écrit la page 2 (voir ecrire)."""
+    ecrire(NOM_PAGE, "L'évaluateur tient-il son rôle", visuels(), rectangle)
+
+
+def ecrire(nom_page: str, titre_onglet: str, les_visuels: dict[str, dict], placer) -> None:
+    """Écrit page.json et visuals/ d'une page, puis l'inscrit dans pages.json à la suite des
+    autres. Partagé par les pages 2 et 3 : `placer` convertit une région en position PBIR."""
+    NOM_PAGE = nom_page  # noqa: N806 : même nom qu'en tête de module, pour un diff minimal
     page_dir = PAGES / NOM_PAGE
     page_dir.mkdir(parents=True, exist_ok=True)
-    page = {"$schema": SCHEMA_PAGE, "name": NOM_PAGE, "displayName": "L'évaluateur tient-il son rôle",
+    page = {"$schema": SCHEMA_PAGE, "name": NOM_PAGE, "displayName": titre_onglet,
             "displayOption": "FitToPage", "height": 1080, "width": 1920,
             "objects": {"background": [{"properties": {"color": couleur(FOND_PAGE), "transparency": lit("0D")}}]}}
     (page_dir / "page.json").write_text(json.dumps(page, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     dossier = page_dir / "visuals"
     shutil.rmtree(dossier, ignore_errors=True)
-    for rang, (nom, d) in enumerate(visuels().items(), start=1):
+    for rang, (nom, d) in enumerate(les_visuels.items(), start=1):
         vid = identifiant(nom)
         corps = {"visualType": d["visualType"]}
         for cle in ("query", "objects"):
@@ -149,7 +156,7 @@ def ecrire_page() -> None:
                 corps[cle] = d[cle]
         corps["visualContainerObjects"] = d["vco"]
         visuel = {"$schema": SCHEMA_VISUEL, "name": vid,
-                  "position": {**rectangle(d["region"]), "z": rang * 1000, "tabOrder": rang * 1000},
+                  "position": {**placer(d["region"]), "z": rang * 1000, "tabOrder": rang * 1000},
                   "visual": corps}
         (dossier / vid).mkdir(parents=True)
         (dossier / vid / "visual.json").write_text(json.dumps(visuel, ensure_ascii=False, indent=2) + "\n",

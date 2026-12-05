@@ -1,7 +1,10 @@
 session,skill,appels
 08af32f614e3,contrat-jalon,1
+0c4e8545a972,contrat-jalon,1
+124eec12cd57,contrat-jalon,1
 13bf1f28b75e,contrat-jalon,1
 167f12e6f1ff,contrat-jalon,1
+1b4f928e4b14,contrat-jalon,1
 216deb54b392,contrat-jalon,1
 26ba8dc2f1e8,linkedin-post,1
 2ced847ea51f,contrat-jalon,1
@@ -13,10 +16,13 @@ session,skill,appels
 399efaa59f7b,contrat-jalon,1
 399efaa59f7b,powerbi-authoring:semantic-model-authoring,1
 3ac9cb1f9217,contrat-jalon,1
+3c09255b2b4a,contrat-jalon,1
 3c2a483d652d,contrat-jalon,1
 3ddeca6bca33,contrat-jalon,1
 463894c52256,anthropic-skills:skill-creator,1
+4f1dd9bf4515,contrat-jalon,1
 54494ea41cbd,powerbi-authoring:powerbi-report-cli,1
+565e42d293d7,contrat-jalon,1
 5f7e5a459e62,contrat-jalon,1
 6abcc6f66512,impeccable,1
 6e4e6ac9cc28,powerbi-canvas-architect,1
@@ -25,10 +31,13 @@ session,skill,appels
 7d6923e2c5da,powerbi-canvas-architect,1
 7e915a6ae95c,powerbi-canvas-architect,1
 7f9137cc9987,contrat-jalon,1
+82edc4aa843c,contrat-jalon,1
 8312db355284,contrat-jalon,1
+945065a14423,contrat-jalon,1
 9999d25d019d,contrat-jalon,1
 9c993a16a6df,contrat-jalon,1
 9d787c6935b7,contrat-jalon,1
+a5922438496e,dataviz,1
 a6e0595c3e69,claude-md-management:revise-claude-md,1
 a6e0595c3e69,contrat-jalon,1
 a6e0595c3e69,powerbi-authoring:semantic-model-authoring,1
@@ -54,6 +63,9 @@ cc847d5d6d00,powerbi-authoring:semantic-model-authoring,1
 d030e747622b,powerbi-canvas-architect,1
 d5edcd365f35,contrat-jalon,1
 d73a9e9ad55f,contrat-jalon,1
+db5a2d8e413e,contrat-jalon,1
+db5a2d8e413e,powerbi-authoring:powerbi-report-cli,1
+db5a2d8e413e,powerbi-authoring:semantic-model-authoring,1
 de8ba1c12353,anthropic-skills:skill-creator,1
 ded190631fc1,contrat-jalon,1
 ded190631fc1,grilling,1
@@ -61,3 +73,4 @@ ded190631fc1,revue-claude-md,1
 e6e6f16b3b89,powerbi-canvas-architect,1
 ee1cc49c076b,contrat-jalon,1
 fb3d57f9665c,contrat-jalon,1
+fbf196c39edc,linkedin-post,1

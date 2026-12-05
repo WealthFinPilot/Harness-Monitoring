@@ -1,6 +1,6 @@
 """Génère le jeu synthétique v1 et v2 de donnees/synthetique/, au format exact de la variante
-publique d'exporter.py (VERSION_SCHEMA = 2, commit da01a47 du harness, D16). « v1 » et « v2 »
-désignent deux états successifs du journal, tous deux au schéma 2 : pas des versions de schéma.
+publique d'exporter.py (VERSION_SCHEMA = 3, D18 du harness). « v1 » et « v2 » désignent deux
+états successifs du journal, tous deux au schéma 3 : pas des versions de schéma.
 
 Pourquoi un générateur plutôt que des CSV écrits à la main : les deux versions restent cohérentes
 entre elles (v2 = v1 + évolutions), et le format (tri, valeur absente, fin de ligne) est produit
@@ -26,7 +26,11 @@ Cas piégés, vérifiés par tests/ :
     * un passage sans contrat nommé ni verdict lisible (champs vides) ;
     * harness-C02 : dernier passage REFUSÉ, statut accepté en v2 → clos par décision ;
   - contrats : statut qui passe d'« ouvert » à « accepté », contrat absent de la v2 (C_ABSENT,
-    conservé et signalé), « introuvable » sans modifications, « autre », jamais évalué.
+    conservé et signalé), « introuvable » sans modifications, « autre », jamais évalué ;
+  - barrières et hooks (jalon 3) : B_ABSENTE disparaît de la v2 (conservée et signalée) ; une
+    barrière de S_EN_COURS, absente de sessions.csv (chargée, signalée) ; une catégorie « autre » ;
+    protect-transcripts passe d'actif à inactif ; barriere-suppression, actif, jamais déclenché ;
+    H_ABSENT disparaît de la v2 ; confirmer-push journalisé seulement depuis le 2026-11-01.
 
 Unités, comme dans le journal du harness : coûts en équivalents tokens d'entrée (pas en
 millions), arrondis à 2 décimales ; cout_sous_agents = somme des coûts de ses sous-agents.
@@ -54,9 +58,11 @@ ENTETES = {
     "outils": ["session", "outil", "appels"],
     "skills": ["session", "skill", "appels"],
     "verdicts": ["session", "verdict", "nombre"],
-    "barrieres": ["jour", "hook", "decision", "outil", "agent", "projet", "session"],
+    "barrieres": ["jour", "hook", "decision", "outil", "agent", "projet", "session", "evenement",
+                  "categorie"],
     "evaluations": ["session", "contrat", "passage", "verdict", "cout", "jour"],
     "contrats": ["contrat", "projet", "ouvert", "statut", "modifications"],
+    "hooks": ["hook", "decisions", "journalise_depuis", "actif"],
 }
 
 OPUS, SONNET, HAIKU = "claude-opus-4-7", "claude-sonnet-4-6", "claude-haiku-4-5"
@@ -190,27 +196,79 @@ def contrats_v2() -> list[list]:
                     ["P04-C02", "P04", "2026-11-13", "autre", 0]]
 
 
+def evenements(barrieres: list[list]) -> list[list]:
+    """Ajoute `evenement` à chaque barrière, comme l'exporteur : 12 caractères du SHA-256 du
+    jour, du hook, de la session et du rang parmi les lignes identiques (l'horodatage exact de
+    l'exporteur est ici le jour, qui suffit à un jeu synthétique). Deux barrières identiques le
+    même jour reçoivent donc deux identifiants, et une barrière garde le sien d'un état à
+    l'autre : c'est ce qui en fait une clé d'ingestion."""
+    vus: dict[tuple, int] = {}
+    sortie = []
+    for jour, hook, decision, outil, agent, projet, session, categorie in barrieres:
+        cle = (jour, hook, decision, outil, agent, projet, session)
+        rang = vus[cle] = vus.get(cle, -1) + 1
+        empreinte = hashlib.sha256(f"{jour}|{hook}|{session}|{rang}".encode("utf-8")).hexdigest()[:12]
+        sortie.append([jour, hook, decision, outil, agent, projet, session, empreinte, categorie])
+    return sortie
+
+
+# Barrière de la v1 absente de la v2 (cas b du jalon 3) et session en cours au moment de l'export
+# v2, absente de sessions.csv (barrière de session absente).
+B_ABSENTE = ["2026-10-21", "check-python", "signale", "Bash", "verif-donnees", "P01", sid(2), "syntaxe python"]
+S_EN_COURS = sid(99)
+
+
 def barrieres_v1() -> list[list]:
-    """Barrières au format public : jour, hook, decision, outil, agent, projet, session."""
-    return [
-        ["2026-10-17", "protect-files", "bloque", "Edit", None, "harness", sid(1)],
-        ["2026-10-21", "check-python", "signale", "Bash", "verif-donnees", "P01", sid(2)],
-        ["2026-10-24", "protect-secrets", "bloque", "Write", None, "harness", sid(3)],
-        ["2026-10-24", "protect-secrets", "bloque", "Write", None, "harness", sid(3)],
-        ["2026-11-05", "confirmer-push", "demande", "Bash", None, "P01", S_MODIFIEE],
-    ]
+    """Barrières au format public : jour, hook, decision, outil, agent, projet, session,
+    evenement, categorie."""
+    return evenements([
+        ["2026-10-17", "protect-files", "bloque", "Edit", None, "harness", sid(1), "fichier de données protégé"],
+        B_ABSENTE,
+        ["2026-10-24", "protect-secrets", "bloque", "Write", None, "harness", sid(3), "token ou clé d'API"],
+        ["2026-10-24", "protect-secrets", "bloque", "Write", None, "harness", sid(3), "token ou clé d'API"],
+        ["2026-11-05", "confirmer-push", "demande", "Bash", None, "P01", S_MODIFIEE, "push"],
+    ])
 
 
 def barrieres_v2() -> list[list]:
-    """Journal cumulatif : celles de la v1, plus trois, dont une sans session ni projet connu."""
-    return barrieres_v1() + [
-        ["2026-11-13", "protect-secrets", "signale", "Read", None, "?", None],
-        ["2026-11-17", "check-python", "signale", "Bash", None, "harness", sid(10)],
-        ["2026-11-20", "protect-files", "bloque", "Edit", "documentaliste", "P01", sid(11)],
+    """Journal de la v1 moins B_ABSENTE (défaut amont : le journal ne fait que s'allonger), plus
+    quatre : une sans session ni projet connu et de catégorie « autre », une d'une session en
+    cours (absente de sessions.csv)."""
+    return [b for b in barrieres_v1() if b[:7] != B_ABSENTE[:7]] + evenements([
+        ["2026-11-13", "protect-secrets", "bloque", "Read", None, "?", None, "autre"],
+        ["2026-11-17", "check-python", "signale", "Bash", None, "harness", sid(10), "syntaxe python"],
+        ["2026-11-20", "protect-files", "bloque", "Edit", "documentaliste", "P01", sid(11), "fichier de données protégé"],
+        ["2026-11-21", "confirmer-push", "demande", "Bash", None, "P04", S_EN_COURS, "push"],
+    ])
+
+
+# Hooks : hook, decisions, journalise_depuis, actif. protect-transcripts passe d'actif à inactif
+# (cas d du jalon 3) ; barriere-suppression, actif, ne se déclenche jamais (hook à zéro) ;
+# H_ABSENT disparaît de la v2 (conservé et signalé). confirmer-push n'est journalisé qu'à partir
+# du 2026-11-01 : ses sessions exposées ne comptent pas octobre.
+H_ABSENT = "ancien-hook"
+
+
+def hooks_v1() -> list[list]:
+    """Inventaire des hooks instrumentés de l'état v1."""
+    return [
+        ["check-python", "signale", "2026-10-17", "oui"],
+        ["confirmer-push", "demande", "2026-11-01", "oui"],
+        ["protect-files", "bloque", "2026-10-17", "oui"],
+        ["protect-secrets", "bloque", "2026-10-17", "oui"],
+        ["protect-transcripts", "bloque", "2026-11-01", "oui"],
+        [H_ABSENT, "signale", "2026-10-17", "oui"],
     ]
 
 
-def tables(sessions: list[dict], barrieres: list[list], contrats: list[list]) -> dict[str, list[list]]:
+def hooks_v2() -> list[list]:
+    """v1 sans H_ABSENT, protect-transcripts désactivé, barriere-suppression ajouté."""
+    garde = [[h, d, j, "non" if h == "protect-transcripts" else a] for h, d, j, a in hooks_v1() if h != H_ABSENT]
+    return garde + [["barriere-suppression", "demande", "2026-11-15", "oui"]]
+
+
+def tables(sessions: list[dict], barrieres: list[list], contrats: list[list],
+           hooks: list[list]) -> dict[str, list[list]]:
     """Aplatit les sessions en neuf tables, avec le tri de l'exporteur (valeurs en texte).
 
     Rang du passage calculé comme dans exporter.py : tri par (contrat, horodatage exact, session)
@@ -237,6 +295,7 @@ def tables(sessions: list[dict], barrieres: list[list], contrats: list[list]) ->
                               e["cout"], e["debut"][:10]] for e in s["evaluations"]]
     t["barrieres"] = [list(b) for b in barrieres]
     t["contrats"] = [list(c) for c in contrats]
+    t["hooks"] = [list(h) for h in hooks]
     for lignes in t.values():
         lignes.sort(key=lambda l: [str(x) for x in l])
     return t
@@ -252,15 +311,17 @@ def en_csv(entete: list[str], lignes: list[list]) -> str:
 
 
 def ecrire(dossier: Path, sessions: list[dict], barrieres: list[list], contrats: list[list],
-           genere_le: str) -> None:
-    """Écrit les neuf CSV et export.json d'une version dans dossier."""
+           hooks: list[list], genere_le: str) -> None:
+    """Écrit les dix CSV et export.json d'une version dans dossier, dans l'ordre des clés de
+    l'exporteur (version 3)."""
     dossier.mkdir(parents=True, exist_ok=True)
-    t = tables(sessions, barrieres, contrats)
+    t = tables(sessions, barrieres, contrats, hooks)
     for nom, lignes in t.items():
         (dossier / f"{nom}.csv").write_text(en_csv(ENTETES[nom], lignes), encoding="utf-8", newline="\n")
     jours = sorted(s["jour"] for s in sessions)
-    meta = {"version_schema": 2, "variante": "public", "granularite_temps": "jour UTC",
+    meta = {"version_schema": 3, "variante": "public", "granularite_temps": "jour UTC",
             "genere_le": genere_le, "sessions": len(sessions), "barrieres": len(barrieres),
+            "hooks": len(hooks), "barrieres_depuis": min(h[2] for h in hooks),
             "evaluations": len(t["evaluations"]), "contrats": len(t["contrats"]),
             "periode": [jours[0], jours[-1]], "j3_accepte": None, "plafond_boucle_pct": 2.0}
     (dossier / "export.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
@@ -271,8 +332,8 @@ def main() -> None:
     """Réécrit les deux versions : v1 au 2026-11-10, v2 au 2026-11-20."""
     if isinstance(sys.stdout, io.TextIOWrapper):  # console Windows en cp1252 : accents illisibles sinon
         sys.stdout.reconfigure(encoding="utf-8")
-    ecrire(SORTIE / "v1", sessions_v1(), barrieres_v1(), contrats_v1(), "2026-11-10")
-    ecrire(SORTIE / "v2", sessions_v2(), barrieres_v2(), contrats_v2(), "2026-11-21")
+    ecrire(SORTIE / "v1", sessions_v1(), barrieres_v1(), contrats_v1(), hooks_v1(), "2026-11-10")
+    ecrire(SORTIE / "v2", sessions_v2(), barrieres_v2(), contrats_v2(), hooks_v2(), "2026-11-21")
     print(f"Jeu synthétique écrit dans {SORTIE.relative_to(RACINE)} (v1, v2).")
 
 

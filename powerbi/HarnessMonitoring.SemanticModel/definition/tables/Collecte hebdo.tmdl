@@ -1,0 +1,73 @@
+/// Une ligne par hook et semaine ISO de collecte, lue dans fait_collecte_semaine.parquet. Une semaine de collecte sans déclenchement vaut 0 ; une semaine d'avant la collecte n'a pas de ligne et reste vide à l'écran, jamais à 0.
+table 'Collecte hebdo'
+	lineageTag: 34b1d9ef-f27b-474b-aef4-8d2817df70cf
+
+	/// Événements de la semaine, 0 compris pour une semaine collectée sans déclenchement ; vide hors collecte.
+	measure 'Événements de la semaine' = SUM ( 'Collecte hebdo'[evenements] )
+		formatString: #,##0
+		displayFolder: Effectifs
+		lineageTag: f0f4abf7-d0b2-4cad-884b-b6908a732d36
+
+	/// Événements de la semaine, suivis des jours collectés quand la semaine est partielle (« 21 · 4 j / 7 ») : une semaine partielle ne se compare pas seule à une semaine pleine.
+	measure 'Événements (semaine partielle marquée)' =
+			VAR e = [Événements de la semaine]
+			VAR j = SUM ( 'Collecte hebdo'[jours_collectes] )
+			RETURN IF ( HASONEVALUE ( 'Collecte hebdo'[Semaine ISO] ) && HASONEVALUE ( 'Collecte hebdo'[hook] ) && NOT ISBLANK ( e ), e & IF ( j < 7, " · " & j & " j / 7" ) )
+		displayFolder: Effectifs
+		lineageTag: 232aeb2f-4c88-4fa0-8bd5-92cf96408f87
+
+	column hook
+		dataType: string
+		isHidden
+		lineageTag: 15a9c24a-6e15-494c-9a11-ff71ea2f13bc
+		summarizeBy: none
+		sourceColumn: hook
+
+	/// Semaine ISO (lundi à dimanche, jours UTC).
+	column 'Semaine ISO'
+		dataType: string
+		lineageTag: 7ada54c5-a474-44a1-afd6-a845a1dc508f
+		summarizeBy: none
+		sourceColumn: semaine_iso
+		sortByColumn: 'Début de semaine'
+
+	column 'Début de semaine'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 67b98007-cab7-474e-a0ca-91c03eab5bdc
+		summarizeBy: none
+		sourceColumn: debut_semaine
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column jours_collectes
+		dataType: int64
+		isHidden
+		lineageTag: 37d9236c-91df-4a18-a7a0-13b587e745fe
+		summarizeBy: none
+		sourceColumn: jours_collectes
+
+	column semaine_partielle
+		dataType: boolean
+		isHidden
+		lineageTag: 579ea986-372f-4240-9b5f-50fa1cd6ca2a
+		summarizeBy: none
+		sourceColumn: semaine_partielle
+
+	column evenements
+		dataType: int64
+		isHidden
+		lineageTag: f7a98151-d996-474d-bef0-ab811e639277
+		summarizeBy: none
+		sourceColumn: evenements
+
+	partition fait_collecte_semaine = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_collecte_semaine.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"hook", "semaine_iso", "debut_semaine", "jours_collectes", "semaine_partielle", "evenements"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"hook", type text}, {"semaine_iso", type text}, {"debut_semaine", type date}, {"jours_collectes", Int64.Type}, {"semaine_partielle", type logical}, {"evenements", Int64.Type}})
+				in
+				    Types

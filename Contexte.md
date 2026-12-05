@@ -299,3 +299,14 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   d'ingestion de `barrieres`), `categorie` fermée. Limite : la catégorie dit quelle règle a
   bloqué, pas si le blocage était fondé ; les faux positifs restent non mesurables. Le pipeline
   refuse la v3 tant que le jalon 3 ne l'a pas acceptée.
+- 2026-12-04 — Export v3 réel produit (163 sessions, 110 barrières, 6 hooks, 57 passages,
+  66 contrats). `@verif-donnees` : non bloquant, aucune régression depuis la v2. Points relevés :
+  3 événements « autre » de protect-secrets (motif absent de `CATEGORIES_MOTIF`, à signaler au
+  harness) ; 16 barrières de 2 sessions en cours, absentes de `sessions.csv`.
+- 2026-12-04 — J3 du harness accepté le 2026-12-03 ; D25 remplace D11 : le plafond de 2 % vise
+  l'entretien seul (session du harness sans contrat ouvert), jugé sur mois clos. L'export v3 ne
+  permet pas ce classement : export v4 et itération dédiée, après décembre.
+- 2026-12-04 — Demande de l'auteur, à long terme : rapport privé de pilotage du harness
+  (performance par projet, évolution de la consommation des skills et des agents, dérives,
+  évolution du wiki). Hors de ce dépôt public, qui reste en pseudonymes ; lieu à décider.
+- 2026-12-04 — Jalon 3 ouvert : `jalons/2026-12-04-iteration-3.md`.
