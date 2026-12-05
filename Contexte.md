@@ -324,4 +324,10 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   (agents, skills, barrières, erreurs avant / après le wiki, consommation) ; premier public
   (l'auteur avec les vrais noms, en privé, ou la vitrine pseudonymisée) ; seuils des feux. Les
   erreurs d'outils exigent un export v4 (relevé du harness et dates repères de ses changements).
+- 2026-12-05 — Jalon 4 ouvert (`jalons/2026-12-05-iteration-4.md`, contrat en attente de la
+  maquette). Public : l'auteur, en privé, vrais noms par un fichier de correspondance hors dépôt
+  (à demander au harness). Feux à poids unique et limites selon l'effectif (lois binomiale et de
+  Poisson exactes, orange < 2,5 %, rouge < 0,15 %) ; poids validés : premier coup 75 %, 10
+  demandes pour 10 sessions, tolérance de consommation 15 %. Le contrôle de fin de jalon se juge
+  sur la forme de la répartition des issues, jamais sur un taux seul.
 
