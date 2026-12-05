@@ -25,3 +25,8 @@ models:
       +schema: marts
       +options:
         compression: zstd
+    verif:
+      # Tables de vérification (cas de référence des feux) : en base seulement, jamais en
+      # Parquet ni dans le rapport.
+      +materialized: table
+      +schema: verif

@@ -178,3 +178,81 @@ models:
                 field: hook
       - name: semaine_partielle
         data_tests: [not_null]
+
+  - name: dim_maintenant
+    description: >
+      Une seule ligne : Maintenant (date d'arrêt des données, genere_le), dernière semaine close
+      et bornes de la fenêtre active. Seule référence de temps du projet.
+    data_tests:
+      - une_seule_ligne
+    columns:
+      - name: maintenant
+        data_tests: [not_null]
+
+  - name: fait_skills
+    description: Appels de skills par session, rattachés au projet et au jour de la session.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, skill]
+    columns:
+      - name: projet
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
+
+  - name: fait_pareto_fenetre
+    description: >
+      Pareto de la fenêtre active, une ligne par axe (Projets, Types de sous-agents, Skills) et
+      élément ; projet renseigné sur l'axe Projets seulement.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [axe, element]
+      - combinaison_unique:
+          arguments:
+            colonnes: [axe, rang]
+    columns:
+      - name: axe
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Projets', 'Types de sous-agents', 'Skills']
+      - name: projet
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
+
+  - name: fait_synthese
+    description: Une ligne par tuile de la synthèse (question, feu, phrase, règle, action).
+    columns:
+      - name: tuile
+        data_tests: [unique, not_null]
+      - name: feu
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['vert', 'orange', 'rouge', 'gris']
+      - name: phrase
+        data_tests: [not_null]
+      - name: action
+        data_tests: [not_null]
+
+  - name: fait_synthese_semaine
+    description: >
+      Séries hebdomadaires des mini-courbes ; semaine partielle marquée, jamais comparée seule à
+      une semaine pleine.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [serie, semaine_iso]
+    columns:
+      - name: partielle
+        data_tests: [not_null]

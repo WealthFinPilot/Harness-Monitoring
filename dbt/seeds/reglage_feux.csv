@@ -1,0 +1,8 @@
+cle,valeur,nature,depuis,raison
+consommation_tolerance,0.15,poids,2026-12-05,"Écart toléré au-dessus de la médiane des 4 semaines closes précédentes ; orange au-delà de 1 + t, rouge au-delà de 1 + 2t."
+controle_cible_premier_coup,0.75,poids,2026-12-05,"Part attendue de jalons validés du premier coup ; à relever avec l'amélioration continue (95 à 96 % visés à terme)."
+barrieres_cible_pour_10_sessions,10,poids,2026-12-05,"Demandes de confirmation attendues pour 10 sessions exposées : une par session."
+entretien_plafond,0.02,poids,2026-12-03,"Plafond de l'entretien du harness dans la consommation du mois clos (D25 du harness)."
+alerte_orange,0.025,constante,2026-12-05,"Probabilité sous laquelle l'écart est jugé à surveiller (≈ 2 σ unilatéral)."
+alerte_rouge,0.0015,constante,2026-12-05,"Probabilité sous laquelle l'écart exige une action (≈ 3 σ unilatéral)."
+fenetre_semaines,4,constante,2026-12-05,"Semaines closes de la fenêtre active et de la médiane de référence."
