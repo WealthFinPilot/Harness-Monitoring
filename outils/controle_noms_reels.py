@@ -57,7 +57,8 @@ def nom_du_depot() -> str:
 def contient(texte: str, nom: str, termes_publics: tuple[str, ...] = TERMES_PUBLICS) -> bool:
     """Vrai si `nom` figure en mot entier (casse ignorée) une fois les termes publics masqués.
 
-    Un terme public n'est masqué qu'en entier : « linkedin-post » l'est, « linkedin-postx » non.
+    Un terme public n'est masqué qu'en entier : pour le terme « atlas-post », « atlas-postx » et
+    « mon-atlas-post » restent des trouvailles (voir tests/test_noms_reels.py).
     """
     for terme in termes_publics:
         texte = re.sub(r"(?<![\w-])" + re.escape(terme) + r"(?![\w-])", " ", texte, flags=re.I | re.A)
