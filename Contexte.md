@@ -308,7 +308,7 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   permet pas ce classement : export v4 et itération dédiée, après décembre.
 - 2026-12-04 — Demande de l'auteur, à long terme : rapport privé de pilotage du harness
   (performance par projet, évolution de la consommation des skills et des agents, dérives,
-  évolution du wiki). Hors de ce dépôt public, qui reste en pseudonymes ; lieu à décider.
+  évolution de la base de connaissances personnelle). Hors de ce dépôt public, qui reste en pseudonymes ; lieu à décider.
 - 2026-12-04 — Jalon 3 ouvert : `jalons/2026-12-04-iteration-3.md`.
 - 2026-12-04 — Pilotage de Desktop par Claude : variable d'environnement utilisateur Windows
   `PBI_DESKTOP_PATH` sur l'alias `PBIDesktopStore.exe` de la version Store (stable d'une mise à
@@ -321,7 +321,7 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-12-04 — Jalon 4 décidé, « Synthèse décisionnelle », à ouvrir dans une autre session : une
   page de tuiles (question, réponse en une phrase, feu, action), les pages 1 à 3 en annexe ; critère
   phare testé sur une personne non technique. À trancher à l'ouverture : décisions visées, classées
-  (agents, skills, barrières, erreurs avant / après le wiki, consommation) ; premier public
+  (agents, skills, barrières, erreurs avant / après la base de connaissances, consommation) ; premier public
   (l'auteur avec les vrais noms, en privé, ou la vitrine pseudonymisée) ; seuils des feux. Les
   erreurs d'outils exigent un export v4 (relevé du harness et dates repères de ses changements).
 - 2026-12-05 — Jalon 4 ouvert (`jalons/2026-12-05-iteration-4.md`, contrat en attente de la
