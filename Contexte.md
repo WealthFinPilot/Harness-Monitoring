@@ -337,3 +337,12 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   (storytelling : on évalue le harness d'un LLM), robot en pixels original, pas la mascotte
   officielle (marque d'Anthropic, dépôt public).
 
+- 2026-12-05 — Pages thème refaites au gabarit console (titre = phrase-réponse, 4 cartes SVG de la
+  table `Indicateurs`, 3 visuels de données, règles en info-bulle « ⓘ », extraction vers une page
+  Détail sur `Projet[Nom affiché]`). L'issue d'un jalon (premier coup, après correction, tranché)
+  est calculée une seule fois, dans `fait_contrats.issue` ; la Synthèse et le rapport la lisent.
+  « Demandes » partout, jamais « déclenchements », pour la grandeur jugée par le feu des barrières.
+- 2026-12-05 — Contrôles du jalon 4 : `controle_rapport.py` (structure du PBIR, C3) et
+  `controle_noms_reels.py` (appelé par `controle_publication.sh`, C5), qui échoue tant que le
+  fichier privé de correspondance n'est pas fourni par le harness. Après `--reload-with-model`,
+  un rafraîchissement complet par le MCP bloque Desktop : fermer Desktop, rouvrir, puis rafraîchir.

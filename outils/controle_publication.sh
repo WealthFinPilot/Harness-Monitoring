@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Contrôle de publication (critère C5 du jalon 1, C4 du jalon 2). Code de sortie 1 au moindre
-# contrôle en échec.
+# Contrôle de publication (critère C5 du jalon 1, C4 du jalon 2, C5 du jalon 4). Code de sortie 1
+# au moindre contrôle en échec.
 #
 # Deux modes :
 #   bash outils/controle_publication.sh          contrôle complet : dernier commit (HEAD) ET index
@@ -82,8 +82,8 @@ echo "== 2. Chemins de poste dans les fichiers suivis (HEAD)"
 if git grep -nP "$CHEMIN" HEAD -- .; then echo "ÉCHEC"; echec=1; else echo "aucun"; fi
 
 echo
-echo "== 3. Horodatages plus fins que le jour dans les CSV de donnees/ (HEAD)"
-if git grep -nE "$HEURE" HEAD -- 'donnees/*.csv' 'donnees/**/*.csv'; then echo "ÉCHEC"; echec=1; else echo "aucun"; fi
+echo "== 3. Horodatages plus fins que le jour dans les CSV de donnees/ et les seeds dbt (HEAD)"
+if git grep -nE "$HEURE" HEAD -- 'donnees/*.csv' 'donnees/**/*.csv' 'dbt/seeds/*.csv'; then echo "ÉCHEC"; echec=1; else echo "aucun"; fi
 
 echo
 echo "== 4. Version et variante de l'export réel"
@@ -92,8 +92,8 @@ git grep -q '"variante": "public"' HEAD -- donnees/export/export.json || { echo 
 git grep -q '"version_schema": 3' HEAD -- donnees/export/export.json || { echo "ÉCHEC"; echec=1; }
 
 echo
-echo "== 5. Noms de fichier de contrat dans les CSV de donnees/ (HEAD)"
-if git grep -nE "$CONTRAT" HEAD -- 'donnees/*.csv' 'donnees/**/*.csv'; then echo "ÉCHEC"; echec=1; else echo "aucun"; fi
+echo "== 5. Noms de fichier de contrat dans les CSV de donnees/ et les seeds dbt (HEAD)"
+if git grep -nE "$CONTRAT" HEAD -- 'donnees/*.csv' 'donnees/**/*.csv' 'dbt/seeds/*.csv'; then echo "ÉCHEC"; echec=1; else echo "aucun"; fi
 
 echo
 echo "== 6. Parquet suivis de donnees/, lus par DuckDB (compressés : grep n'y voit rien)"
@@ -140,6 +140,11 @@ sys.exit(1 if trouve or n_temoin != 2 else 0)
 PY
 then echo "ÉCHEC"; echec=1; fi
 rm -rf "$tmp"
+
+echo
+echo "== 7. Noms réels de projet (liste du fichier privé de correspondance, hors dépôt)"
+# Sans le fichier privé, ce contrôle échoue au lieu de conclure « rien trouvé ».
+PYTHONIOENCODING=utf-8 "$PYTHON" outils/controle_noms_reels.py || { echo "ÉCHEC"; echec=1; }
 
 index
 
