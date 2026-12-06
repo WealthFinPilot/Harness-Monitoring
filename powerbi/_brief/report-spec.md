@@ -23,7 +23,9 @@ que `outils/controle_rapport.py` vérifie sur le PBIR.
 ## Décisions et contraintes
 - Une question par tuile, une phrase-réponse, un feu, une action. Les phrases, les feux, les
   règles et les actions viennent des marts (`fait_synthese`, seeds `reglage_feux`,
-  `actions_feux`) : aucun seuil ni poids écrit en DAX ou dans un texte du rapport.
+  `actions_feux`) : aucun poids ni seuil de feu écrit en DAX ou dans un texte du rapport. Seule
+  constante de définition : le seuil de 80 % du Pareto (`fait_pareto_fenetre`, mesure `Seuil des
+  80 %`).
 - Feux : vert « rien d'anormal détectable », orange, rouge « action requise », gris « non
   mesurable » ; limites selon l'effectif (lois binomiale et de Poisson exactes, tuile 1 sur
   l'écart à la médiane des 4 semaines précédentes). Le statut est toujours écrit en mots à côté
