@@ -1,0 +1,26 @@
+# Garde-fou de publication, couche CI (J4) : gitleaks sur tout push et toute pull request.
+# Elle voit ce qui arrive sans passer par un poste : édition web, API, outil MCP GitHub.
+# Limite : elle détecte après publication, et ne lit pas les termes privés (liste locale seulement).
+# À copier dans .github/workflows/ du dépôt public, avec .gitleaks.toml à sa racine.
+name: publication
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions épinglées par empreinte de commit : un tag peut être déplacé, pas une empreinte.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # historique complet : chaque commit du push est lu, pas seulement le dernier
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1 # même version que la couche git locale
+          GITLEAKS_ENABLE_COMMENTS: false # commenter une PR exigerait pull-requests: write

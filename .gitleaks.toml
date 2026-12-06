@@ -1,0 +1,13 @@
+# Configuration gitleaks publique du garde-fou de publication (J4).
+# Règles par défaut de gitleaks, plus un canari : un faux secret au format connu, qui prouve que la
+# CI lit bien ce qui arrive. Aucun terme privé ici : ce fichier est publié avec le dépôt.
+title = "Garde-fou de publication"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "canari-j4"
+description = "Canari du garde-fou de publication (J4) : faux secret de test, sans valeur"
+regex = '''CANARI-J4-[0-9a-f]{16}'''
+keywords = ["canari-j4"]
