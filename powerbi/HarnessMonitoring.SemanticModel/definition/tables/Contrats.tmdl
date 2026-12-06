@@ -161,13 +161,53 @@ table Contrats
 		summarizeBy: none
 		sourceColumn: clos_par_decision
 
+	/// Issue du contrôle de fin de jalon (mart fait_contrats) : du premier coup, après correction, tranché par Sébastien, indéterminée ; vide pour un contrat ouvert ou jamais évalué.
+	column Issue
+		dataType: string
+		lineageTag: 09d10e6e-0798-459d-af62-d73aede59c65
+		summarizeBy: none
+		sourceColumn: issue_libelle
+		sortByColumn: 'Ordre de l''issue'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Rang d'affichage de l'issue (1 premier coup, 2 après correction, 3 tranché, 4 indéterminée).
+	column 'Ordre de l''issue'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 71f0dd87-4679-4dc5-99b4-2f550d796a6f
+		summarizeBy: none
+		sourceColumn: issue_ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Semaine ISO d'ouverture du contrat, forme courte (S48), pour la série hebdomadaire des issues.
+	column 'Semaine d''ouverture' = "S" & FORMAT ( WEEKNUM ( Contrats[Ouvert], 21 ), "00" )
+		lineageTag: 5a1061a4-0b38-4f58-82f1-d5d786a273ac
+		summarizeBy: none
+		sortByColumn: 'Lundi d''ouverture'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Lundi de la semaine d'ouverture (tri de la semaine d'ouverture).
+	column 'Lundi d''ouverture' = Contrats[Ouvert] - WEEKDAY ( Contrats[Ouvert], 2 ) + 1
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 25b03620-fca2-4997-b93d-02c258a29c52
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition fait_contrats = m
 		mode: import
 		source =
 				let
 				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_contrats.parquet")),
-				    Colonnes = Table.SelectColumns(Source, {"contrat", "projet", "ouvert", "statut", "modifications_approx", "est_evalue", "nb_passages", "cout_evaluation_m", "verdict_premier", "verdict_dernier", "clos_par_decision"}),
-				    Types = Table.TransformColumnTypes(Colonnes, {{"contrat", type text}, {"projet", type text}, {"ouvert", type date}, {"statut", type text}, {"modifications_approx", Int64.Type}, {"est_evalue", type logical}, {"nb_passages", Int64.Type}, {"cout_evaluation_m", type number}, {"verdict_premier", type text}, {"verdict_dernier", type text}, {"clos_par_decision", type logical}})
+				    Colonnes = Table.SelectColumns(Source, {"contrat", "projet", "ouvert", "statut", "modifications_approx", "est_evalue", "nb_passages", "cout_evaluation_m", "verdict_premier", "verdict_dernier", "clos_par_decision", "issue"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"contrat", type text}, {"projet", type text}, {"ouvert", type date}, {"statut", type text}, {"modifications_approx", Int64.Type}, {"est_evalue", type logical}, {"nb_passages", Int64.Type}, {"cout_evaluation_m", type number}, {"verdict_premier", type text}, {"verdict_dernier", type text}, {"clos_par_decision", type logical}, {"issue", type text}}),
+				    Libelles = Table.AddColumn(Types, "issue_libelle", each Record.FieldOrDefault([premier_coup = "du premier coup", apres_correction = "après correction", tranche = "tranché par Sébastien", indeterminee = "indéterminée"], if [issue] = null then "" else [issue], null), type text),
+				    Ordres = Table.AddColumn(Libelles, "issue_ordre", each Record.FieldOrDefault([premier_coup = 1, apres_correction = 2, tranche = 3, indeterminee = 4], if [issue] = null then "" else [issue], null), Int64.Type)
 				in
-				    Types
+				    Ordres
 

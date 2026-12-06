@@ -48,7 +48,18 @@ select
     -- Clos par décision de l'auteur : statut de clôture ET dernier verdict REFUSÉ ; le statut
     -- seul ne le dit pas. « introuvable » et « autre » n'ont pas de statut lisible : exclus.
     coalesce(c.statut in ('accepté', 'refusé', 'abandonné') and d.verdict_dernier = 'REFUSÉ', false)
-        as clos_par_decision
+        as clos_par_decision,
+    -- Issue du contrôle de fin de jalon, pour un contrat évalué et non ouvert (NULL sinon) :
+    -- source unique de la tuile 2 (fait_synthese) et de la page Contrôle. « indeterminee »
+    -- (premier verdict perdu, statut illisible) sort de la base du feu.
+    case
+        when p.contrat is null or c.statut = 'ouvert' then null
+        when pr.verdict_premier = 'ACCEPTÉ' then 'premier_coup'
+        when pr.verdict_premier is not null and d.verdict_dernier = 'ACCEPTÉ' then 'apres_correction'
+        when d.verdict_dernier <> 'ACCEPTÉ' and c.statut in ('accepté', 'refusé', 'abandonné')
+            then 'tranche'
+        else 'indeterminee'
+    end as issue
 from {{ ref('stg_contrats') }} as c
 left join par_contrat as p using (contrat)
 left join premier as pr using (contrat)

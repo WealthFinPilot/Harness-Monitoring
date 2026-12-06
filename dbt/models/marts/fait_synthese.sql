@@ -111,18 +111,11 @@ tuile_conso as (
 
 -- ── Tuile 2 : contrôle de fin de jalon ───────────────────────────────────────────────────────
 issues as (
-    -- Une issue par contrat évalué et non ouvert. « indéterminée » (premier verdict perdu,
-    -- statut illisible) est comptée à part et sort de la base du feu.
-    select
-        case
-            when verdict_premier = 'ACCEPTÉ' then 'premier_coup'
-            when verdict_premier is not null and verdict_dernier = 'ACCEPTÉ' then 'apres_correction'
-            when verdict_dernier <> 'ACCEPTÉ' and statut in ('accepté', 'refusé', 'abandonné')
-                then 'tranche'
-            else 'indeterminee'
-        end as issue
+    -- Une issue par contrat évalué et non ouvert, classée dans fait_contrats (source unique).
+    -- « indeterminee » est comptée à part et sort de la base du feu.
+    select issue
     from {{ ref('fait_contrats') }}
-    where est_evalue and statut <> 'ouvert'
+    where issue is not null
 ),
 
 controle_comptes as (
@@ -263,11 +256,11 @@ tuile_barrieres as (
         case
             when sessions = 0 then 'Pas encore jugeable : aucune session depuis le début de la collecte.'
             when {{ feu_probabilite('probabilite', 'orange', 'rouge') }} = 'vert' then 'Non : '
-                || {{ fr('10.0 * demandes / sessions', 1) }} || ' confirmations pour 10 sessions, sans excès significatif sur la cible de '
+                || {{ fr('10.0 * demandes / sessions', 1) }} || ' demandes pour 10 sessions, sans excès significatif sur la cible de '
                 || {{ fr('cible_demandes') }} || '.'
             else (case when {{ feu_probabilite('probabilite', 'orange', 'rouge') }} = 'rouge' then 'Oui : ' else 'À surveiller : ' end)
-                || {{ fr('10.0 * demandes / sessions', 1) }} || ' confirmations pour 10 sessions, pour une cible de '
-                || {{ fr('cible_demandes') }} || '. ' || hook || ' en demande ' || {{ fr('100 * part_hook') }} || ' %.'
+                || {{ fr('10.0 * demandes / sessions', 1) }} || ' demandes pour 10 sessions, pour une cible de '
+                || {{ fr('cible_demandes') }} || ' ; ' || {{ fr('100 * part_hook') }} || ' % viennent de ' || hook || '.'
         end,
         'Cible de ' || {{ fr('cible_demandes') }}
             || ' pour 10 sessions ; excès jugé selon l''effectif (loi de Poisson exacte).',

@@ -196,23 +196,29 @@ def forme(remplissage: str, texte_alt: str, arrondi: int = 0, **reste) -> dict:
 
 def bouton(libelle: str, texte_alt: str, cible: str | None = None, action: str = "PageNavigation",
            taille: float = 12, couleur_texte: str = CLAY, fond: str | None = None,
-           icone: str | None = None, alignement: str = "left", **reste) -> dict:
-    """Bouton de navigation (PageNavigation, Back, Drillthrough) ou bouton d'information."""
-    defaut = {"id": "default"}
+           icone: str | None = None, alignement: str = "left", infobulle: str | None = None,
+           marge_gauche: int = 0, **reste) -> dict:
+    """Bouton de navigation (PageNavigation, Back, Drillthrough) ou bouton d'information.
+
+    Avec « infobulle » : bouton de navigation sans destination, donc inactif ; son info-bulle
+    d'état inactif porte le texte (règles de lecture « ⓘ »). Le style de l'état inactif recopie
+    celui de l'état par défaut, sinon Desktop le grise."""
+    etats = [{"id": "default"}] + ([{"id": "disabled"}] if infobulle else [])
+    style = {"text": texte(libelle), "fontSize": lit(f"{taille}D"), "fontColor": couleur(couleur_texte),
+             "fontFamily": texte(POLICE), "bold": lit("true"),
+             "horizontalAlignment": texte(alignement), "leftMargin": lit(f"{marge_gauche}L")}
     objets = {
-        "text": [{"properties": {"show": lit("true")}},
-                 {"properties": {"text": texte(libelle), "fontSize": lit(f"{taille}D"), "fontColor": couleur(couleur_texte),
-                                 "fontFamily": texte(POLICE), "bold": lit("true"),
-                                 "horizontalAlignment": texte(alignement), "leftMargin": lit("0L")}, "selector": defaut}],
+        "text": [{"properties": {"show": lit("true")}}] + [{"properties": style, "selector": e} for e in etats],
         "icon": [{"properties": {"show": lit("true" if icone else "false")}}],
         "fill": [{"properties": {"show": lit("true" if fond else "false")}}],
         "outline": [{"properties": {"show": lit("false")}}],
     }
     if icone:
         objets["icon"].append({"properties": {"shapeType": texte(icone), "lineColor": couleur(couleur_texte),
-                                              "placement": texte("left")}, "selector": defaut})
+                                              "placement": texte("left")}, "selector": etats[0]})
     if fond:
-        objets["fill"].append({"properties": {"fillColor": couleur(fond), "transparency": lit("0D")}, "selector": defaut})
+        objets["fill"] += [{"properties": {"fillColor": couleur(fond), "transparency": lit("0D")}, "selector": e}
+                           for e in etats]
         objets["shape"] = [{"properties": {"tileShape": lit("'rectangleRounded'"), "roundEdge": lit("8L")}}]
     vco = conteneur(texte_alt)
     lien = {"show": lit("true"), "type": texte(action)}
@@ -220,10 +226,112 @@ def bouton(libelle: str, texte_alt: str, cible: str | None = None, action: str =
         lien["navigationSection"] = texte(cible)
     if cible and action == "Drillthrough":
         lien["drillthroughSection"] = texte(cible)
+    if infobulle:
+        lien = {"show": lit("true"), "type": texte("PageNavigation"), "disabledTooltip": texte(infobulle)}
     if action == "None":
         lien = {"show": lit("false")}
     vco["visualLink"] = [{"properties": lien}]
     return {"visualType": "actionButton", "objects": objets, "vco": vco, **reste}
+
+
+# ── Visuels natifs ────────────────────────────────────────────────────────────────────────────
+def champ_colonne(table: str, col: str) -> dict:
+    return {"Column": {"Expression": {"SourceRef": {"Entity": table}}, "Property": col}}
+
+
+def couleur_serie(table: str, col: str, valeur: str, hexa: str) -> dict:
+    """Couleur d'une série (légende) désignée par sa valeur."""
+    return {"properties": {"fill": couleur(hexa)},
+            "selector": {"data": [{"scopeId": {"Comparison": {
+                "ComparisonKind": 0, "Left": champ_colonne(table, col),
+                "Right": {"Literal": {"Value": "'" + valeur.replace("'", "''") + "'"}}}}}]}}
+
+
+def graphique(type_visuel: str, roles: dict[str, list[dict]], texte_alt: str, tri: tuple[dict, str] | None = None,
+              legende: bool = False, axe_valeurs: bool = False, etiquettes: bool = True,
+              objets: dict | None = None, **reste) -> dict:
+    """Graphique natif en thème sombre : axes discrets, étiquettes de données claires, sans
+    quadrillage. roles = {"Category": [colonne(...)], "Y": [mesure(...)], "Series": [...]}."""
+    query: dict = {"queryState": {role: {"projections": p} for role, p in roles.items()}}
+    if tri:
+        query["sortDefinition"] = {"sort": [{"field": tri[0]["field"], "direction": tri[1]}], "isDefaultSort": True}
+    o = {
+        "categoryAxis": [{"properties": {"labelColor": couleur(GRIS_CLAIR), "fontSize": lit("12D"),
+                                         "fontFamily": texte(POLICE), "showAxisTitle": lit("false"),
+                                         "gridlineShow": lit("false")}}],
+        "valueAxis": [{"properties": {"show": lit("true" if axe_valeurs else "false"), "labelColor": couleur(GRIS_TEXTE),
+                                      "fontSize": lit("11D"), "showAxisTitle": lit("false"),
+                                      "gridlineShow": lit("false")}}],
+        "labels": [{"properties": {"show": lit("true" if etiquettes else "false"), "color": couleur(IVORY),
+                                   "fontSize": lit("12D"), "fontFamily": texte(POLICE)}}],
+        "legend": [{"properties": {"show": lit("true" if legende else "false"), "position": texte("Top"),
+                                   "showTitle": lit("false"), "labelColor": couleur(GRIS_CLAIR),
+                                   "fontSize": lit("12D"), "fontFamily": texte(POLICE)}}],
+    }
+    o.update(objets or {})
+    return {"visualType": type_visuel, "query": query, "objects": o, "vco": conteneur(texte_alt), **reste}
+
+
+def segment(table: str, col: str, valeur: str, texte_alt: str, **reste) -> dict:
+    """Segment en boutons horizontaux, une seule valeur sélectionnée à la fois (valeur imposée à
+    l'ouverture)."""
+    filtre = {"filter": {"Version": 2, "From": [{"Name": "s", "Entity": table, "Type": 0}],
+                         "Where": [{"Condition": {"In": {
+                             "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": col}}],
+                             "Values": [[{"Literal": {"Value": "'" + valeur + "'"}}]]}}}]}}
+    return {"visualType": "slicer",
+            "query": {"queryState": {"Values": {"projections": [colonne(table, col)]}}},
+            "objects": {
+                "data": [{"properties": {"mode": texte("Basic")}}],
+                "selection": [{"properties": {"singleSelect": lit("true"), "strictSingleSelect": lit("true"),
+                                              "selectAllCheckboxEnabled": lit("false")}}],
+                "header": [{"properties": {"show": lit("false")}}],
+                "items": [{"properties": {"fontColor": couleur(IVORY), "background": couleur(GRIS_3),
+                                          "textSize": lit("12D"), "fontFamily": texte(POLICE)}}],
+                # Orientation 1 = tuiles horizontales (boutons côte à côte).
+                "general": [{"properties": {"filter": filtre, "orientation": lit("1D")}}],
+            },
+            "vco": conteneur(texte_alt), **reste}
+
+
+def filtre_premiers(table: str, col: str, table_mesure: str, nom_mesure: str, n: int) -> dict:
+    """Filtre de visuel Top N : les n valeurs de table[col] les plus fortes selon une mesure."""
+    return {"name": "FilterTop", "field": champ_colonne(table, col), "type": "TopN",
+            "filter": {"Version": 2, "From": [
+                {"Name": "subquery", "Type": 2, "Expression": {"Subquery": {"Query": {
+                    "Version": 2,
+                    "From": [{"Name": "t", "Entity": table, "Type": 0}, {"Name": "m", "Entity": table_mesure, "Type": 0}],
+                    "Select": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": col}, "Name": "field"}],
+                    "OrderBy": [{"Direction": 2, "Expression": {"Measure": {"Expression": {"SourceRef": {"Source": "m"}},
+                                                                            "Property": nom_mesure}}}],
+                    "Top": n}}}},
+                {"Name": "t", "Entity": table, "Type": 0}],
+                "Where": [{"Condition": {"In": {
+                    "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": col}}],
+                    "Table": {"SourceRef": {"Source": "subquery"}}}}}]},
+            "howCreated": "User", "isHiddenInViewMode": True, "isLockedInViewMode": True}
+
+
+def filtre_dans(table: str, col: str, valeurs: list[str]) -> dict:
+    """Filtre de visuel « colonne dans la liste », masqué et verrouillé."""
+    return {"name": "FilterIn", "field": champ_colonne(table, col), "type": "Categorical",
+            "filter": {"Version": 2, "From": [{"Name": "t", "Entity": table, "Type": 0}],
+                       "Where": [{"Condition": {"In": {
+                           "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": col}}],
+                           "Values": [[{"Literal": {"Value": "'" + v.replace("'", "''") + "'"}}] for v in valeurs]}}}]},
+            "howCreated": "User", "isHiddenInViewMode": True, "isLockedInViewMode": True}
+
+
+def page_extraction(table: str, col: str) -> dict:
+    """Champs de page.json d'une page d'extraction (drill-through) sur table[col], masquée en
+    lecture : on n'y arrive que par clic droit › Extraire."""
+    fid = "Filter" + identifiant(f"extraction/{table}/{col}")
+    champ = champ_colonne(table, col)
+    return {"filterConfig": {"filters": [{"name": fid, "field": champ, "type": "Categorical",
+                                          "howCreated": "Drillthrough"}]},
+            "pageBinding": {"name": "Pod", "type": "Drillthrough",
+                            "parameters": [{"name": "Param_" + fid, "boundFilter": fid, "fieldExpr": champ}]},
+            "visibility": "HiddenInViewMode"}
 
 
 def barre_console(chemin: str) -> dict[str, dict]:
