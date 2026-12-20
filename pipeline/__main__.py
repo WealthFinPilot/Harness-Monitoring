@@ -78,7 +78,7 @@ def controler_marts(base: Path, mart: Path) -> list[str]:
             fichier = (mart / f"{nom}.parquet").as_posix()
             colonnes = [r[0] for r in con.execute("SELECT name FROM parquet_schema(?)", [fichier]).fetchall()]
             cout = next((c for c in ("cout_total_m", "cout_m") if c in colonnes), None)
-            somme = f"sum({cout})" if cout else "NULL"
+            somme = f"coalesce(sum({cout}), 0)" if cout else "NULL"  # mart vide : coût nul, pas NULL
             n, total = con.execute(f"SELECT count(*), {somme} FROM read_parquet(?)", [fichier]).fetchone()
             lignes.append(f"   {nom:24} {n:6} lignes" + (f"   coût {total:.6f} M" if cout else ""))
     with duckdb.connect(str(base), read_only=True) as con:

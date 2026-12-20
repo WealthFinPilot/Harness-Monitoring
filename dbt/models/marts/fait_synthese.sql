@@ -41,15 +41,17 @@ conso_semaine as (
 ),
 
 conso as (
+    -- Toujours une ligne, partie de m : sans aucune semaine close, la tuile reste présente, en
+    -- gris (0 semaine), au lieu de disparaître de la synthèse.
     select
-        max(case when recul = 1 then lundi end) as lundi,
-        max(case when recul = 1 then conso_m end) as conso_m,
+        max(case when cs.recul = 1 then cs.lundi end) as lundi,
+        max(case when cs.recul = 1 then cs.conso_m end) as conso_m,
         -- Médiane des N semaines closes qui précèdent la dernière (N = fenetre_semaines).
-        median(case when recul between 2 and m.fenetre_semaines + 1 then conso_m end) as mediane_m,
-        count(*) as semaines_couvertes,
+        median(case when cs.recul between 2 and m.fenetre_semaines + 1 then cs.conso_m end) as mediane_m,
+        count(cs.lundi) as semaines_couvertes,
         m.fenetre_semaines
-    from conso_semaine
-    cross join m
+    from m
+    left join conso_semaine as cs on true
     group by m.fenetre_semaines
 ),
 

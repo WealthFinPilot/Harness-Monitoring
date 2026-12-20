@@ -146,6 +146,93 @@ def test_changer_un_poids_change_le_feu_sans_toucher_au_code(execution, tmp_path
     assert (feu(mart), feu(mart2)) == ("vert", "rouge")
 
 
+def feux_du_mart(mart: Path) -> dict[str, str]:
+    """Feu de chaque tuile de fait_synthese.parquet, par nom de tuile."""
+    with duckdb.connect(":memory:") as con:
+        return dict(con.execute("SELECT tuile, feu FROM read_parquet(?)",
+                                [(mart / "fait_synthese.parquet").as_posix()]).fetchall())
+
+
+def synthese_variante(tmp_path: Path, genere_le: str | None = None, sans_contrat: bool = False) -> dict[str, str]:
+    """Pipeline complet sur une copie de la v2 synthétique, modifiée seulement là où le cas l'exige.
+    genere_le : date d'arrêt avancée ou reculée ; l'export reste cohérent, comme l'aurait produit
+    l'exporteur ce jour-là (sessions, barrières, passages et contrats postérieurs retirés, lignes
+    filles suivant leur session). sans_contrat : contrats et passages vidés. Les effectifs de
+    export.json suivent, pour passer le recoupement d'ingestion."""
+    export = tmp_path / "export"
+    shutil.copytree(V2, export)
+    meta = json.loads((export / "export.json").read_text(encoding="utf-8"))
+
+    def lire(nom: str) -> tuple[list[str], list[dict[str, str]]]:
+        with (export / f"{nom}.csv").open(encoding="utf-8", newline="") as f:
+            lecteur = csv.DictReader(f)
+            return list(lecteur.fieldnames or []), list(lecteur)
+
+    def ecrire(nom: str, colonnes: list[str], lignes: list[dict[str, str]]) -> None:
+        with (export / f"{nom}.csv").open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=colonnes, lineterminator="\n")
+            w.writeheader()
+            w.writerows(lignes)
+
+    def garder(nom: str, condition) -> list[dict[str, str]]:
+        colonnes, lignes = lire(nom)
+        gardees = [l for l in lignes if condition(l)]
+        ecrire(nom, colonnes, gardees)
+        if nom in meta and isinstance(meta[nom], int):
+            meta[nom] = len(gardees)
+        return gardees
+
+    if genere_le:
+        meta["genere_le"] = genere_le
+        meta["periode"][1] = genere_le
+        sessions = {l["session"] for l in garder("sessions", lambda l: l["jour"] <= genere_le)}
+        for fille in ("sous_agents", "modeles", "outils", "skills", "verdicts"):
+            garder(fille, lambda l: l["session"] in sessions)
+        garder("barrieres", lambda l: l["jour"] <= genere_le)
+        contrats = {l["contrat"] for l in garder("contrats", lambda l: l["ouvert"] <= genere_le)}
+        garder("evaluations", lambda l: l["jour"] <= genere_le and l["session"] in sessions
+               and (not l["contrat"] or l["contrat"] in contrats))
+    if sans_contrat:
+        garder("contrats", lambda l: False)
+        garder("evaluations", lambda l: False)
+    (export / "export.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    base, mart = tmp_path / "t.duckdb", tmp_path / "mart"
+    mart.mkdir()
+    assert main(["--export", str(export), "--base", str(base), "--mart", str(mart), "--reconstruire"]) == 0
+    return feux_du_mart(mart)
+
+
+def test_gris_de_la_v2_consommation_sous_5_semaines_et_entretien(execution):
+    """La v2 s'arrête le 2026-11-21 : 4 semaines closes et couvertes (S43 à S46), sous les 5
+    qu'exige la tuile 1 → gris. La tuile 4 est grise tant que l'export ne distingue pas
+    l'entretien. Les quatre tuiles sont présentes."""
+    feux = feux_du_mart(execution[2])
+    assert set(feux) == {"consommation", "controle", "barrieres", "entretien"}
+    assert feux["consommation"] == "gris"
+    assert feux["entretien"] == "gris"
+
+
+def test_consommation_sort_du_gris_a_5_semaines_closes(tmp_path):
+    """Même v2 arrêtée au lundi 2026-11-23 : S47 devient close, 5 semaines → la tuile 1 a un feu
+    calculé (ni gris, ni absent). Limite franchie d'un jour, rien d'autre ne change."""
+    feux = synthese_variante(tmp_path, genere_le="2026-11-23")
+    assert feux["consommation"] in {"vert", "orange", "rouge"}
+
+
+def test_consommation_grise_sans_aucune_semaine_close(tmp_path):
+    """Arrêt au 2026-10-20 : aucune semaine close et couverte. La tuile 1 reste présente, en gris,
+    au lieu de disparaître de la synthèse."""
+    feux = synthese_variante(tmp_path, genere_le="2026-10-20")
+    assert feux.get("consommation") == "gris"
+
+
+def test_controle_gris_sans_contrat(tmp_path):
+    """Aucun contrat ni passage d'évaluateur : la tuile 2 est grise (branche n = 0), jamais verte."""
+    feux = synthese_variante(tmp_path, sans_contrat=True)
+    assert feux["controle"] == "gris"
+    assert feux["entretien"] == "gris"
+
+
 def test_recoupement_synthese_sans_ecart(execution):
     """C2 sur le synthétique : chaque indicateur de la synthèse est égal entre CSV et Parquet."""
     from outils.recoupement_synthese import main as recouper
