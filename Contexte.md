@@ -346,3 +346,10 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   `controle_noms_reels.py` (appelé par `controle_publication.sh`, C5), qui échoue tant que le
   fichier privé de correspondance n'est pas fourni par le harness. Après `--reload-with-model`,
   un rafraîchissement complet par le MCP bloque Desktop : fermer Desktop, rouvrir, puis rafraîchir.
+- 2026-12-20 — Jalon 4 accepté après deux cycles de correction (feux gris testés, tuile
+  Consommation présente sans semaine close, mesure « Graphique de la tuile » sûre sur tables
+  vides) ; test du lecteur accepté par dérogation sur retours qualitatifs. Jalon en cours : aucun.
+  Demandes en attente, à cadrer : page « Vue d'ensemble » (consommation cumulée et médianes,
+  sous-agents, skills, base de connaissances), temps de travail actif et entrées dans la base de
+  connaissances (export v4), lecture
+  privée avec les vrais noms (paramètre « Fichier des noms réels » à régler sur le poste).
