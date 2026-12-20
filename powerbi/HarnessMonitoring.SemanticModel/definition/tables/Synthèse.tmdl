@@ -143,18 +143,22 @@ table Synthèse
 			VAR W = 386
 			VAR gris = SELECTEDVALUE ( 'Synthèse'[Feu] ) = "gris"
 			VAR parts = SUBSTITUTE ( SELECTEDVALUE ( 'Synthèse'[Précision du chiffre] ), " · ", "|" )
-			VAR nParts = PATHLENGTH ( parts )
+			-- Précision absente (aucune tuile sélectionnée, tables vides) : 0 ligne, jamais BLANK, que GENERATESERIES refuse.
+			VAR nParts = IF ( ISBLANK ( parts ), 0, PATHLENGTH ( parts ) )
 			VAR tete =
 				"<text x='0' y='54' font-size='50' font-weight='600' fill='" & IF ( gris, "#87867F", "#FAF9F5" ) & "'>"
 					& SELECTEDVALUE ( 'Synthèse'[Chiffre] ) & "</text>"
-					& CONCATENATEX (
-						GENERATESERIES ( 1, nParts ),
-						"<text x='150' y='" & FORMAT ( 37 + 19 * ( [Value] - ( nParts + 1 ) / 2 ), "0.0", "en-US" )
-							& "' font-size='15' fill='#9C9A92'>"
-							& SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( PATHITEM ( parts, [Value] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
-							& "</text>",
-						"",
-						[Value], ASC
+					& IF (
+						nParts > 0,
+						CONCATENATEX (
+							GENERATESERIES ( 1, nParts ),
+							"<text x='150' y='" & FORMAT ( 37 + 19 * ( [Value] - ( nParts + 1 ) / 2 ), "0.0", "en-US" )
+								& "' font-size='15' fill='#9C9A92'>"
+								& SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( PATHITEM ( parts, [Value] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+								& "</text>",
+							"",
+							[Value], ASC
+						)
 					)
 			-- Tuile 1 : consommation hebdomadaire.
 			VAR serie = FILTER ( ALL ( 'Séries hebdomadaires' ), 'Séries hebdomadaires'[Série] = "consommation" )
