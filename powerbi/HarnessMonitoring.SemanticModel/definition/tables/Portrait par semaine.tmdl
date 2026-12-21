@@ -17,6 +17,53 @@ table 'Portrait par semaine'
 		formatString: 0
 		lineageTag: 0ba2eab6-55bf-538b-9f9f-281c542c8c06
 
+	/// Vue du graphique de rendement choisie dans le segment ; Cumul si aucune.
+	measure 'Vue du rendement choisie' = SELECTEDVALUE ( 'Vue du rendement'[Vue], "Cumul" )
+		lineageTag: 8b471f74-dc2f-5998-9857-be1d6fc4d5f7
+
+	/// Barres du graphique de rendement (M) : consommation cumulée ou de la semaine ; vide dans les vues de ratio.
+	measure 'Consommation du rendement' =
+			VAR vue = [Vue du rendement choisie]
+			RETURN
+				SWITCH ( vue, "Cumul", MAX ( 'Portrait par semaine'[cumul_m] ), "Par semaine", SUM ( 'Portrait par semaine'[conso_m] ) )
+		formatString: #,##0.0
+		lineageTag: 7bc79d0b-f2d4-5245-9bee-75e3c2079e28
+
+	/// Ligne des jalons acceptés : cumulés ou de la semaine ; vide dans les vues de ratio.
+	measure 'Jalons du rendement' =
+			VAR vue = [Vue du rendement choisie]
+			RETURN
+				SWITCH ( vue, "Cumul", MAX ( 'Portrait par semaine'[jalons_cumul] ), "Par semaine", SUM ( 'Portrait par semaine'[jalons_acceptes] ) )
+		formatString: 0
+		lineageTag: df01e7ee-6917-5263-a00f-67776e1176eb
+
+	/// Ligne principale des vues de ratio : M par jalon accepté cumulé, ou M par heure active. Vide pour la semaine en cours (mart).
+	measure 'Ratio du rendement' =
+			VAR vue = [Vue du rendement choisie]
+			RETURN
+				SWITCH ( vue, "Coût par jalon", MAX ( 'Portrait par semaine'[cout_par_jalon_cumul_m] ), "Intensité", MAX ( 'Portrait par semaine'[intensite_m_par_h] ) )
+		formatString: #,##0.0
+		lineageTag: f93c6b42-e0c8-5547-a57a-72b688d59f44
+
+	/// Ligne en pointillés de la vue Coût par jalon : M par jalon accepté dans la semaine ; vide sans jalon.
+	measure 'Ratio de la semaine' = IF ( [Vue du rendement choisie] = "Coût par jalon", MAX ( 'Portrait par semaine'[cout_par_jalon_m] ) )
+		formatString: #,##0.0
+		lineageTag: ebb3132c-5c7c-586e-bee6-5b27aa9e3a27
+
+	/// Sous-titre du graphique de rendement : ce que portent barres et lignes dans la vue choisie, et la part non attribuée.
+	measure 'Sous-titre du rendement' =
+			VAR vue = [Vue du rendement choisie]
+			VAR hors = FORMAT ( MAX ( Portrait[part_non_attribuee] ), "0 %", "fr-FR" )
+			RETURN
+				SWITCH (
+					vue,
+					"Cumul", "Barres : consommation cumulée (M) · ligne : jalons acceptés cumulés",
+					"Par semaine", "Barres : consommation de la semaine (M) · ligne : jalons acceptés dans la semaine",
+					"Coût par jalon", "M par jalon accepté, projets à jalon seuls · trait plein : cumulé · pointillés : semaine · " & hors & " de la consommation hors projets à jalon, non comptés",
+					"Intensité", "M consommés par heure de travail actif de Claude · semaine en cours exclue"
+				)
+		lineageTag: d0da8218-80c9-5000-828c-593f33007615
+
 	/// Lundi de la semaine ISO.
 	column 'Début de semaine'
 		dataType: dateTime
@@ -68,13 +115,71 @@ table 'Portrait par semaine'
 		summarizeBy: none
 		sourceColumn: consultations
 
+	/// Libellé de la semaine dans le graphique de rendement ; la semaine de Maintenant y est dite « en cours ».
+	column 'Semaine du rendement'
+		dataType: string
+		lineageTag: 69170a50-0307-5d20-bfa5-585c23c8f025
+		summarizeBy: none
+		sourceColumn: semaine_affichee
+		sortByColumn: 'Début de semaine'
+
+	/// Consommation de la semaine (M).
+	column conso_m
+		dataType: double
+		isHidden
+		lineageTag: a9eceefe-d67f-5183-9e36-1858afc9eb94
+		summarizeBy: none
+		sourceColumn: conso_m
+
+	/// Jalons acceptés dans la semaine (semaine de clôture).
+	column jalons_acceptes
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cf468c76-b388-550d-8e46-368b1b5acf3d
+		summarizeBy: none
+		sourceColumn: jalons_acceptes
+
+	/// Jalons acceptés depuis le début de la mesure.
+	column jalons_cumul
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 25abf2a5-0587-5881-9265-7bc0a128eea0
+		summarizeBy: none
+		sourceColumn: jalons_cumul
+
+	/// M attribués par jalon accepté dans la semaine ; vide sans jalon ou en cours.
+	column cout_par_jalon_m
+		dataType: double
+		isHidden
+		lineageTag: 5d0a86ba-2814-5482-b7de-aac54c7174cf
+		summarizeBy: none
+		sourceColumn: cout_par_jalon_m
+
+	/// M attribués cumulés par jalon accepté cumulé ; vide sans jalon ou en cours.
+	column cout_par_jalon_cumul_m
+		dataType: double
+		isHidden
+		lineageTag: b28bd394-69a3-56eb-b516-3cafbcdf9e09
+		summarizeBy: none
+		sourceColumn: cout_par_jalon_cumul_m
+
+	/// M par heure active ; vide en cours.
+	column intensite_m_par_h
+		dataType: double
+		isHidden
+		lineageTag: 77bb0a81-e0b3-50d1-aac8-2fecb5fbc68e
+		summarizeBy: none
+		sourceColumn: intensite_m_par_h
+
 	partition fait_vue_semaine = m
 		mode: import
 		source =
 				let
 					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_vue_semaine.parquet")),
-					Colonnes = Table.SelectColumns(Source, {"debut_semaine", "semaine_courte", "partielle", "cumul_m", "pages_creees", "consultations"}),
-					Types = Table.TransformColumnTypes(Colonnes, {{"debut_semaine", type date}, {"semaine_courte", type text}, {"partielle", type logical}, {"cumul_m", type number}, {"pages_creees", Int64.Type}, {"consultations", Int64.Type}})
+					Colonnes = Table.SelectColumns(Source, {"debut_semaine", "semaine_courte", "partielle", "cumul_m", "pages_creees", "consultations", "semaine_affichee", "conso_m", "jalons_acceptes", "jalons_cumul", "cout_par_jalon_m", "cout_par_jalon_cumul_m", "intensite_m_par_h"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"debut_semaine", type date}, {"semaine_courte", type text}, {"partielle", type logical}, {"cumul_m", type number}, {"pages_creees", Int64.Type}, {"consultations", Int64.Type}, {"semaine_affichee", type text}, {"conso_m", type number}, {"jalons_acceptes", Int64.Type}, {"jalons_cumul", Int64.Type}, {"cout_par_jalon_m", type number}, {"cout_par_jalon_cumul_m", type number}, {"intensite_m_par_h", type number}})
 				in
 					Types
 

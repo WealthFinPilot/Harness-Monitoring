@@ -12,6 +12,9 @@ select
     strftime(jour, '%G-W%V') as semaine_iso,
     cast(date_trunc('week', jour) as date) as debut_semaine,
     duree_min,
+    -- Minutes de travail de Claude : somme des écarts d'au plus 10 min entre messages du fil
+    -- principal (exporteur). Vide si l'export ne l'a pas calculé : jamais lu comme un zéro.
+    actif_min,
     prompts,
     appels_api,
     jetons_bruts,

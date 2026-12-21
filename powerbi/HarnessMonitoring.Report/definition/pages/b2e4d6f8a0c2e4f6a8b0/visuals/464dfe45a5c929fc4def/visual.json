@@ -4,10 +4,10 @@
   "position": {
     "x": 1290,
     "y": 760,
-    "z": 2900,
+    "z": 3100,
     "height": 36,
     "width": 564,
-    "tabOrder": 2900
+    "tabOrder": 3100
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Skills les plus appelés (appels)",
+                    "value": "Skills, depuis le début de la mesure (appels)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "19px",

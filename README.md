@@ -15,8 +15,10 @@ Trois questions traitées :
    (page « Barrières »).
 
 La page « Synthèse » réunit les réponses, un feu et une action par question. La page « Vue
-d'ensemble » décrit toute la période sans la juger : consommation cumulée, session et semaine
-typiques (médianes), sous-agents et skills les plus sollicités, base de connaissances.
+d'ensemble » décrit toute la période sans la juger : ce que la consommation livre (quatre vues :
+cumul face aux jalons acceptés, semaine par semaine, coût par jalon, intensité par heure active),
+session et semaine typiques (médianes), sous-agents et skills les plus sollicités, base de
+connaissances.
 
 La question suivante (l'entretien du harness reste-t-il sous 2 % du coût mensuel) attend une
 itération dédiée.
@@ -89,6 +91,12 @@ ou une autre variante.
 - **Tout taux est affiché avec son effectif** (x / n) : sur 36 contrats évalués, un pourcentage
   seul ne se lit pas.
 - Une donnée absente est un champ vide, lu comme NULL, jamais comme zéro.
+- **Rendement** : un jalon est un contrat accepté, compté dans la semaine de sa clôture. Le coût
+  par jalon ne divise que la consommation des projets qui ont livré au moins un jalon accepté ;
+  la part restante (« non attribuée ») est affichée à côté. L'intensité rapporte la consommation
+  aux heures actives de Claude (écarts d'au plus 10 min entre messages, définition de
+  l'exporteur ; des sessions parallèles s'additionnent). La semaine en cours n'entre dans aucun
+  ratio.
 - **Barrières** : chaque hook n'est mesuré qu'à partir de son début de journalisation (le
   2026-11-26 au plus tôt) ; avant, rien n'est montré. Le taux de déclenchement rapporte les
   événements d'un hook aux sessions commencées depuis ce début (« e / s », pour 10 sessions). La
@@ -182,6 +190,12 @@ les marts, en Python pur : `outils/recoupement_synthese.py`, `outils/recoupement
 | `outils/` | génération des pages PBIR, contrôles de cohérence et de recoupement, contrôle de publication, filtre git |
 
 ## Limites et suite
+
+- Un jalon n'a pas de taille : le coût par jalon mêle des contrats d'une journée et de trois
+  semaines. Le nombre de critères par contrat, absent de l'export, en ferait une unité stable.
+  Le temps de travail par jalon n'est pas mesurable : aucune session n'est rattachée à un contrat,
+  sauf celles qui l'évaluent. Un projet travaillé depuis la session d'un autre dossier reste non
+  attribué.
 
 - Une seule source (Claude Code) : la dimension `agent_code` existe dès le staging, mais aucune
   comparaison entre agents de code n'est faite.

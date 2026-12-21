@@ -4,10 +4,10 @@
   "position": {
     "x": 1290,
     "y": 446,
-    "z": 2600,
+    "z": 2800,
     "height": 36,
     "width": 564,
-    "tabOrder": 2600
+    "tabOrder": 2800
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Sous-agents qui consomment le plus (M)",
+                    "value": "Sous-agents, depuis le début de la mesure (M)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "19px",

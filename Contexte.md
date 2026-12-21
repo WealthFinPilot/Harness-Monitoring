@@ -377,3 +377,6 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   par `Projet[Nom affiché]`, donc pour la consommation, les jalons et les barrières. Non détecté : un
   projet renommé sans contrat. Export relancé le même soir, `genere_le` désormais en jour UTC
   (2026-12-21, donc S51 close) ; `@verif-donnees` non bloquant.
+- 2026-12-21 — Jalon 6 ouvert et validé : rendement de la Vue d'ensemble en quatre vues (cumul face
+  aux jalons acceptés, par semaine, coût par jalon sur les seuls projets à jalon accepté, intensité
+  par heure active). Commits et critères par contrat renvoyés à un export v5 ; COPQ non mesurable.

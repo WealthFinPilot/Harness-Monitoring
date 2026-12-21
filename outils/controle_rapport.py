@@ -7,7 +7,9 @@ retour vers la Synthèse ; (c) page de détail atteinte par extraction depuis ch
 (f) une icône propre à chaque tuile ; (g) aucune date du jour dans dbt ni dans le TMDL ;
 (h) Pareto alimenté par la fenêtre active de la table Maintenant ;
 (i) page Vue d'ensemble (jalon 5) : deuxième page, onglets, aucune médiane en DAX, aucune durée de
-session. Elle suit aussi (b), (d) et (e).
+session. Elle suit aussi (b), (d) et (e) ;
+(j) rendement de la Vue d'ensemble (jalon 6) : graphique combiné, segment sur une table de choix
+sans relation à quatre vues, titres des blocs Sous-agents et Skills avec leur période.
 
 Fermé par défaut : une page, une tuile ou un fichier introuvable est un échec, jamais un
 « rien trouvé ». Sortie en code 1 au moindre échec.
@@ -320,6 +322,38 @@ verdict(bool(utilisees) and not introuvables, "i", f"{len(utilisees)} mesures de
 page_brute = json.dumps(vue["visuels"], ensure_ascii=False) + "".join(c.group(1) for c in corps_mesures.values() if c)
 verdict("duree_min" not in page_brute, "i", "duree_min absente des visuels et des mesures de la page")
 verdict("Badge du feu" not in utilisees, "i", "aucun feu sur la page")
+
+# --- (j) Rendement -------------------------------------------------------------------------
+print("\n(j) Vue d'ensemble : graphique de rendement à quatre vues, titres avec leur période")
+CHOIX, VUES_RENDEMENT = "Vue du rendement", ["Cumul", "Par semaine", "Coût par jalon", "Intensité"]
+combos = [c["visual"] for c in vue["visuels"] if c["visual"]["visualType"] == "lineClusteredColumnComboChart"]
+verdict(len(combos) == 1, "j", f"{len(combos)} graphique combiné sur la page")
+if combos:
+    verdict(tables_liees(combos[0]) == {"Portrait par semaine"}, "j",
+            f"champs du graphique lus dans : {', '.join(sorted(tables_liees(combos[0])))}")
+    qs = combos[0]["query"]["queryState"]
+    barres, lignes = (len(qs.get(r, {}).get("projections", [])) for r in ("Y", "Y2"))
+    verdict(barres == 1 and lignes >= 2, "j", f"{barres} série en barres, {lignes} en lignes : "
+            + ", ".join(mesures(combos[0])))
+segments = [c["visual"] for c in vue["visuels"] if c["visual"]["visualType"] == "slicer"]
+verdict(len(segments) == 1 and colonnes(segments[0], "Values") == [(CHOIX, "Vue")], "j",
+        f"{len(segments)} segment sur la page, lié à "
+        + (", ".join(".".join(x) for x in colonnes(segments[0], "Values")) if segments else "— rien"))
+fichier_choix = MODELE / "tables" / f"{CHOIX}.tmdl"
+verdict(fichier_choix.exists(), "j", f"table {CHOIX} présente dans le modèle")
+if fichier_choix.exists():
+    tmdl_choix = fichier_choix.read_text(encoding="utf-8")
+    valeurs = re.findall(r'\{"([^"]+)", \d+\}', tmdl_choix)
+    verdict(valeurs == VUES_RENDEMENT, "j", f"valeurs de la table de choix : {', '.join(valeurs) or '— aucune'}")
+relations = (MODELE / "relationships.tmdl").read_text(encoding="utf-8")
+verdict(CHOIX not in relations, "j", f"aucune relation sur {CHOIX} : le segment ne filtre aucune table")
+corps = {m: c.group(1) for m, c in corps_mesures.items() if c}
+lisent = [m for m, c in corps.items() if "[Vue du rendement choisie]" in c]
+verdict("SELECTEDVALUE ( 'Vue du rendement'[Vue]" in tmdl and len(lisent) >= 4, "j",
+        f"{len(lisent)} mesures de la page lisent la vue choisie : {', '.join(lisent)}")
+titres_blocs = [t for c in vue["visuels"] for t in textes_poses(c["visual"]) if t.startswith(("Sous-agents", "Skills"))]
+verdict(len(titres_blocs) == 2 and all("depuis le début de la mesure" in t for t in titres_blocs), "j",
+        "titres des blocs : " + " | ".join(titres_blocs))
 
 # --- Bilan ---------------------------------------------------------------------------------
 print()

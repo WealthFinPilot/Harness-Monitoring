@@ -6,7 +6,7 @@ jalon tient son rôle, si les barrières se déclenchent, et si la boucle d'amé
 2 % du coût mensuel après la construction.
 
 ## Jalon en cours
-Jalon en cours : aucun.
+Jalon en cours : `jalons/2026-12-21-iteration-6.md`.
 Dernier jalon clos : `jalons/2026-12-20-iteration-5.md` (accepté le 2026-12-20).
 
 ## Niveau d'explication

@@ -3,14 +3,14 @@
   "name": "fad5b0feef090d2bfe80",
   "position": {
     "x": 60,
-    "y": 488,
-    "z": 2100,
-    "height": 252,
+    "y": 516,
+    "z": 2300,
+    "height": 270,
     "width": 1176,
-    "tabOrder": 2100
+    "tabOrder": 2300
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "lineClusteredColumnComboChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,11 +23,11 @@
                       "Entity": "Portrait par semaine"
                     }
                   },
-                  "Property": "Semaine"
+                  "Property": "Semaine du rendement"
                 }
               },
-              "queryRef": "Portrait par semaine.Semaine",
-              "nativeQueryRef": "Semaine"
+              "queryRef": "Portrait par semaine.Semaine du rendement",
+              "nativeQueryRef": "Semaine du rendement"
             }
           ]
         },
@@ -41,11 +41,57 @@
                       "Entity": "Portrait par semaine"
                     }
                   },
-                  "Property": "Consommation cumulée"
+                  "Property": "Consommation du rendement"
                 }
               },
-              "queryRef": "Portrait par semaine.Consommation cumulée",
-              "nativeQueryRef": "Consommation cumulée"
+              "queryRef": "Portrait par semaine.Consommation du rendement",
+              "nativeQueryRef": "Consommation du rendement"
+            }
+          ]
+        },
+        "Y2": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Portrait par semaine"
+                    }
+                  },
+                  "Property": "Jalons du rendement"
+                }
+              },
+              "queryRef": "Portrait par semaine.Jalons du rendement",
+              "nativeQueryRef": "Jalons du rendement"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Portrait par semaine"
+                    }
+                  },
+                  "Property": "Ratio du rendement"
+                }
+              },
+              "queryRef": "Portrait par semaine.Ratio du rendement",
+              "nativeQueryRef": "Ratio du rendement"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Portrait par semaine"
+                    }
+                  },
+                  "Property": "Ratio de la semaine"
+                }
+              },
+              "queryRef": "Portrait par semaine.Ratio de la semaine",
+              "nativeQueryRef": "Ratio de la semaine"
             }
           ]
         }
@@ -60,7 +106,7 @@
                     "Entity": "Portrait par semaine"
                   }
                 },
-                "Property": "Semaine"
+                "Property": "Semaine du rendement"
               }
             },
             "direction": "Ascending"
@@ -125,25 +171,7 @@
                 }
               }
             },
-            "labelColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#9C9A92'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "11D"
-                }
-              }
-            },
-            "showAxisTitle": {
+            "secShow": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -192,13 +220,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
                 }
               }
             },
@@ -279,6 +300,60 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B9AD9'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Portrait par semaine.Jalons du rendement"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E3DACC'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Portrait par semaine.Ratio du rendement"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#87867F'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Portrait par semaine.Ratio de la semaine"
+          }
         }
       ],
       "lineStyles": [
@@ -298,6 +373,27 @@
                 }
               }
             }
+          }
+        },
+        {
+          "properties": {
+            "lineStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dashed'"
+                }
+              }
+            },
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Portrait par semaine.Ratio de la semaine"
           }
         }
       ]
@@ -382,7 +478,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Consommation cumulée à la fin de chaque semaine ISO ; la dernière semaine est en cours'"
+                  "Value": "'Consommation, jalons acceptés, coût par jalon ou intensité par semaine ISO, selon la vue choisie ; la semaine en cours est marquée'"
                 }
               }
             }

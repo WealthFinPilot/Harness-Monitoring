@@ -45,7 +45,9 @@ REGLES = {
         "Unités : millions d’équivalents tokens d’entrée (M), jamais des dollars. La page décrit toute la période "
         "mesurée, sans la juger : les feux sont à la Synthèse. Médiane : la valeur du milieu ; la moitié des sessions "
         "(ou des semaines closes) consomme moins, l’autre moitié plus. La semaine en cours compte dans le cumul, pas "
-        "dans la médiane. Consultation : un lancement de l’agent bibliothécaire. Rien n’est mesuré avant le "
+        "dans la médiane ni dans les ratios du rendement. Jalon : contrat accepté, compté à sa semaine de clôture ; "
+        "coût par jalon : consommation des seuls projets à jalon. Intensité : M par heure active de Claude. "
+        "Consultation : un lancement de l’agent bibliothécaire. Rien n’est mesuré avant le "
         "2026-10-17 ; avant la première page, la base de connaissances n’existait pas."),
     "consommation": (
         "Unités : millions d’équivalents tokens d’entrée (M), jamais des dollars. Semaine close : semaine ISO "
@@ -154,16 +156,36 @@ def vue_ensemble() -> dict[str, dict]:
     v.update(cartes(["Carte consommation cumulée", "Carte session typique", "Carte semaine typique",
                      "Carte base de connaissances"]))
     PS, PE = "Portrait par semaine", "Portrait par élément"
-    x, y, w, h1 = MARGE, ZONE_Y, GAUCHE_L, 316
-    v.update(bloc("cumul", x, y, w, h1, titre="Consommation cumulée depuis le début de la mesure (M), semaine en cours comprise"))
+    x, y, w, h1 = MARGE, ZONE_Y, GAUCHE_L, 360
+    # Rendement (jalon 6) : un graphique combiné, quatre vues au choix par un segment lié à une table
+    # sans relation ; les mesures lisent la vue choisie et laissent vides les séries hors de la vue.
+    v.update(bloc("cumul", x, y, w, h1, titre="Ce que la consommation livre, par semaine"))
+    v["cumul_sous_titre"] = carte_texte(PS, "Sous-titre du rendement", "Sous-titre du rendement : séries de la vue choisie",
+                                        11, GRIS_TEXTE, position=(x + 18, y + 48, w - 36, 26))
+    v["cumul_vue"] = segment("Vue du rendement", "Vue", "Cumul", "Choix de la vue du graphique de rendement",
+                             position=(x + w - 640, y + 10, 622, 40))
+    ratios = [f"{PS}.Ratio du rendement", f"{PS}.Ratio de la semaine"]
     v["cumul_graphique"] = graphique(
-        "lineChart", {"Category": [colonne(PS, "Semaine")], "Y": [mesure(PS, "Consommation cumulée")]},
-        "Consommation cumulée à la fin de chaque semaine ISO ; la dernière semaine est en cours",
-        tri=(colonne(PS, "Semaine"), "Ascending"),
-        objets={"dataPoint": [{"properties": {"fill": couleur(CLAY)}}],
-                "lineStyles": [{"properties": {"strokeWidth": lit("3D"), "showMarker": lit("true")}}],
-                "labels": etiquettes(0)},
-        position=(x + 12, y + 52, w - 24, h1 - 64))
+        "lineClusteredColumnComboChart",
+        {"Category": [colonne(PS, "Semaine du rendement")], "Y": [mesure(PS, "Consommation du rendement")],
+         "Y2": [mesure(PS, "Jalons du rendement"), mesure(PS, "Ratio du rendement"), mesure(PS, "Ratio de la semaine")]},
+        "Consommation, jalons acceptés, coût par jalon ou intensité par semaine ISO, selon la vue choisie ; "
+        "la semaine en cours est marquée",
+        tri=(colonne(PS, "Semaine du rendement"), "Ascending"),
+        objets={
+            "dataPoint": [{"properties": {"fill": couleur(CLAY)}},
+                          {"properties": {"fill": couleur(SKY)}, "selector": {"metadata": f"{PS}.Jalons du rendement"}},
+                          {"properties": {"fill": couleur(OAT)}, "selector": {"metadata": ratios[0]}},
+                          {"properties": {"fill": couleur(GRIS_MOYEN)}, "selector": {"metadata": ratios[1]}}],
+            "lineStyles": [{"properties": {"strokeWidth": lit("3D"), "showMarker": lit("true")}},
+                           {"properties": {"lineStyle": texte_lit("dashed"), "strokeWidth": lit("2D")},
+                            "selector": {"metadata": ratios[1]}}],
+            "valueAxis": [{"properties": {"show": lit("false"), "secShow": lit("false"), "gridlineShow": lit("false")}}],
+            # Sans labelPrecision : chaque série garde le format de sa mesure (jalons entiers, M à une décimale).
+            "labels": [{"properties": {"show": lit("true"), "color": couleur(IVORY), "fontSize": lit("12D"),
+                                       "fontFamily": texte_lit(POLICE), "labelDisplayUnits": lit("1D")}}],
+        },
+        position=(x + 12, y + 80, w - 24, h1 - 90))
     y2 = y + h1 + ECART
     h2 = ZONE_BAS - y2
     v.update(bloc("base", x, y2, w, h2, titre="Base de connaissances, par semaine : écrite et consultée"))
@@ -179,9 +201,9 @@ def vue_ensemble() -> dict[str, dict]:
     x, w = DROITE_X, DROITE_L
     h = (ZONE_BAS - ZONE_Y - ECART) // 2
     for i, (nom, axe, titre, alt, teinte, dec) in enumerate([
-            ("agents", "Sous-agents", "Sous-agents qui consomment le plus (M)",
+            ("agents", "Sous-agents", "Sous-agents, depuis le début de la mesure (M)",
              "Types de sous-agents par consommation sur toute la période, les cinq premiers", CLAY, 1),
-            ("skills", "Skills", "Skills les plus appelés (appels)",
+            ("skills", "Skills", "Skills, depuis le début de la mesure (appels)",
              "Skills par nombre d'appels sur toute la période, les cinq premiers", SKY, 0)]):
         yi = ZONE_Y + i * (h + ECART)
         v.update(bloc(nom, x, yi, w, h, titre=titre))

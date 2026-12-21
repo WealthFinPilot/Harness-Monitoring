@@ -1,5 +1,5 @@
-"""Recoupement du critère C2 (jalon 5) : chaque nombre de la page « Vue d'ensemble » est calculé
-deux fois.
+"""Recoupement du critère C2 (jalons 5 et 6) : chaque nombre de la page « Vue d'ensemble » est
+calculé deux fois, y compris les quatre vues du graphique de rendement (jalon 6).
 
 - Côté export : depuis les CSV et export.json de donnees/export/, en Python pur (csv, datetime,
   decimal). Aucune requête du pipeline n'est reprise ; la médiane est écrite ici à la main (valeur
@@ -56,6 +56,27 @@ def classement(totaux: dict[str, Decimal]) -> list[tuple[str, float]]:
     return [(k, float(v)) for k, v in sorted(totaux.items(), key=lambda kv: (-kv[1], kv[0]))]
 
 
+def projets_actuels(contrats: list[dict[str, str]]) -> dict[str, str]:
+    """Nom actuel de chaque projet renommé : tous ses contrats « introuvable », et tous leurs
+    successeurs dans un même autre projet. Écrit ici à la main, sans reprendre le SQL."""
+    projet_de = {c["contrat"]: c["projet"] for c in contrats}
+    par_projet: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for c in contrats:
+        par_projet[c["projet"]].append(c)
+    renommes = {}
+    for projet, liste in par_projet.items():
+        cibles = {projet_de.get(c["successeur"]) for c in liste}
+        if all(c["statut"] == "introuvable" for c in liste) and len(cibles) == 1:
+            cible = cibles.pop()
+            if cible is not None and cible != projet:
+                renommes[projet] = cible
+    return renommes
+
+
+def ratio(a: Decimal, b: Decimal) -> float | None:
+    return float(a / b) if b else None
+
+
 def depuis_export(dossier: Path) -> dict[str, object]:
     meta = json.loads((dossier / "export.json").read_text(encoding="utf-8"))
     maintenant, debut = date.fromisoformat(meta["genere_le"]), date.fromisoformat(meta["periode"][0])
@@ -89,6 +110,39 @@ def depuis_export(dossier: Path) -> dict[str, object]:
         for c in lire(dossier, "connaissances"):
             pages[semaine(c["jour"])] += int(c["notes"])
 
+    # Rendement (jalon 6) : jalons acceptés à la semaine de clos, consommation des projets attribués,
+    # heures actives des sessions dont actif_min est connu.
+    contrats = lire(dossier, "contrats")
+    actuel = projets_actuels(contrats)
+    nom = lambda p: actuel.get(p, p)  # noqa: E731
+    acceptes = [c for c in contrats if c["statut"] == "accepté" and c["clos"]]
+    livreurs = {nom(c["projet"]) for c in acceptes}
+    jalons: dict[date, int] = defaultdict(int)
+    for c in acceptes:
+        jalons[lundi(min(max(date.fromisoformat(c["clos"]), debut), maintenant))] += 1
+    attribue: dict[date, Decimal] = defaultdict(Decimal)
+    avec_actif: dict[date, Decimal] = defaultdict(Decimal)
+    minutes: dict[date, int] = defaultdict(int)
+    for s in sessions:
+        w = semaine_de[s["session"]]
+        if nom(s["projet"]) in livreurs:
+            attribue[w] += couts[s["session"]]
+        if s["actif_min"]:
+            avec_actif[w] += couts[s["session"]]
+            minutes[w] += int(s["actif_min"])
+    en_cours = lundi(maintenant)
+    rendement, cj, ca = {}, 0, Decimal(0)
+    for w in grille:
+        cj, ca = cj + jalons[w], ca + attribue[w]
+        fermee = w != en_cours
+        heures = Decimal(minutes[w]) / 60
+        rendement[w.isoformat()] = (
+            jalons[w], cj, float(attribue[w]),
+            ratio(attribue[w], Decimal(jalons[w])) if fermee else None,
+            ratio(ca, Decimal(cj)) if fermee else None,
+            ratio(avec_actif[w], heures) if fermee else None)
+    non_attribue = total - sum(attribue.values(), Decimal(0))
+
     cumul, serie = Decimal(0), {}
     for w in grille:
         cumul += par_semaine[w]
@@ -114,6 +168,9 @@ def depuis_export(dossier: Path) -> dict[str, object]:
         "Classement des sous-agents (M)": classement(agents),
         "Classement des skills (appels)": classement(skills),
         "Semaines (conso, cumul, partielle, pages, consultations)": serie,
+        "Jalons acceptés": len(acceptes),
+        "Part non attribuée": float(non_attribue / total) if total else None,
+        "Semaines (jalons, cumul jalons, attribué M, M/jalon, M/jalon cumulé, M/h active)": rendement,
         "Nombres de la phrase": [fr(float(total)), str(len(sessions)), fr(float(med_s or 0))]
                                 + ([fr(float(med_w))] if med_w is not None else []),
     }
@@ -123,13 +180,15 @@ def depuis_marts(mart: Path) -> dict[str, object]:
     with duckdb.connect(":memory:") as con:
         def q(sql: str, nom: str) -> list[tuple]:
             return con.execute(sql.format(t="read_parquet(?)"), [(mart / f"{nom}.parquet").as_posix()]).fetchall()
-        [(debut, fin, total, n, med_s, moy, closes, med_w, sa, cons, part, pages, phrase)] = q(
+        [(debut, fin, total, n, med_s, moy, closes, med_w, sa, cons, part, pages, phrase, jalons, non_attr)] = q(
             "SELECT periode_debut, maintenant, conso_cumulee_m, sessions, mediane_session_m, moyenne_session_m, "
             "semaines_closes, mediane_semaine_m, conso_sous_agents_m, consultations, part_bibliothecaire, "
-            "pages_creees, phrase FROM {t}", "fait_vue_ensemble")
+            "pages_creees, phrase, jalons_acceptes, part_non_attribuee FROM {t}", "fait_vue_ensemble")
         elements = q("SELECT axe, element, valeur FROM {t} ORDER BY axe, rang", "fait_vue_elements")
         semaines = q("SELECT debut_semaine, conso_m, cumul_m, partielle, pages_creees, consultations FROM {t}",
                      "fait_vue_semaine")
+        rendement = q("SELECT debut_semaine, jalons_acceptes, jalons_cumul, conso_attribuee_m, cout_par_jalon_m, "
+                      "cout_par_jalon_cumul_m, intensite_m_par_h FROM {t}", "fait_vue_semaine")
     return {
         "Période": (str(debut), str(fin)), "Consommation cumulée (M)": total, "Sessions": n,
         "Médiane par session (M)": med_s, "Moyenne par session (M)": moy, "Semaines closes": closes,
@@ -138,6 +197,9 @@ def depuis_marts(mart: Path) -> dict[str, object]:
         "Classement des sous-agents (M)": [(e, float(v)) for a, e, v in elements if a == "Sous-agents"],
         "Classement des skills (appels)": [(e, float(v)) for a, e, v in elements if a == "Skills"],
         "Semaines (conso, cumul, partielle, pages, consultations)": {str(s[0]): s[1:] for s in semaines},
+        "Jalons acceptés": jalons, "Part non attribuée": non_attr,
+        "Semaines (jalons, cumul jalons, attribué M, M/jalon, M/jalon cumulé, M/h active)":
+            {str(s[0]): s[1:] for s in rendement},
         "Nombres de la phrase": re.findall(r"\d+(?:,\d+)?", phrase),
     }
 

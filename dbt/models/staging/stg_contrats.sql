@@ -8,6 +8,8 @@ select
     ouvert,
     statut,
     modifications as modifications_approx,
+    -- Jour UTC de clôture ; vide si le contrat n'est pas clos (ouvert, introuvable, autre).
+    clos,
     -- Contrat qui a pris la suite après le renommage du dossier de projet ; null sinon.
     successeur
 from {{ source('brut', 'contrats') }}
