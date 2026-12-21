@@ -45,10 +45,12 @@ sessions as (
 ),
 
 par_projet as (
-    select c.lundi, s.projet, sum(s.cout_total_m) as v
+    -- Un projet renommé compte pour un seul, sous son nom actuel.
+    select c.lundi, d.projet_actuel as projet, sum(s.cout_total_m) as v
     from cadre as c
     inner join {{ ref('fait_cout_sessions') }} as s on s.jour between c.debut and c.fin
-    group by c.lundi, s.projet
+    inner join {{ ref('dim_projet') }} as d on d.projet = s.projet
+    group by c.lundi, d.projet_actuel
 ),
 
 projets_80 as (

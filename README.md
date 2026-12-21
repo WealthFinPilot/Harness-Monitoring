@@ -187,5 +187,9 @@ les marts, en Python pur : `outils/recoupement_synthese.py`, `outils/recoupement
   comparaison entre agents de code n'est faite.
 - La part de l'entretien du harness sous le plafond de 2 % reste à calculer : l'export distingue
   les sessions de chantier et d'entretien, le jugement attend un mois clos.
+- Un projet renommé porte deux pseudonymes dans l'export. Il est regroupé sous son nom actuel quand
+  ses contrats le prouvent : tous « introuvables », tous repris par un même autre projet
+  (`stg_projets_renommes`). Un projet renommé sans contrat n'est pas détecté : sa consommation
+  reste alors sur deux lignes.
 - La page « Contrôle » compte les contrats acceptés après un dernier refus et ceux jamais évalués ; elle ne
   dit pas pourquoi (l'évaluateur est optionnel pour un jalon sans code).

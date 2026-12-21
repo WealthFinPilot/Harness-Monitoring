@@ -36,6 +36,8 @@ ce sont des pratiques nouvelles.
 - Un contrat se rattache à son projet par `contrats.projet`, jamais par la session : un passage
   peut être lancé depuis la session d'un autre projet. L'ordre des passages se lit dans
   `passage`, jamais dans `jour`.
+- Tout total ou classement par projet passe par `dim_projet.projet_actuel` (projets renommés, déduits
+  des contrats) ; les faits gardent le pseudonyme de l'export, jamais réécrit.
 - `agent_code = 'claude-code'` posé en staging ; aucune autre valeur au jalon 1.
 - Temps : jour UTC et semaine ISO seulement. Aucune heure, nulle part.
 - Coût : millions d'équivalents tokens d'entrée, jamais présenté en dollars.

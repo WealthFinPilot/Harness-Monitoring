@@ -10,10 +10,13 @@ with fenetre as (
 ),
 
 valeurs as (
-    select 'Projets' as axe, s.projet as element, s.projet, sum(s.cout_total_m) as valeur, 'M' as unite
-    from {{ ref('fait_cout_sessions') }} as s, fenetre as f
+    -- Un projet renommé se cumule sous son nom actuel (dim_projet.projet_actuel).
+    select 'Projets' as axe, d.projet_actuel as element, d.projet_actuel as projet,
+           sum(s.cout_total_m) as valeur, 'M' as unite
+    from fenetre as f, {{ ref('fait_cout_sessions') }} as s
+    inner join {{ ref('dim_projet') }} as d on d.projet = s.projet
     where s.jour between f.fenetre_debut and f.fenetre_fin
-    group by s.projet
+    group by d.projet_actuel
 
     union all
 

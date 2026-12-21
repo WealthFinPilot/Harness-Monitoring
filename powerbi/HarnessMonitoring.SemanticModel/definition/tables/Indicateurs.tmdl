@@ -124,7 +124,7 @@ table Indicateurs
 			VAR sess = FILTER ( ALL ( 'Coût des sessions' ), 'Coût des sessions'[jour] >= deb && 'Coût des sessions'[jour] <= fin )
 			VAR lib = "Fenêtre active (" & "S" & FORMAT ( WEEKNUM ( deb, 21 ), "00" ) & " à " & "S" & FORMAT ( WEEKNUM ( fin, 21 ), "00" ) & ")"
 			VAR val = FORMAT ( SUMX ( sess, 'Coût des sessions'[cout_total_m] ), "0.0", "fr-FR" ) & " M"
-			VAR p1 = COUNTROWS ( sess ) & " sessions · " & COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( sess, "p", 'Coût des sessions'[projet] ) ) ) & " projets actifs"
+			VAR p1 = COUNTROWS ( sess ) & " sessions · " & COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( sess, "p", RELATED ( Projet[Projet actuel] ) ) ) ) & " projets actifs"
 			VAR p2 = ""
 			VAR coul = "#9C9A92"
 			VAR c_s = FILTER ( ALL ( 'Séries hebdomadaires' ), 'Séries hebdomadaires'[Série] = "sessions" && NOT ISBLANK ( 'Séries hebdomadaires'[valeur] ) )

@@ -372,3 +372,8 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   `PBIDesktop.exe` du paquet, l'alias n'est plus reconnu par `powerbi-report-author`.
 - 2026-12-20 — Jalon 5 accepté au premier passage de l'évaluateur, C4 constaté par l'auteur. Jalon en
   cours : aucun. Non vu à l'écran : le « — » de la carte « Base de connaissances » sans historique lu.
+- 2026-12-20 — Projets renommés regroupés sous leur nom actuel (D29 du harness, schéma v4 inchangé) :
+  P06 → P08 et P17 → P18, déduits des contrats dans `stg_projets_renommes`. Regroupement à l'écran
+  par `Projet[Nom affiché]`, donc pour la consommation, les jalons et les barrières. Non détecté : un
+  projet renommé sans contrat. Export relancé le même soir, `genere_le` désormais en jour UTC
+  (2026-12-21, donc S51 close) ; `@verif-donnees` non bloquant.

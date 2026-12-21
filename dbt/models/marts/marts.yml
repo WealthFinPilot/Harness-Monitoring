@@ -4,6 +4,14 @@ models:
     columns:
       - name: projet
         data_tests: [unique, not_null]
+      - name: projet_actuel
+        description: Nom actuel d'un projet renommé, son propre pseudonyme sinon ; sert au regroupement et à l'affichage.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_projet')
+                field: projet
 
   - name: dim_calendrier
     description: Un jour par ligne, du premier jour mesuré au dernier jour de session, de passage ou de barrière.

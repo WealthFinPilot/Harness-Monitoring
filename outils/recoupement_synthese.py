@@ -101,6 +101,20 @@ def fr(v: float, dec: int = 0) -> str:
 
 
 # ── Côté export ──────────────────────────────────────────────────────────────────────────────
+def noms_actuels(dossier: Path) -> dict[str, str]:
+    """Ancien pseudonyme → nom actuel : projets dont tous les contrats sont introuvables et dont les
+    successeurs appartiennent tous à un même autre projet. Recalcul indépendant de la règle dbt."""
+    contrats = lire(dossier, "contrats")
+    projet_de = {c["contrat"]: c["projet"] for c in contrats}
+    actuels = {}
+    for p in {c["projet"] for c in contrats}:
+        siens = [c for c in contrats if c["projet"] == p]
+        cibles = {projet_de.get(c["successeur"]) if c["statut"] == "introuvable" else None for c in siens}
+        if len(cibles) == 1 and not cibles & {None, p}:
+            actuels[p] = cibles.pop()
+    return actuels
+
+
 def depuis_export(dossier: Path) -> dict[str, object]:
     r = reglage()
     meta = json.loads((dossier / "export.json").read_text(encoding="utf-8"))
@@ -108,6 +122,7 @@ def depuis_export(dossier: Path) -> dict[str, object]:
     debut_mesure = jour(meta["periode"][0])
     barrieres_depuis = jour(meta["barrieres_depuis"])
     n_fen = int(r["fenetre_semaines"])
+    actuels = noms_actuels(dossier)
     close_fin = maintenant - timedelta(days=maintenant.isoweekday())
     fen_debut = close_fin - timedelta(days=7 * n_fen - 1)
     out: dict[str, object] = {
@@ -144,7 +159,7 @@ def depuis_export(dossier: Path) -> dict[str, object]:
     par_projet: dict[str, float] = defaultdict(float)
     for s in sessions:
         if dans_fen(s["j"]):
-            par_projet[s["projet"]] += s["c"]
+            par_projet[actuels.get(s["projet"], s["projet"])] += s["c"]
     par_type: dict[str, float] = defaultdict(float)
     for a in lire(dossier, "sous_agents"):
         if a["session"] in jour_de and dans_fen(jour_de[a["session"]]):
@@ -176,7 +191,7 @@ def depuis_export(dossier: Path) -> dict[str, object]:
         semaine: dict[str, float] = defaultdict(float)
         for s in sessions:
             if close_fin - timedelta(days=6) <= s["j"] <= close_fin:
-                semaine[s["projet"]] += s["c"]
+                semaine[actuels.get(s["projet"], s["projet"])] += s["c"]
         out["Consommation : projet en tête de la dernière semaine close"] = (
             sorted(semaine.items(), key=lambda kv: (-kv[1], kv[0]))[0] if semaine else (None, None))
 
@@ -264,7 +279,7 @@ def depuis_export(dossier: Path) -> dict[str, object]:
         series[("part_sous_agents", sem)] = (sum(s["csa"] for s in ss) / c if c > 0 else None, part)
         pp: dict[str, float] = defaultdict(float)
         for s in ss:
-            pp[s["projet"]] += s["c"]
+            pp[actuels.get(s["projet"], s["projet"])] += s["c"]
         series[("projets_80", sem)] = (sum(1 for l in pareto(pp) if l[4]) if pp else 0, part)
         if dim >= barrieres_depuis:
             ab = max(lundi, barrieres_depuis)

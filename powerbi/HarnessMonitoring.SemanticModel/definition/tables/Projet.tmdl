@@ -9,10 +9,18 @@ table Projet
 		summarizeBy: none
 		sourceColumn: projet
 
-	/// Nom affiché : nom réel du projet s'il figure dans le fichier privé de correspondance (table Noms réels), pseudonyme sinon ; « ? » de l'export (projet non identifié) en clair.
+	/// Nom actuel d'un projet renommé, son propre pseudonyme sinon (déduit des contrats en dbt, stg_projets_renommes). L'ancien et le nouveau pseudonyme partagent donc le même nom affiché et se cumulent à l'écran.
+	column 'Projet actuel'
+		dataType: string
+		isHidden
+		lineageTag: 5d0c7c1e-8a52-4b57-9c0e-2f6e1b7a4d93
+		summarizeBy: none
+		sourceColumn: projet_actuel
+
+	/// Nom affiché : nom réel du projet actuel s'il figure dans le fichier privé de correspondance (table Noms réels), pseudonyme sinon ; « ? » de l'export (projet non identifié) en clair.
 	column 'Nom affiché' =
-			VAR n = MAXX ( FILTER ( 'Noms réels', 'Noms réels'[pseudonyme] = Projet[Projet] ), 'Noms réels'[nom] )
-			RETURN IF ( ISBLANK ( n ) || TRIM ( n ) = "", IF ( Projet[Projet] = "?", "projet non identifié", Projet[Projet] ), n )
+			VAR n = MAXX ( FILTER ( 'Noms réels', 'Noms réels'[pseudonyme] = Projet[Projet actuel] ), 'Noms réels'[nom] )
+			RETURN IF ( ISBLANK ( n ) || TRIM ( n ) = "", IF ( Projet[Projet actuel] = "?", "projet non identifié", Projet[Projet actuel] ), n )
 		dataType: string
 		lineageTag: 30080c27-f53f-4455-8be5-850eaa645f02
 		summarizeBy: none
@@ -22,8 +30,8 @@ table Projet
 		source =
 				let
 				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "dim_projet.parquet")),
-				    Colonnes = Table.SelectColumns(Source, {"projet"}),
-				    Types = Table.TransformColumnTypes(Colonnes, {{"projet", type text}})
+				    Colonnes = Table.SelectColumns(Source, {"projet", "projet_actuel"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"projet", type text}, {"projet_actuel", type text}})
 				in
 				    Types
 

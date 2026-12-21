@@ -7,5 +7,7 @@ select
     projet,
     ouvert,
     statut,
-    modifications as modifications_approx
+    modifications as modifications_approx,
+    -- Contrat qui a pris la suite après le renommage du dossier de projet ; null sinon.
+    successeur
 from {{ source('brut', 'contrats') }}

@@ -225,7 +225,7 @@ def mesures() -> list[tuple[str, str, str]]:
         "Carte 2 de la page Consommation : consommation, sessions et projets actifs sur la fenêtre active (table Repère).",
         f'"Fenêtre active (" & {semaine_courte("deb")} & " à " & {semaine_courte("fin")} & ")"',
         f'{fr("SUMX ( sess, \'Coût des sessions\'[cout_total_m] )", 1)} & " M"',
-        '''COUNTROWS ( sess ) & " sessions · " & COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( sess, "p", 'Coût des sessions'[projet] ) ) ) & " projets actifs"''',
+        '''COUNTROWS ( sess ) & " sessions · " & COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( sess, "p", RELATED ( Projet[Projet actuel] ) ) ) ) & " projets actifs"''',
         serie="sessions", legende="sessions / semaine", variables=FENETRE))
     m.append(carte(
         "Carte part des sous-agents",

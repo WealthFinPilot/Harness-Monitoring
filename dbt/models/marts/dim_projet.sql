@@ -13,11 +13,15 @@ with projets as (
 )
 
 select
-    projet,
-    projet = 'harness' as est_harness,
-    min(jour) as premiere_session
-from projets
-group by projet
+    p.projet,
+    -- Nom sous lequel le projet est regroupé et affiché : son nom actuel s'il a été renommé, son
+    -- propre pseudonyme sinon. `projet` garde le pseudonyme de l'export : c'est la clé des faits.
+    coalesce(any_value(r.projet_actuel), p.projet) as projet_actuel,
+    p.projet = 'harness' as est_harness,
+    min(p.jour) as premiere_session
+from projets as p
+left join {{ ref('stg_projets_renommes') }} as r on r.projet = p.projet
+group by p.projet
 -- Tri explicite : le Parquet est versionné ; sans ordre fixé, chaque exécution
 -- réécrirait un fichier au contenu identique mais aux octets différents.
-order by projet
+order by p.projet

@@ -261,14 +261,15 @@ jour,hook,decision,outil,agent,projet,session,evenement,categorie,reponse
 2026-12-20,confirmer-push,demande,Bash,,P15,7f631dab2e74,8d90c2981f4f,push,acceptée
 2026-12-20,confirmer-push,demande,Bash,,P15,98525299ebce,5dd30821ed4f,push,acceptée
 2026-12-20,confirmer-push,demande,Bash,,P15,98525299ebce,da502bd0f0b2,push,acceptée
-2026-12-20,confirmer-push,demande,Bash,,harness,50a3b715b375,2b11570550c2,push,inconnue
-2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,42d0b5335b3b,suppression à cible indéterminée,inconnue
-2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,68584237775f,suppression à cible indéterminée,inconnue
-2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,6a684e54d5ca,suppression à cible indéterminée,inconnue
-2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,8ba8eb68071f,suppression à cible indéterminée,inconnue
-2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,9a6ef7cd1717,suppression à cible indéterminée,inconnue
-2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,f0794d801cb7,suppression à cible indéterminée,inconnue
-2026-12-21,confirmer-push,demande,Bash,,harness,50a3b715b375,588d2a47a966,push,inconnue
-2026-12-21,confirmer-push,demande,Bash,,harness,50a3b715b375,997a33d2f988,push,inconnue
-2026-12-21,confirmer-push,demande,Bash,,harness,b514467de25a,81379ac731f2,push,inconnue
+2026-12-20,confirmer-push,demande,Bash,,harness,50a3b715b375,2b11570550c2,push,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,P13,8065e8a84c08,249d1634376b,suppression SQL,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,42d0b5335b3b,suppression à cible indéterminée,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,68584237775f,suppression à cible indéterminée,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,6a684e54d5ca,suppression à cible indéterminée,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,8ba8eb68071f,suppression à cible indéterminée,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,9a6ef7cd1717,suppression à cible indéterminée,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,f0794d801cb7,suppression à cible indéterminée,acceptée
+2026-12-21,confirmer-push,demande,Bash,,harness,50a3b715b375,588d2a47a966,push,acceptée
+2026-12-21,confirmer-push,demande,Bash,,harness,50a3b715b375,997a33d2f988,push,acceptée
+2026-12-21,confirmer-push,demande,Bash,,harness,b514467de25a,81379ac731f2,push,acceptée
 2026-12-21,protect-secrets,bloque,Bash,,harness,b514467de25a,32b3d29362d0,lecture .env par le shell,

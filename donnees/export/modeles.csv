@@ -128,6 +128,9 @@ session,role,modele,appels,cout,jetons_bruts
 4f1dd9bf4515,principal,claude-opus-5-5,56,1719830.8,7587581
 4f1dd9bf4515,sous-agent,claude-haiku-5-5,2,46123.65,32028
 4f1dd9bf4515,sous-agent,claude-sonnet-5-5,37,324704.8,508716
+50a3b715b375,principal,claude-opus-5-5,97,2937651.0,16975499
+50a3b715b375,sous-agent,claude-haiku-5-5,20,1048256.35,2419033
+50a3b715b375,sous-agent,claude-sonnet-5-5,11,165391.75,334956
 5189537cd232,principal,claude-opus-5-5,7,116620.4,399935
 51a05395a6a1,principal,claude-opus-5-5,142,3364213.4,24237382
 51a05395a6a1,sous-agent,claude-sonnet-5-5,8,64036.7,181351
@@ -190,8 +193,9 @@ session,role,modele,appels,cout,jetons_bruts
 7f9137cc9987,principal,claude-opus-5-5,103,3012215.8,19685778
 7f9137cc9987,sous-agent,claude-sonnet-5-5,38,514603.85,1209279
 7fe384821cd1,principal,claude-opus-5-5,149,7841687.2,38017587
-8065e8a84c08,principal,claude-opus-5-5,30,580710.3,2836824
-8065e8a84c08,sous-agent,claude-sonnet-5-5,8,112796.2,235212
+8065e8a84c08,principal,<synthetic>,1,0.0,0
+8065e8a84c08,principal,claude-opus-5-5,54,1878148.5,8238234
+8065e8a84c08,sous-agent,claude-sonnet-5-5,28,427333.95,1106320
 807c87acacb2,principal,claude-opus-5-5,50,1200522.7,6664295
 8173541a75a7,principal,claude-opus-5-5,57,1209370.1,7500412
 82edc4aa843c,principal,claude-opus-5-5,61,2240217.4,12655011
@@ -288,6 +292,10 @@ b44a893bc17e,principal,claude-opus-5-5,84,2815889.0,15330224
 b44a893bc17e,sous-agent,claude-sonnet-5-5,8,111299.35,275646
 b50e9e8b8543,principal,<synthetic>,1,0.0,0
 b50e9e8b8543,principal,claude-opus-5-5,56,1258544.8,6712090
+b514467de25a,principal,claude-opus-5-5,53,2152914.1,10951890
+b514467de25a,sous-agent,claude-haiku-5-5,2,63877.7,48386
+b514467de25a,sous-agent,claude-opus-5-5,2,50586.2,45488
+b514467de25a,sous-agent,claude-sonnet-5-5,12,235118.7,671659
 b62b26475ece,principal,claude-opus-5-5,124,4482004.4,27669501
 b62b26475ece,sous-agent,claude-sonnet-5-5,24,389341.65,1191728
 b6bff6089b2e,principal,claude-opus-5-5,25,583330.7,2028587

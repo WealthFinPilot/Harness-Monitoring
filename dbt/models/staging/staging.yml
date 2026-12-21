@@ -151,6 +151,16 @@ models:
               arguments:
                 values: [ouvert, accepté, refusé, abandonné, autre, introuvable]
 
+  - name: stg_projets_renommes
+    description: >
+      Anciens noms de projet et leur nom actuel, déduits des contrats « introuvable » dont tous les
+      successeurs appartiennent à un même autre projet (règle D29 du harness).
+    columns:
+      - name: projet
+        data_tests: [unique, not_null]
+      - name: projet_actuel
+        data_tests: [not_null]
+
   - name: stg_changements
     description: Changements du harness, un par objet et par commit (clé `changement`, export v4).
     columns:
@@ -175,3 +185,32 @@ models:
         data_tests: [not_null]
       - name: notes
         data_tests: [not_null]
+
+# Cas connus de la règle de renommage, un par pseudonyme. Seul A remplit la règle ; les autres
+# échouent chacun sur une seule condition.
+unit_tests:
+  - name: renommage_seul_le_cas_complet_est_retenu
+    model: stg_projets_renommes
+    given:
+      - input: ref('stg_contrats')
+        format: sql
+        rows: |
+          select * from (values
+            ('A-C01', 'A', 'introuvable', 'B-C01'),  -- A : tout pointe vers B, retenu
+            ('A-C02', 'A', 'introuvable', 'B-C02'),
+            ('B-C01', 'B', 'accepté',     null),
+            ('B-C02', 'B', 'ouvert',      null),
+            ('D-C01', 'D', 'introuvable', 'B-C01'),  -- D : deux successeurs différents
+            ('D-C02', 'D', 'introuvable', 'E-C01'),
+            ('E-C01', 'E', 'accepté',     null),
+            ('F-C01', 'F', 'introuvable', 'B-C01'),  -- F : un contrat encore vivant
+            ('F-C02', 'F', 'autre',       null),
+            ('G-C01', 'G', 'introuvable', 'B-C01'),  -- G : un contrat sans successeur
+            ('G-C02', 'G', 'introuvable', null),
+            ('H-C01', 'H', 'introuvable', 'H-C02'),  -- H : successeur dans le même projet
+            ('H-C02', 'H', 'introuvable', 'H-C01'),
+            ('I-C01', 'I', 'introuvable', 'Z-C09')   -- I : successeur absent de l'export
+          ) as t (contrat, projet, statut, successeur)
+    expect:
+      rows:
+        - {projet: A, projet_actuel: B}

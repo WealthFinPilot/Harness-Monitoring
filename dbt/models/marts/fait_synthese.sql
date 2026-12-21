@@ -60,13 +60,15 @@ principal_fenetre as (
 ),
 
 tete_semaine as (
-    -- Projet le plus consommateur de la dernière semaine close (question du lecteur de la tuile).
-    select s.projet, sum(s.cout_total_m) as conso_m
+    -- Projet le plus consommateur de la dernière semaine close (question du lecteur de la tuile),
+    -- sous son nom actuel s'il a été renommé.
+    select d.projet_actuel as projet, sum(s.cout_total_m) as conso_m
     from {{ ref('fait_cout_sessions') }} as s
+    inner join {{ ref('dim_projet') }} as d on d.projet = s.projet
     cross join m
     where s.jour between m.derniere_close_debut and m.derniere_close_fin
-    group by s.projet
-    order by conso_m desc, s.projet
+    group by d.projet_actuel
+    order by conso_m desc, d.projet_actuel
     limit 1
 ),
 
