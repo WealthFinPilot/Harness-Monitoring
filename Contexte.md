@@ -365,3 +365,8 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   un ancien nom de projet, clos sous le nouveau), sessions de deux projets renommés réparties sur
   deux pseudonymes (P06 / P08, P17 / P18). À signaler au harness : `genere_le` est en jour local,
   les jours des CSV en UTC (16 lignes datées du lendemain).
+- 2026-12-20 — Page « Vue d'ensemble » construite (trois marts `fait_vue_*`, tables `Portrait*`),
+  placée après la Synthèse ; médianes en dbt ; pages créées dans la base affichées plutôt qu'une
+  zone grise, l'export v4 les portant ; temps actif écarté (il compte aussi Claude au travail et
+  additionne les sessions parallèles). Desktop 2.161 : `PBI_DESKTOP_PATH` doit viser le
+  `PBIDesktop.exe` du paquet, l'alias n'est plus reconnu par `powerbi-report-author`.

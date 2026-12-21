@@ -207,7 +207,7 @@ def mesures() -> list[tuple[str, str, str]]:
         "Carte 4 de la page Vue d'ensemble : pages créées et lecture par le bibliothécaire ; « — » si l'historique de la base n'a pas été lu à l'export.",
         '"Base de connaissances"',
         f'IF ( NOT ISBLANK ( {p("pages_creees")} ), {p("pages_creees")} & " pages créées" )',
-        f'IF ( ISBLANK ( {p("pages_creees")} ), "historique non lu à l’export · ", "" ) & "consultée " & {p("consultations")} + 0 & " fois"',
+        f'IF ( ISBLANK ( {p("pages_creees")} ), "historique non lu à l’export · ", "" ) & "consultée " & {p("consultations")} + 0 & " fois par le bibliothécaire"',
         precision2=f'{fr("100 * " + p("part_bibliothecaire"), 1)} & " % de la consommation des sous-agents"',
         icone="livre"))
 

@@ -155,7 +155,7 @@ def vue_ensemble() -> dict[str, dict]:
                      "Carte base de connaissances"]))
     PS, PE = "Portrait par semaine", "Portrait par élément"
     x, y, w, h1 = MARGE, ZONE_Y, GAUCHE_L, 316
-    v.update(bloc("cumul", x, y, w, h1, titre="Consommation cumulée depuis le début de la mesure (M)"))
+    v.update(bloc("cumul", x, y, w, h1, titre="Consommation cumulée depuis le début de la mesure (M), semaine en cours comprise"))
     v["cumul_graphique"] = graphique(
         "lineChart", {"Category": [colonne(PS, "Semaine")], "Y": [mesure(PS, "Consommation cumulée")]},
         "Consommation cumulée à la fin de chaque semaine ISO ; la dernière semaine est en cours",

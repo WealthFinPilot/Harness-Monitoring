@@ -63,7 +63,7 @@ table Indicateurs
 	measure 'Carte base de connaissances' =
 			VAR lib = "Base de connaissances"
 			VAR val = IF ( NOT ISBLANK ( MAX ( Portrait[pages_creees] ) ), MAX ( Portrait[pages_creees] ) & " pages créées" )
-			VAR p1 = IF ( ISBLANK ( MAX ( Portrait[pages_creees] ) ), "historique non lu à l’export · ", "" ) & "consultée " & MAX ( Portrait[consultations] ) + 0 & " fois"
+			VAR p1 = IF ( ISBLANK ( MAX ( Portrait[pages_creees] ) ), "historique non lu à l’export · ", "" ) & "consultée " & MAX ( Portrait[consultations] ) + 0 & " fois par le bibliothécaire"
 			VAR p2 = FORMAT ( 100 * MAX ( Portrait[part_bibliothecaire] ), "0.0", "fr-FR" ) & " % de la consommation des sous-agents"
 			VAR coul = "#9C9A92"
 			VAR svg =

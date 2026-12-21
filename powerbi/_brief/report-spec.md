@@ -1,7 +1,8 @@
 # Spécification du rapport — « Pilotage du harness Claude Code »
 
-Spécification du jalon 4 (« Synthèse décisionnelle »), qui remplace celle des jalons 1 à 3 : une
-page de synthèse en tuiles, trois pages thème en annexe, une page de détail par extraction. La
+Spécification du jalon 4 (« Synthèse décisionnelle »), complétée au jalon 5 par la page « Vue
+d'ensemble » : une page de synthèse en tuiles, une page descriptive, trois pages thème en annexe,
+une page de détail par extraction. La
 maquette validée avant construction fait foi pour l'habillage ; ce document fixe la structure,
 que `outils/controle_rapport.py` vérifie sur le PBIR.
 
@@ -47,8 +48,11 @@ que `outils/controle_rapport.py` vérifie sur le PBIR.
    coup, après correction, tranché par Sébastien) contre la cible, jamais un taux seul.
 3. Barrières — Les barrières gênent-elles le travail ? Demandes de confirmation pour 10
    sessions contre la cible ; seul l'excès est une gêne.
-4. Entretien — L'entretien du harness reste-t-il sous 2 % ? Gris tant que l'export ne
-   distingue pas les sessions d'entretien (export v4).
+4. Entretien — L'entretien du harness reste-t-il sous 2 % ? Gris tant que la part sur un mois
+   clos n'est pas calculée ; l'export v4 distingue les sessions d'entretien.
+
+La Vue d'ensemble ne répond à aucune question et ne porte aucun feu : elle décrit toute la période
+mesurée. Ses médianes sont calculées en dbt, jamais en DAX, et ne réagissent à aucun segment.
 
 ## Identité visuelle
 - Console sombre aux couleurs d'Anthropic (gris chauds) : fenêtre de terminal avec ses trois
@@ -64,6 +68,7 @@ que `outils/controle_rapport.py` vérifie sur le PBIR.
 | Page | Contenu | Interactions |
 |---|---|---|
 | Synthèse (première, active) | Titre, date d'arrêt des données, bilan des feux ; 4 tuiles : icône et thème, question, feu en mots, phrase-réponse, chiffre clé avec seuil et tendance, règle d'une ligne, action, lien | lien « Voir le détail → » vers la page thème (Entretien : pas de page, la tuile dit pourquoi) |
+| Vue d'ensemble | Phrase du portrait en titre, sans feu ; 4 cartes (consommation cumulée, session typique, semaine typique, base de connaissances) ; cumul par semaine ; pages créées et consultations par semaine ; cinq premiers sous-agents (M) et cinq premiers skills (appels) | aucune : page descriptive ; « — » si l'historique de la base n'a pas été lu à l'export |
 | Consommation | Feu et phrase-réponse en titre ; 4 cartes (semaine close, fenêtre active, part des sous-agents, projets à 80 %) ; Pareto de la fenêtre active ; consommation par semaine ; cumul top 3 | segment Projets / Skills / Types de sous-agent ; extraction depuis le cumul |
 | Contrôle | Titre ; 4 cartes (jalons contrôlés, premier coup, après correction, tranchés) ; issues par projet ; répartition contre la cible ; issues par semaine d'ouverture | extraction depuis les issues par projet |
 | Barrières | Titre ; 4 cartes (demandes, actions bloquées, signalements, barrières jamais déclenchées) ; déclenchements pour 10 sessions par barrière ; demandes par semaine ; demandes par projet (top 5) | extraction depuis les demandes par projet |
@@ -76,7 +81,8 @@ page thème.
 
 ## Besoins côté modèle
 - Tables `Synthèse` (une ligne par tuile), `Séries hebdomadaires`, `Pareto de la fenêtre`,
-  `Repère` (table Maintenant), `Indicateurs` (mesures des cartes et des graphiques SVG).
+  `Repère` (table Maintenant), `Portrait`, `Portrait par semaine` et `Portrait par élément` (Vue
+  d'ensemble, sans relation : aucun segment ne les filtre), `Indicateurs` (mesures des cartes et des graphiques SVG).
 - `Contrats` : colonnes `Issue` (libellé de `fait_contrats.issue`, triée) et `Semaine
   d'ouverture`.
 - Cartes, courbes et barres de seuil en SVG (`dataCategory: ImageUrl`) : coordonnées formatées
@@ -87,9 +93,10 @@ page thème.
   `Indicateurs`), `outils/generer_pages_theme.py` ; habillage et aides PBIR communes dans
   `outils/charte_console.py`. Les identifiants de page sont stables (liens et extraction).
 - Contrôles : `outils/controle_rapport.py` (structure, critère C3) ; `outils/recoupement_synthese.py`
-  (valeurs, feux et phrases recalculés en Python pur) ; `outils/controle_publication.sh` avant
+  et `outils/recoupement_vue_ensemble.py` (valeurs, feux et phrases recalculés en Python pur) ; `outils/controle_publication.sh` avant
   tout push.
-- Aperçu et captures : `powerbi-report-author preview --host desktop` (Desktop Store 2.160).
+- Aperçu et captures : `powerbi-report-author preview --host desktop` (Desktop Store 2.161 ;
+  `PBI_DESKTOP_PATH` sur le `PBIDesktop.exe` du paquet, l'alias `PBIDesktopStore.exe` n'étant plus reconnu).
 - Limites connues de Desktop : le `cardVisual` centre son texte verticalement (alignement haut
   non exposé) ; l'arrondi `roundEdge` des formes est hors d'échelle, les blocs restent à angles
   droits ; un enregistrement par Desktop re-sérialise les pages générées (bruit à écarter avant

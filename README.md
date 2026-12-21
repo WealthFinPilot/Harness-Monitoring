@@ -6,13 +6,17 @@ configuration de skills, sous-agents et hooks qui encadre mes sessions de dével
 
 Trois questions traitées :
 1. **Où part le coût d'usage ?** Par projet, par mécanisme (session principale contre
-   sous-agents) et par famille de modèle (page 1).
+   sous-agents) et par famille de modèle (page « Consommation »).
 2. **L'évaluateur de jalon tient-il son rôle ?** Verdict au premier passage, cycles de correction
    par contrat, coût de l'évaluation, contrats clos par décision de l'auteur après un dernier refus,
-   contrats jamais évalués ou introuvables (page 2).
+   contrats jamais évalués ou introuvables (page « Contrôle »).
 3. **Les barrières se déclenchent-elles ?** Événements par hook rapportés aux sessions exposées,
    décision, catégorie, évolution par semaine ; un hook jamais déclenché s'affiche à zéro
-   (page 3).
+   (page « Barrières »).
+
+La page « Synthèse » réunit les réponses, un feu et une action par question. La page « Vue
+d'ensemble » décrit toute la période sans la juger : consommation cumulée, session et semaine
+typiques (médianes), sous-agents et skills les plus sollicités, base de connaissances.
 
 La question suivante (l'entretien du harness reste-t-il sous 2 % du coût mensuel) attend une
 itération dédiée.
@@ -24,7 +28,7 @@ export public pseudonymisé (12 CSV + export.json)
   → Python : ingestion rejouable dans DuckDB (pipeline/)
   → dbt : staging typé, marts du coût et de la qualité en étoile (dbt/)
   → Parquet (donnees/mart/)
-  → Power BI : modèle TMDL et deux pages PBIR (powerbi/)
+  → Power BI : modèle TMDL et six pages PBIR (powerbi/)
 ```
 
 Tout s'exécute en local, sans service cloud. Pile : Python 3.14, DuckDB 2.0, dbt-core 1.12 avec
@@ -159,9 +163,10 @@ git config core.hooksPath outils/hooks
 ```
 
 Contrôle complet avant publication (dernier commit et index, Parquet compris) :
-`bash outils/controle_publication.sh`. Recoupement des indicateurs des pages 2 et 3 entre l'export
-et les marts : `.venv/Scripts/python outils/recoupement_qualite.py` et
-`.venv/Scripts/python outils/recoupement_barrieres.py`.
+`bash outils/controle_publication.sh`. Recoupement des indicateurs entre l'export et
+les marts, en Python pur : `outils/recoupement_synthese.py`, `outils/recoupement_vue_ensemble.py`,
+`outils/recoupement_qualite.py` et `outils/recoupement_barrieres.py`, à lancer avec
+`.venv/Scripts/python`.
 
 ## Structure du dépôt
 
@@ -182,5 +187,5 @@ et les marts : `.venv/Scripts/python outils/recoupement_qualite.py` et
   comparaison entre agents de code n'est faite.
 - La part de l'entretien du harness sous le plafond de 2 % reste à calculer : l'export distingue
   les sessions de chantier et d'entretien, le jugement attend un mois clos.
-- La page 2 compte les contrats acceptés après un dernier refus et ceux jamais évalués ; elle ne
+- La page « Contrôle » compte les contrats acceptés après un dernier refus et ceux jamais évalués ; elle ne
   dit pas pourquoi (l'évaluateur est optionnel pour un jalon sans code).

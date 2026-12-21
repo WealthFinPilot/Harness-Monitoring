@@ -46,7 +46,7 @@ table Synthèse
 		lineageTag: 6553897d-4d58-49b4-ac73-4cdfebc7dc38
 
 	/// Lien de la tuile vers sa page ; la tuile grise sans page le dit.
-	measure 'Lien de la tuile' = IF ( SELECTEDVALUE ( 'Synthèse'[Tuile] ) = "entretien", "Pas de détail tant que la donnée manque", "Voir le détail →" )
+	measure 'Lien de la tuile' = IF ( SELECTEDVALUE ( 'Synthèse'[Tuile] ) = "entretien", "Pas de détail tant que le calcul manque", "Voir le détail →" )
 		displayFolder: Textes
 		lineageTag: 63b791e4-70de-4762-86cc-53c58cafb7b7
 
@@ -262,7 +262,7 @@ table Synthèse
 			-- Tuile 4 : cadre vide.
 			VAR vide =
 				"<rect x='1' y='86' width='" & W - 2 & "' height='108' rx='6' fill='none' stroke='#3D3D3A' stroke-width='2' stroke-dasharray='6 5'/>"
-					& "<text x='" & W / 2 & "' y='145' font-size='15' fill='#9C9A92' text-anchor='middle'>Donnée absente de l’export</text>"
+					& "<text x='" & W / 2 & "' y='145' font-size='15' fill='#9C9A92' text-anchor='middle'>" & IF ( t = "entretien", "Calcul à construire", "Donnée absente de l’export" ) & "</text>"
 			VAR corps =
 				SWITCH (
 					t,

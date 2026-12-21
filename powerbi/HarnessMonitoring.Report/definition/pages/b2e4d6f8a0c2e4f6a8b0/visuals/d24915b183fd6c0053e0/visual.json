@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Consommation cumulée depuis le début de la mesure (M)",
+                    "value": "Consommation cumulée depuis le début de la mesure (M), semaine en cours comprise",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "19px",
