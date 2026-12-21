@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from charte_console import (GRIS_MOYEN, GRIS_TEXTE, IVORY, LARGEUR,  # noqa: E402
-                            PAGE_BARRIERES, PAGE_CONSOMMATION, PAGE_CONTROLE, PAGE_SYNTHESE,
+                            PAGE_BARRIERES, PAGE_CONSOMMATION, PAGE_CONTROLE, PAGE_SYNTHESE, PAGE_VUE,
                             POLICE_CONSOLE, CLAY, barre_console, bouton, carte_texte,
                             couleur_mesure, ecrire_ordre_pages, ecrire_page, ecrire_theme, filtre_egal,
                             image_mesure, zone_texte)
@@ -81,6 +81,8 @@ def visuels() -> dict[str, dict]:
                                   position=(MARGE, 126, 700, 34))
     v["bilan"] = image_mesure(S, "Bilan des feux", "Bilan des quatre feux en pastilles",
                               position=(LARGEUR - MARGE - 640, 116, 640, 40))
+    v["lien_vue"] = bouton("Vue d’ensemble →", "Aller à la page Vue d’ensemble", cible=PAGE_VUE, taille=12,
+                           couleur_texte=CLAY, alignement="right", position=(LARGEUR - MARGE - 240, 64, 240, 40))
     for rang, (cle, cible, libelle) in enumerate(TUILES):
         v.update(tuile(rang, cle, cible, libelle))
     return v

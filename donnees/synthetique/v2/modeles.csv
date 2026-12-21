@@ -1,6 +1,6 @@
 session,role,modele,appels,cout,jetons_bruts
 1470f1773c99,principal,claude-opus-4-7,100,2050000.0,9900000
-1470f1773c99,sous-agent,claude-sonnet-4-6,20,300000.0,950000
+1470f1773c99,sous-agent,claude-sonnet-4-6,26,360000.0,1160000
 1711d8347274,principal,claude-opus-4-7,200,5800112.0,26000000
 1711d8347274,sous-agent,claude-haiku-4-5,18,304753.94,980769
 1711d8347274,sous-agent,claude-opus-4-7,60,1015846.46,3269231

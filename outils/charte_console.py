@@ -40,11 +40,12 @@ POLICE, POLICE_CONSOLE = "Segoe UI", "Consolas"
 
 # ── Identifiants des pages (stables : les liens et les extractions les visent) ─────────────────
 PAGE_SYNTHESE = "a1f0c3e5b7d9f1a3c5e7"
+PAGE_VUE = "b2e4d6f8a0c2e4f6a8b0"
 PAGE_CONSOMMATION = "6583580f525f4dbbb8e0"
 PAGE_CONTROLE = "ca8bcb3cd52c02583523"
 PAGE_BARRIERES = "1ab9b92d23583153e756"
 PAGE_DETAIL = "d7e9f1a3c5b7d9e1f3a5"
-ORDRE_PAGES = [PAGE_SYNTHESE, PAGE_CONSOMMATION, PAGE_CONTROLE, PAGE_BARRIERES, PAGE_DETAIL]
+ORDRE_PAGES = [PAGE_SYNTHESE, PAGE_VUE, PAGE_CONSOMMATION, PAGE_CONTROLE, PAGE_BARRIERES, PAGE_DETAIL]
 
 
 # ── Expressions PBIR ──────────────────────────────────────────────────────────────────────────

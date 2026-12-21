@@ -1,6 +1,82 @@
-/// Mesures des pages Consommation, Contrôle, Barrières et Détail : cartes d'indicateurs et graphiques SVG, titres. Générée par outils/generer_mesures_pages.py : ne pas éditer à la main. Table sans données (une ligne technique).
+/// Mesures des pages Vue d'ensemble, Consommation, Contrôle, Barrières et Détail : cartes d'indicateurs et graphiques SVG, titres. Générée par outils/generer_mesures_pages.py : ne pas éditer à la main. Table sans données (une ligne technique).
 table Indicateurs
 	lineageTag: 33acaab6-d9fe-59c9-aea2-20860263be8d
+
+	/// Carte 1 de la page Vue d'ensemble : consommation depuis le premier jour mesuré, et nombre de sessions.
+	measure 'Carte consommation cumulée' =
+			VAR lib = "Consommation cumulée"
+			VAR val = FORMAT ( MAX ( Portrait[conso_cumulee_m] ), "0.0", "fr-FR" ) & " M"
+			VAR p1 = MAX ( Portrait[sessions] ) & " sessions depuis le " & FORMAT ( MAX ( 'Repère'[Début de la mesure] ), "d mmmm", "fr-FR" )
+			VAR p2 = ""
+			VAR coul = "#9C9A92"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='438' height='150' viewBox='0 0 438 150'>"
+					& "<rect width='438' height='150' rx='10' fill='#1F1E1D'/>"
+					& "<text x='22' y='36' font-family='Segoe UI' font-size='16' fill='#9C9A92'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( lib, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+					& "<text x='22' y='86' font-family='Segoe UI' font-size='38' font-weight='600' fill='#FAF9F5'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( IF ( ISBLANK ( val ) || val = "", "—", val ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+					& "<text x='22' y='126' font-family='Segoe UI' font-size='14' fill='" & coul & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( p1, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>" & "<g transform='translate(376,90) scale(1.6)' fill='none' stroke='#87867F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8l8-4 8 4-8 4z'/><path d='M4 12l8 4 8-4'/><path d='M4 16l8 4 8-4'/></g>"
+					& "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: c44897b1-eb5a-5b0a-bac6-fb81b8114dbc
+		dataCategory: ImageUrl
+
+	/// Carte 2 de la page Vue d'ensemble : médiane de la consommation par session, et moyenne pour montrer l'écart.
+	measure 'Carte session typique' =
+			VAR lib = "Session typique (médiane)"
+			VAR val = FORMAT ( MAX ( Portrait[mediane_session_m] ), "0.0", "fr-FR" ) & " M"
+			VAR p1 = "moyenne : " & FORMAT ( MAX ( Portrait[moyenne_session_m] ), "0.0", "fr-FR" ) & " M" & IF ( MAX ( Portrait[moyenne_session_m] ) > MAX ( Portrait[mediane_session_m] ), ", tirée par les plus grosses" )
+			VAR p2 = ""
+			VAR coul = "#9C9A92"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='438' height='150' viewBox='0 0 438 150'>"
+					& "<rect width='438' height='150' rx='10' fill='#1F1E1D'/>"
+					& "<text x='22' y='36' font-family='Segoe UI' font-size='16' fill='#9C9A92'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( lib, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+					& "<text x='22' y='86' font-family='Segoe UI' font-size='38' font-weight='600' fill='#FAF9F5'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( IF ( ISBLANK ( val ) || val = "", "—", val ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+					& "<text x='22' y='126' font-family='Segoe UI' font-size='14' fill='" & coul & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( p1, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>" & "<g transform='translate(376,90) scale(1.6)' fill='none' stroke='#87867F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 19V13'/><path d='M8 19V9'/><path d='M12 21V3'/><path d='M16 19V9'/><path d='M20 19V13'/></g>"
+					& "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: ae67131f-0db4-503e-bd5d-14be80c0af31
+		dataCategory: ImageUrl
+
+	/// Carte 3 de la page Vue d'ensemble : médiane de la consommation par semaine close.
+	measure 'Carte semaine typique' =
+			VAR lib = "Semaine typique (médiane)"
+			VAR val = IF ( NOT ISBLANK ( MAX ( Portrait[mediane_semaine_m] ) ), FORMAT ( MAX ( Portrait[mediane_semaine_m] ), "0.0", "fr-FR" ) & " M" )
+			VAR p1 = "sur " & MAX ( Portrait[semaines_closes] ) + 0 & " semaines closes"
+			VAR p2 = ""
+			VAR coul = "#9C9A92"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='438' height='150' viewBox='0 0 438 150'>"
+					& "<rect width='438' height='150' rx='10' fill='#1F1E1D'/>"
+					& "<text x='22' y='36' font-family='Segoe UI' font-size='16' fill='#9C9A92'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( lib, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+					& "<text x='22' y='86' font-family='Segoe UI' font-size='38' font-weight='600' fill='#FAF9F5'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( IF ( ISBLANK ( val ) || val = "", "—", val ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+					& "<text x='22' y='126' font-family='Segoe UI' font-size='14' fill='" & coul & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( p1, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>" & "<g transform='translate(376,90) scale(1.6)' fill='none' stroke='#87867F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='5' width='16' height='15' rx='2'/><path d='M4 10h16'/><path d='M8 3v4'/><path d='M16 3v4'/></g>"
+					& "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 462abfed-feb3-55e9-8248-809c43149dc9
+		dataCategory: ImageUrl
+
+	/// Carte 4 de la page Vue d'ensemble : pages créées et lecture par le bibliothécaire ; « — » si l'historique de la base n'a pas été lu à l'export.
+	measure 'Carte base de connaissances' =
+			VAR lib = "Base de connaissances"
+			VAR val = IF ( NOT ISBLANK ( MAX ( Portrait[pages_creees] ) ), MAX ( Portrait[pages_creees] ) & " pages créées" )
+			VAR p1 = IF ( ISBLANK ( MAX ( Portrait[pages_creees] ) ), "historique non lu à l’export · ", "" ) & "consultée " & MAX ( Portrait[consultations] ) + 0 & " fois"
+			VAR p2 = FORMAT ( 100 * MAX ( Portrait[part_bibliothecaire] ), "0.0", "fr-FR" ) & " % de la consommation des sous-agents"
+			VAR coul = "#9C9A92"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='438' height='150' viewBox='0 0 438 150'>"
+					& "<rect width='438' height='150' rx='10' fill='#1F1E1D'/>"
+					& "<text x='22' y='36' font-family='Segoe UI' font-size='16' fill='#9C9A92'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( lib, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+					& "<text x='22' y='86' font-family='Segoe UI' font-size='38' font-weight='600' fill='#FAF9F5'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( IF ( ISBLANK ( val ) || val = "", "—", val ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+					& "<text x='22' y='112' font-family='Segoe UI' font-size='14' fill='" & coul & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( p1, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>" & "<text x='22' y='136' font-family='Segoe UI' font-size='14' fill='#9C9A92'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( p2, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>" & "<g transform='translate(376,90) scale(1.6)' fill='none' stroke='#87867F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z'/><path d='M12 6v13'/></g>"
+					& "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: b06bb275-509f-53cd-be3b-b5ab57f2166f
+		dataCategory: ImageUrl
 
 	/// Carte 1 de la page Consommation : consommation de la dernière semaine close, médiane de référence (mart) et projet en tête de cette semaine.
 	measure 'Carte consommation de la semaine close' =

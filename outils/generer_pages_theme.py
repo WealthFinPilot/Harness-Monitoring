@@ -1,8 +1,8 @@
-"""Génère les pages Consommation, Contrôle, Barrières et Détail du rapport PBIR (jalon 4,
-critère C3 b, c et e), dans le gabarit de la maquette validée.
+"""Génère les pages Vue d'ensemble (jalon 5), Consommation, Contrôle, Barrières et Détail du
+rapport PBIR (jalon 4, critère C3 b, c et e), dans le gabarit de la maquette validée.
 
 Gabarit d'une page thème, de haut en bas :
-- barre de console ; rangée de navigation : « ← Synthèse », onglets des trois pages thème,
+- barre de console ; rangée de navigation : « ← Synthèse », onglets de la Vue d'ensemble et des trois pages thème,
   bouton « ⓘ Règles de lecture » (info-bulle, aucun pavé de texte sur la page) ;
 - en-tête : feu de la tuile (badge), robot, titre = mesure Réponse de la tuile ;
 - bandeau de quatre cartes d'indicateurs (images SVG de la table Indicateurs) ;
@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from charte_console import (CLAY, GRIS_1, GRIS_MOYEN, GRIS_TEXTE, IVORY, OAT,  # noqa: E402
                             PAGE_BARRIERES, PAGE_CONSOMMATION, PAGE_CONTROLE, PAGE_DETAIL, PAGE_SYNTHESE,
+                            PAGE_VUE,
                             POLICE, POLICE_CONSOLE, SKY, SLATE, barre_console, bouton, carte_texte, colonne,
                             couleur, couleur_mesure, couleur_serie, ecrire_ordre_pages, ecrire_page, filtre_dans,
                             filtre_egal, filtre_premiers, forme, graphique, image_mesure, lit, mesure,
@@ -40,6 +41,12 @@ I = "Indicateurs"
 ISSUES = [("du premier coup", CLAY), ("après correction", SKY), ("tranché par Sébastien", OAT)]
 
 REGLES = {
+    "vue": (
+        "Unités : millions d’équivalents tokens d’entrée (M), jamais des dollars. La page décrit toute la période "
+        "mesurée, sans la juger : les feux sont à la Synthèse. Médiane : la valeur du milieu ; la moitié des sessions "
+        "(ou des semaines closes) consomme moins, l’autre moitié plus. La semaine en cours compte dans le cumul, pas "
+        "dans la médiane. Consultation : un lancement de l’agent bibliothécaire. Rien n’est mesuré avant le "
+        "2026-10-17 ; avant la première page, la base de connaissances n’existait pas."),
     "consommation": (
         "Unités : millions d’équivalents tokens d’entrée (M), jamais des dollars. Semaine close : semaine ISO "
         "entièrement écoulée à la date d’arrêt des données. Fenêtre active : les quatre dernières semaines closes ; "
@@ -61,8 +68,8 @@ REGLES = {
         "portent sur ce projet seul ; la fenêtre active reste celle de la date d’arrêt des données."),
 }
 
-ONGLETS = [("Consommation", PAGE_CONSOMMATION, 726, 176), ("Contrôle", PAGE_CONTROLE, 912, 130),
-           ("Barrières", PAGE_BARRIERES, 1052, 140)]
+ONGLETS = [("Vue d’ensemble", PAGE_VUE, 632, 180), ("Consommation", PAGE_CONSOMMATION, 822, 176),
+           ("Contrôle", PAGE_CONTROLE, 1008, 130), ("Barrières", PAGE_BARRIERES, 1148, 140)]
 
 
 # ── Gabarit commun ────────────────────────────────────────────────────────────────────────────
@@ -128,6 +135,61 @@ def page_theme(cle: str, page: str, chemin: str, noms_cartes: list[str]) -> dict
     v.update(navigation(page, REGLES[cle]))
     v.update(entete(cle))
     v.update(cartes(noms_cartes))
+    return v
+
+
+# ── Page Vue d'ensemble (décrit toute la période, sans feu) ────────────────────────────────────
+def etiquettes(precision: int, hexa: str = IVORY) -> list[dict]:
+    return [{"properties": {"show": lit("true"), "color": couleur(hexa), "fontSize": lit("12D"),
+                            "fontFamily": texte_lit(POLICE), "labelPrecision": lit(f"{precision}L"),
+                            "labelDisplayUnits": lit("1D")}}]
+
+
+def vue_ensemble() -> dict[str, dict]:
+    v = barre_console("vue-ensemble")
+    v.update(navigation(PAGE_VUE, REGLES["vue"]))
+    v["entete_date"] = carte_texte("Repère", "Date d'arrêt (texte)", "Date d'arrêt des données", 11, GRIS_TEXTE,
+                                   position=(MARGE, 122, 700, 28))
+    v.update(entete(None, titre_table="Portrait", titre_mesure="Phrase du portrait"))
+    v.update(cartes(["Carte consommation cumulée", "Carte session typique", "Carte semaine typique",
+                     "Carte base de connaissances"]))
+    PS, PE = "Portrait par semaine", "Portrait par élément"
+    x, y, w, h1 = MARGE, ZONE_Y, GAUCHE_L, 316
+    v.update(bloc("cumul", x, y, w, h1, titre="Consommation cumulée depuis le début de la mesure (M)"))
+    v["cumul_graphique"] = graphique(
+        "lineChart", {"Category": [colonne(PS, "Semaine")], "Y": [mesure(PS, "Consommation cumulée")]},
+        "Consommation cumulée à la fin de chaque semaine ISO ; la dernière semaine est en cours",
+        tri=(colonne(PS, "Semaine"), "Ascending"),
+        objets={"dataPoint": [{"properties": {"fill": couleur(CLAY)}}],
+                "lineStyles": [{"properties": {"strokeWidth": lit("3D"), "showMarker": lit("true")}}],
+                "labels": etiquettes(0)},
+        position=(x + 12, y + 52, w - 24, h1 - 64))
+    y2 = y + h1 + ECART
+    h2 = ZONE_BAS - y2
+    v.update(bloc("base", x, y2, w, h2, titre="Base de connaissances, par semaine : écrite et consultée"))
+    v["base_graphique"] = graphique(
+        "clusteredColumnChart",
+        {"Category": [colonne(PS, "Semaine")], "Y": [mesure(PS, "Pages créées"), mesure(PS, "Consultations")]},
+        "Pages créées dans la base de connaissances et consultations par le bibliothécaire, par semaine ISO",
+        tri=(colonne(PS, "Semaine"), "Ascending"), legende=True,
+        objets={"dataPoint": [{"properties": {"fill": couleur(CLAY)}, "selector": {"metadata": f"{PS}.Pages créées"}},
+                              {"properties": {"fill": couleur(SKY)}, "selector": {"metadata": f"{PS}.Consultations"}}],
+                "labels": etiquettes(0)},
+        position=(x + 12, y2 + 48, w - 24, h2 - 58))
+    x, w = DROITE_X, DROITE_L
+    h = (ZONE_BAS - ZONE_Y - ECART) // 2
+    for i, (nom, axe, titre, alt, teinte, dec) in enumerate([
+            ("agents", "Sous-agents", "Sous-agents qui consomment le plus (M)",
+             "Types de sous-agents par consommation sur toute la période, les cinq premiers", CLAY, 1),
+            ("skills", "Skills", "Skills les plus appelés (appels)",
+             "Skills par nombre d'appels sur toute la période, les cinq premiers", SKY, 0)]):
+        yi = ZONE_Y + i * (h + ECART)
+        v.update(bloc(nom, x, yi, w, h, titre=titre))
+        v[f"{nom}_graphique"] = graphique(
+            "clusteredBarChart", {"Category": [colonne(PE, "Élément")], "Y": [mesure(PE, "Cinq premiers")]}, alt,
+            tri=(mesure(PE, "Cinq premiers"), "Descending"),
+            objets={"dataPoint": [{"properties": {"fill": couleur(teinte)}}], "labels": etiquettes(dec)},
+            position=(x + 12, yi + 50, w - 24, h - 60), filtres=[filtre_egal(f"vue/{nom}", PE, "Axe", axe)])
     return v
 
 
@@ -316,6 +378,7 @@ def texte_lit(valeur: str) -> dict:
 
 def ecrire() -> dict[str, int]:
     pages = {
+        PAGE_VUE: ("Vue d'ensemble", vue_ensemble(), None),
         PAGE_CONSOMMATION: ("Consommation", consommation(), None),
         PAGE_CONTROLE: ("Contrôle", controle(), None),
         PAGE_BARRIERES: ("Barrières", barrieres(), None),

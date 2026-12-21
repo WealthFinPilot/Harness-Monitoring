@@ -205,7 +205,9 @@ def creer_tables(con: duckdb.DuckDBPyConnection) -> None:
     # `periode` borne la collecte des barrières ; sans elle, une semaine sans aucun événement en
     # fin de période disparaîtrait au lieu de valoir zéro.
     con.execute("""CREATE TABLE IF NOT EXISTS brut.export (
-        genere_le DATE, periode_debut DATE, periode_fin DATE, barrieres_depuis DATE)""")
+        genere_le DATE, periode_debut DATE, periode_fin DATE, barrieres_depuis DATE, notes BIGINT)""")
+    # `notes` (v4) : total des pages de la base de connaissances, NULL si la source n'a pas été lue.
+    con.execute("ALTER TABLE brut.export ADD COLUMN IF NOT EXISTS notes BIGINT")
 
 
 def charger_temporaires(con: duckdb.DuckDBPyConnection, dossier: Path) -> None:
@@ -344,8 +346,9 @@ def ingerer(dossier: Path, base: Path = BASE_DEFAUT) -> Rapport:
                 con.execute("INSERT INTO brut.connaissances SELECT * FROM nouv_connaissances")
             con.execute("DELETE FROM brut.export")
             periode = meta.get("periode") or [None, None]
-            con.execute("INSERT INTO brut.export VALUES (?, ?, ?, ?)",
-                        [meta.get("genere_le"), periode[0], periode[1], meta.get("barrieres_depuis")])
+            con.execute("INSERT INTO brut.export VALUES (?, ?, ?, ?, ?)",
+                        [meta.get("genere_le"), periode[0], periode[1], meta.get("barrieres_depuis"),
+                         meta["notes"]])
             ingere_le = datetime.now(timezone.utc).date()  # jour UTC : aucune heure, nulle part
             for table in COLONNES:
                 lignes_export = con.execute(f"SELECT count(*) FROM nouv_{table}").fetchone()[0]

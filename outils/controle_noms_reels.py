@@ -3,7 +3,7 @@
 Charge la liste depuis le fichier privé de correspondance (CSV UTF-8, colonnes pseudonyme et nom),
 rangé hors du dépôt, puis cherche chaque nom, casse ignorée et en mot entier, dans :
   - les fichiers texte suivis du dernier commit (HEAD) et de l'index ;
-  - les Parquet suivis de HEAD, colonne par colonne (compressés : grep n'y voit rien).
+  - les Parquet de HEAD et de l'index, colonne par colonne (compressés : grep n'y voit rien).
 
 Fermé par défaut : fichier absent, illisible, vide ou rangé dans le dépôt → échec, jamais
 « rien trouvé ». La sortie ne recopie aucun nom : une trouvaille est désignée par son numéro de
@@ -124,13 +124,19 @@ def main() -> None:
                 print(f"{portee} : nom réel n° {numero} dans {fichier}:{no_ligne}")
                 trouvailles += 1
 
-    # Parquet suivis, extraits de HEAD.
-    parquets = sorted(set(git("ls-files", "*.parquet").split()))
+    # Parquet de HEAD puis de l'index, une seule fois par contenu : un Parquet neuf n'existe que
+    # dans l'index, un Parquet modifié a deux contenus. « ls-tree » rend « mode type objet\tchemin »,
+    # « ls-files -s » rend « mode objet étape\tchemin ».
+    parquets = {}
+    for sortie, rang in [(git("ls-tree", "-r", "HEAD"), 2), (git("ls-files", "-s"), 1)]:
+        for ligne in sortie.splitlines():
+            infos, chemin = ligne.split("\t", 1)
+            if chemin.endswith(".parquet"):
+                parquets[infos.split()[rang]] = chemin
     with tempfile.TemporaryDirectory() as t, duckdb.connect(":memory:") as con:
-        for p in parquets:
-            cible = Path(t) / p
-            cible.parent.mkdir(parents=True, exist_ok=True)
-            cible.write_bytes(subprocess.run(["git", "show", f"HEAD:{p}"], cwd=RACINE, capture_output=True).stdout)
+        for objet, p in parquets.items():
+            cible = Path(t) / f"{objet}.parquet"
+            cible.write_bytes(subprocess.run(["git", "cat-file", "blob", objet], cwd=RACINE, capture_output=True).stdout)
             colonnes = [r[0] for r in con.execute(
                 "SELECT name FROM parquet_schema(?) WHERE (num_children IS NULL OR num_children = 0) "
                 "AND name <> 'duckdb_schema'", [cible.as_posix()]).fetchall()]

@@ -273,3 +273,37 @@ models:
     columns:
       - name: partielle
         data_tests: [not_null]
+
+  - name: fait_vue_ensemble
+    description: >
+      Vue d'ensemble, une seule ligne : cumul, médianes, base de connaissances et phrase de titre.
+      Décrit la période entière, ne juge pas.
+    columns:
+      - name: phrase
+        data_tests: [unique, not_null]
+      - name: pages_creees
+        description: NULL si l'historique de la base n'a pas été lu à l'export (pas un zéro).
+
+  - name: fait_vue_semaine
+    description: Consommation, cumul, pages créées et consultations par semaine ISO.
+    columns:
+      - name: semaine_iso
+        data_tests: [unique, not_null]
+      - name: partielle
+        data_tests: [not_null]
+
+  - name: fait_vue_elements
+    description: Types de sous-agents (M) et skills (appels), classés sur toute la période.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [axe, element]
+      - combinaison_unique:
+          arguments:
+            colonnes: [axe, rang]
+    columns:
+      - name: axe
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Sous-agents', 'Skills']

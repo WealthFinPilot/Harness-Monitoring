@@ -1,5 +1,5 @@
 """Génère la table de mesures « Indicateurs » du modèle (TMDL) pour les pages Consommation,
-Contrôle, Barrières et Détail (jalon 4, critère C3 b et c).
+Contrôle, Barrières, Détail (jalon 4, critère C3 b et c) et Vue d'ensemble (jalon 5).
 
 Pourquoi un générateur : chaque carte d'indicateur et chaque graphique SVG répète le même
 squelette (fond, libellé, valeur, précision, mini-courbe ou icône). Le DAX est écrit une fois
@@ -121,6 +121,10 @@ ICONES = {  # tracés 24 × 24, trait gris chaud (Lucide-like, dessinés pour ce
     "loupe": "<circle cx='11' cy='11' r='6'/><path d='M20 20l-4.5-4.5'/><path d='M8.5 11l2 2 3.5-4'/>",
     "coche": "<circle cx='12' cy='12' r='8'/><path d='M8 12.5l2.5 2.5 5.5-6'/>",
     "boucle": "<path d='M20 12a8 8 0 1 1-2.3-5.7'/><path d='M20 4v5h-5'/>",
+    "pile": "<path d='M4 8l8-4 8 4-8 4z'/><path d='M4 12l8 4 8-4'/><path d='M4 16l8 4 8-4'/>",
+    "milieu": "<path d='M4 19V13'/><path d='M8 19V9'/><path d='M12 21V3'/><path d='M16 19V9'/><path d='M20 19V13'/>",
+    "calendrier": "<rect x='4' y='5' width='16' height='15' rx='2'/><path d='M4 10h16'/><path d='M8 3v4'/><path d='M16 3v4'/>",
+    "livre": "<path d='M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z'/><path d='M12 6v13'/>",
     "maillet": "<path d='M14 4l6 6'/><path d='M11 7l6 6'/><path d='M12.5 5.5l-4 4 6 6 4-4'/><path d='M10 12l-6 6'/>",
 }
 
@@ -176,6 +180,36 @@ CONTROLE = f"""
 
 def mesures() -> list[tuple[str, str, str]]:
     m: list[tuple[str, str, str]] = []
+
+    # Page Vue d'ensemble (table Portrait, une ligne : le mart porte les médianes)
+    p = lambda col: f"MAX ( Portrait[{col}] )"  # noqa: E731
+    m.append(carte(
+        "Carte consommation cumulée",
+        "Carte 1 de la page Vue d'ensemble : consommation depuis le premier jour mesuré, et nombre de sessions.",
+        '"Consommation cumulée"', f'{fr(p("conso_cumulee_m"), 1)} & " M"',
+        f'{p("sessions")} & " sessions depuis le " & FORMAT ( MAX ( {R}[Début de la mesure] ), "d mmmm", "fr-FR" )',
+        icone="pile"))
+    m.append(carte(
+        "Carte session typique",
+        "Carte 2 de la page Vue d'ensemble : médiane de la consommation par session, et moyenne pour montrer l'écart.",
+        '"Session typique (médiane)"', f'{fr(p("mediane_session_m"), 1)} & " M"',
+        f'"moyenne : " & {fr(p("moyenne_session_m"), 1)} & " M"'
+        f' & IF ( {p("moyenne_session_m")} > {p("mediane_session_m")}, ", tirée par les plus grosses" )',
+        icone="milieu"))
+    m.append(carte(
+        "Carte semaine typique",
+        "Carte 3 de la page Vue d'ensemble : médiane de la consommation par semaine close.",
+        '"Semaine typique (médiane)"',
+        f'IF ( NOT ISBLANK ( {p("mediane_semaine_m")} ), {fr(p("mediane_semaine_m"), 1)} & " M" )',
+        f'"sur " & {p("semaines_closes")} + 0 & " semaines closes"', icone="calendrier"))
+    m.append(carte(
+        "Carte base de connaissances",
+        "Carte 4 de la page Vue d'ensemble : pages créées et lecture par le bibliothécaire ; « — » si l'historique de la base n'a pas été lu à l'export.",
+        '"Base de connaissances"',
+        f'IF ( NOT ISBLANK ( {p("pages_creees")} ), {p("pages_creees")} & " pages créées" )',
+        f'IF ( ISBLANK ( {p("pages_creees")} ), "historique non lu à l’export · ", "" ) & "consultée " & {p("consultations")} + 0 & " fois"',
+        precision2=f'{fr("100 * " + p("part_bibliothecaire"), 1)} & " % de la consommation des sous-agents"',
+        icone="livre"))
 
     # Page Consommation
     m.append(carte(
@@ -439,7 +473,7 @@ def ecrire() -> int:
     blocs += [bloc_mesure(n, d, x, False) for n, d, x in textes()]
     tag = lambda s: uuid.uuid5(uuid.NAMESPACE_URL, "harness-monitoring/indicateurs/" + s)  # noqa: E731
     contenu = (
-        "/// Mesures des pages Consommation, Contrôle, Barrières et Détail : cartes d'indicateurs et graphiques SVG, titres. "
+        "/// Mesures des pages Vue d'ensemble, Consommation, Contrôle, Barrières et Détail : cartes d'indicateurs et graphiques SVG, titres. "
         "Générée par outils/generer_mesures_pages.py : ne pas éditer à la main. Table sans données (une ligne technique).\n"
         "table Indicateurs\n"
         f"\tlineageTag: {tag('table')}\n\n"

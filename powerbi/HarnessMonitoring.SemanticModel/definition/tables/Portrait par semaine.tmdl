@@ -1,0 +1,80 @@
+/// Consommation cumulée et activité de la base de connaissances, par semaine ISO, lues dans fait_vue_semaine.parquet.
+table 'Portrait par semaine'
+	lineageTag: 008bd877-6b11-54aa-b042-6ee4d831234e
+
+	/// Cumul à la fin de la semaine (M). MAX et non SUM : un cumul ne s'additionne pas.
+	measure 'Consommation cumulée' = MAX ( 'Portrait par semaine'[cumul_m] )
+		formatString: #,##0
+		lineageTag: 4798ff4e-1c56-5579-a7c8-a72111cb7d41
+
+	/// Pages créées dans la base de connaissances.
+	measure 'Pages créées' = SUM ( 'Portrait par semaine'[nb_pages] )
+		formatString: 0
+		lineageTag: 9aa7af20-49c6-5c52-a3ff-73797c312be5
+
+	/// Lancements du sous-agent bibliothecaire.
+	measure Consultations = SUM ( 'Portrait par semaine'[nb_consultations] )
+		formatString: 0
+		lineageTag: 0ba2eab6-55bf-538b-9f9f-281c542c8c06
+
+	/// Lundi de la semaine ISO.
+	column 'Début de semaine'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: cb6da91b-3c4d-5412-a0ee-03716a4f3ecd
+		summarizeBy: none
+		sourceColumn: debut_semaine
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Libellé court de la semaine (S48), trié par date.
+	column Semaine
+		dataType: string
+		lineageTag: c29fe8ce-7b33-5a72-bb9f-c22d5456c064
+		summarizeBy: none
+		sourceColumn: semaine_courte
+		sortByColumn: 'Début de semaine'
+
+	/// Vrai si la mesure ne couvre pas toute la semaine.
+	column Partielle
+		dataType: boolean
+		lineageTag: aa72129d-4d67-53ba-9219-6fbef2a8dbb7
+		summarizeBy: none
+		sourceColumn: partielle
+
+	/// Cumul (M).
+	column cumul_m
+		dataType: double
+		isHidden
+		lineageTag: 0932a90b-80ff-5e98-8afe-ded468d7513a
+		summarizeBy: none
+		sourceColumn: cumul_m
+
+	/// Pages créées ; vide avant la première page.
+	column nb_pages
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 89c3e73d-a5e0-57cc-a47e-1d5c4020fd61
+		summarizeBy: none
+		sourceColumn: pages_creees
+
+	/// Consultations ; vide avant la première.
+	column nb_consultations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44bbae74-8340-55d4-a20a-45b029d457eb
+		summarizeBy: none
+		sourceColumn: consultations
+
+	partition fait_vue_semaine = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_vue_semaine.parquet")),
+					Colonnes = Table.SelectColumns(Source, {"debut_semaine", "semaine_courte", "partielle", "cumul_m", "pages_creees", "consultations"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"debut_semaine", type date}, {"semaine_courte", type text}, {"partielle", type logical}, {"cumul_m", type number}, {"pages_creees", Int64.Type}, {"consultations", Int64.Type}})
+				in
+					Types
+

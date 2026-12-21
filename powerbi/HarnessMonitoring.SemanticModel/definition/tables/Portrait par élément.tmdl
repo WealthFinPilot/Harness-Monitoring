@@ -1,0 +1,57 @@
+/// Types de sous-agents (M) et skills (appels) classés sur toute la période, lus dans fait_vue_elements.parquet. Le classement de la fenêtre active est dans Pareto de la fenêtre.
+table 'Portrait par élément'
+	lineageTag: 1cb3fa45-0ec3-5dc3-b124-74f95bbe2844
+
+	/// Valeur des cinq premiers éléments de l'axe ; vide au-delà, ce qui les retire du graphique.
+	measure 'Cinq premiers' = CALCULATE ( SUM ( 'Portrait par élément'[valeur] ), KEEPFILTERS ( 'Portrait par élément'[Rang] <= 5 ) )
+		formatString: #,##0.0
+		lineageTag: 92b25a4f-7118-5a80-9976-cf98748f5024
+
+	/// Sous-agents ou Skills.
+	column Axe
+		dataType: string
+		lineageTag: 242b5f70-841e-5a47-a302-afc0a66a4be3
+		summarizeBy: none
+		sourceColumn: axe
+
+	/// Type de sous-agent ou nom de skill.
+	column Élément
+		dataType: string
+		lineageTag: 55d76be4-d6d1-599c-9639-bc343bd44a1d
+		summarizeBy: none
+		sourceColumn: element
+
+	/// M pour les sous-agents, appels pour les skills.
+	column valeur
+		dataType: double
+		isHidden
+		lineageTag: 89344890-7873-59ee-be67-360fbf07e6d8
+		summarizeBy: none
+		sourceColumn: valeur
+
+	/// Rang dans l'axe, 1 = plus grande valeur.
+	column Rang
+		dataType: int64
+		formatString: 0
+		lineageTag: 343d05fd-9591-580b-8b9b-ded485a91d4e
+		summarizeBy: none
+		sourceColumn: rang
+
+	/// Part de l'axe.
+	column part
+		dataType: double
+		isHidden
+		lineageTag: 19aa0e79-74ae-5f5d-9f15-5cd300c17c63
+		summarizeBy: none
+		sourceColumn: part
+
+	partition fait_vue_elements = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_vue_elements.parquet")),
+					Colonnes = Table.SelectColumns(Source, {"axe", "element", "valeur", "rang", "part"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"axe", type text}, {"element", type text}, {"valeur", type number}, {"rang", Int64.Type}, {"part", type number}})
+				in
+					Types
+

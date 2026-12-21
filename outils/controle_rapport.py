@@ -5,7 +5,9 @@ Vérifie le gabarit sans ouvrir Desktop : (a) Synthèse en tête, quatre tuiles 
 retour vers la Synthèse ; (c) page de détail atteinte par extraction depuis chaque page thème ;
 (d) aucun chiffre en dur dans les textes posés à la main ; (e) règles de lecture en info-bulle ;
 (f) une icône propre à chaque tuile ; (g) aucune date du jour dans dbt ni dans le TMDL ;
-(h) Pareto alimenté par la fenêtre active de la table Maintenant.
+(h) Pareto alimenté par la fenêtre active de la table Maintenant ;
+(i) page Vue d'ensemble (jalon 5) : deuxième page, onglets, aucune médiane en DAX, aucune durée de
+session. Elle suit aussi (b), (d) et (e).
 
 Fermé par défaut : une page, une tuile ou un fichier introuvable est un échec, jamais un
 « rien trouvé ». Sortie en code 1 au moindre échec.
@@ -25,7 +27,7 @@ RAPPORT = RACINE / "powerbi" / "HarnessMonitoring.Report" / "definition"
 MODELE = RACINE / "powerbi" / "HarnessMonitoring.SemanticModel" / "definition"
 DBT_MODELES = RACINE / "dbt" / "models"
 
-SYNTHESE, DETAIL = "Synthèse", "Détail"
+SYNTHESE, DETAIL, VUE = "Synthèse", "Détail", "Vue d'ensemble"
 PAGES_THEME = {"consommation": "Consommation", "controle": "Contrôle", "barrieres": "Barrières"}
 TUILES = ["consommation", "controle", "barrieres", "entretien"]
 
@@ -151,7 +153,7 @@ id_vers_nom = {p["id"]: nom for nom, p in pages.items()}
 nb_visuels = sum(len(p["visuels"]) for p in pages.values())
 print(f"PBIR lu : {len(pages)} pages, {nb_visuels} visuels ({', '.join(pages)}).")
 
-manquantes = [n for n in [SYNTHESE, *PAGES_THEME.values(), DETAIL] if n not in pages]
+manquantes = [n for n in [SYNTHESE, VUE, *PAGES_THEME.values(), DETAIL] if n not in pages]
 if manquantes:
     print(f"ÉCHEC : pages introuvables : {', '.join(manquantes)}")
     sys.exit(1)
@@ -189,8 +191,8 @@ for cle in TUILES:
             + ("" if fond else " — fond de tuile introuvable"))
 
 # --- (b) Pages thème -----------------------------------------------------------------------
-print("\n(b) Pages thème : titre lié à une mesure, ≤ 4 cartes, ≤ 4 autres visuels de données, retour")
-for nom in PAGES_THEME.values():
+print("\n(b) Pages thème et Vue d'ensemble : titre lié à une mesure, ≤ 4 cartes, ≤ 4 autres visuels de données, retour")
+for nom in [VUE, *PAGES_THEME.values()]:
     p = pages[nom]
     cartes = [c for c in p["visuels"] if any(m.startswith("Carte ") for m in mesures(c["visual"]))]
     haut_cartes = min((c["position"]["y"] for c in cartes), default=0)
@@ -241,7 +243,7 @@ verdict(nb_textes > 0, "d", f"{nb_textes} textes lus (zones de texte, libellés 
 
 # --- (e) Règles de lecture -----------------------------------------------------------------
 print(f"\n(e) Règles de lecture en info-bulle, aucun pavé de plus de {LONGUEUR_PAVE} caractères")
-for nom in [*PAGES_THEME.values(), DETAIL]:
+for nom in [VUE, *PAGES_THEME.values(), DETAIL]:
     infos = [lien(c["visual"]).get("disabledTooltip") for c in pages[nom]["visuels"]
              if c["visual"]["visualType"] == "actionButton" and lien(c["visual"]).get("disabledTooltip")]
     verdict(len(infos) == 1, "e", f"{nom} : {len(infos)} bouton « ⓘ Règles de lecture » avec info-bulle")
@@ -291,6 +293,33 @@ verdict('"fait_pareto_fenetre.parquet"' in tmdl_par, "h", "la table Pareto de la
 verdict("ref('dim_maintenant')" in sql_par and len(re.findall(r"between f\.fenetre_debut and f\.fenetre_fin", sql_par)) >= 3,
         "h", "fait_pareto_fenetre borne projets, sous-agents et skills sur fenetre_debut et fenetre_fin de dim_maintenant")
 verdict('"dim_maintenant.parquet"' in tmdl_rep, "h", "la table Maintenant du modèle (Repère) lit dim_maintenant.parquet")
+
+# --- (i) Vue d'ensemble --------------------------------------------------------------------
+print("\n(i) Vue d'ensemble : place, onglets, aucune médiane en DAX, aucune durée de session, aucun feu")
+vue = pages[VUE]
+verdict(meta["pageOrder"][1:2] == [vue["id"]], "i", "la Vue d'ensemble vient juste après la Synthèse")
+for nom in [VUE, *PAGES_THEME.values()]:
+    cibles = {lien(c["visual"]).get("navigationSection") for c in pages[nom]["visuels"]
+              if c["visual"]["visualType"] == "actionButton"}
+    manque = [n for n in [VUE, *PAGES_THEME.values()] if pages[n]["id"] not in cibles]
+    verdict(not manque, "i", f"{nom} : quatre onglets" + (f" — manque : {', '.join(manque)}" if manque else ""))
+verdict(any(lien(c["visual"]).get("navigationSection") == vue["id"] for c in syn["visuels"]), "i",
+        "la Synthèse porte un lien vers la Vue d'ensemble")
+fichiers = sorted(MODELE.rglob("*.tmdl"))
+medianes = [f.name for f in fichiers if re.search(r"\bMEDIANX?\s*\(", f.read_text(encoding="utf-8"), re.I)]
+verdict(bool(fichiers) and not medianes, "i", f"{len(fichiers)} fichiers *.tmdl lus, MEDIAN( ou MEDIANX( : "
+        + (", ".join(medianes) or "aucun"))
+# Champs liés à la page, et expressions des mesures qu'elle utilise.
+tmdl = "\n".join(f.read_text(encoding="utf-8") for f in fichiers)
+utilisees = sorted({m for c in vue["visuels"] for m in mesures(c["visual"])})
+corps_mesures = {m: re.search(r"\n\tmeasure '?" + re.escape(m.replace("'", "''")) + r"'? =(.*?)(?=\n\t(?:measure|column|partition|///)|\Z)",
+                              tmdl, re.S) for m in utilisees}
+introuvables = [m for m, c in corps_mesures.items() if c is None]
+verdict(bool(utilisees) and not introuvables, "i", f"{len(utilisees)} mesures de la page retrouvées dans le modèle"
+        + (f" — introuvables : {', '.join(introuvables)}" if introuvables else ""))
+page_brute = json.dumps(vue["visuels"], ensure_ascii=False) + "".join(c.group(1) for c in corps_mesures.values() if c)
+verdict("duree_min" not in page_brute, "i", "duree_min absente des visuels et des mesures de la page")
+verdict("Badge du feu" not in utilisees, "i", "aucun feu sur la page")
 
 # --- Bilan ---------------------------------------------------------------------------------
 print()
