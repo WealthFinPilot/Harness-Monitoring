@@ -370,3 +370,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   zone grise, l'export v4 les portant ; temps actif écarté (il compte aussi Claude au travail et
   additionne les sessions parallèles). Desktop 2.161 : `PBI_DESKTOP_PATH` doit viser le
   `PBIDesktop.exe` du paquet, l'alias n'est plus reconnu par `powerbi-report-author`.
+- 2026-12-20 — Jalon 5 accepté au premier passage de l'évaluateur, C4 constaté par l'auteur. Jalon en
+  cours : aucun. Non vu à l'écran : le « — » de la carte « Base de connaissances » sans historique lu.
