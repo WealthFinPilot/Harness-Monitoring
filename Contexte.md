@@ -380,3 +380,8 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-12-21 — Jalon 6 ouvert et validé : rendement de la Vue d'ensemble en quatre vues (cumul face
   aux jalons acceptés, par semaine, coût par jalon sur les seuls projets à jalon accepté, intensité
   par heure active). Commits et critères par contrat renvoyés à un export v5 ; COPQ non mesurable.
+- 2026-12-21 — Rendement, suite (jalon 7 à ouvrir) : deux séries distinctes, « jalons validés » et
+  « livraisons sans contrat », le coût de livraison se calculant sur leur somme. Le site (P07, 201 M
+  sans contrat) passe par un contrat léger par page à partir de maintenant, évaluateur écarté ;
+  l'historique reste non attribué. P08 et P14 (14 jalons pour 3,8 M, travail hors journal) sont à
+  signaler, pas à corriger. P17, devenu P18 (11 M/jalon), reste dans la série.
