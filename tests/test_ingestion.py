@@ -1,11 +1,12 @@
-"""Tests du critère C1 (jalons 1, 2 et 3) : ingestion rejouable sans doublon, sur le jeu
-synthétique v1 puis v2 (deux états successifs du journal, tous deux au schéma 3 de l'export).
+"""Tests du critère C1 (jalons 1, 2, 3 et 5) : ingestion rejouable sans doublon, sur le jeu
+synthétique v1 puis v2 (deux états successifs du journal, tous deux au schéma 4 de l'export).
 
 Les effectifs attendus sont recalculés ici depuis les CSV avec le module csv, sans passer par
 le code d'ingestion : un test qui réutiliserait ses requêtes validerait ses propres erreurs.
 C1 modifié le 2026-11-27 (option A) : attendu = v2 + lignes de la session absente, conservée.
 Jalon 2, option A du 2026-11-28 : un contrat absent de la v2 est conservé et signalé.
 Jalon 3 : barrières par `evenement` et hooks par `hook`, absents conservés et signalés.
+Jalon 5 : export v4, changements par `changement` (absent conservé), connaissances en bloc.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ import duckdb
 import pytest
 
 from pipeline.ingestion import COLONNES, FILLES, ErreurExport, ingerer
-from pipeline.synthetique import (B_ABSENTE, C_ABSENT, H_ABSENT, S_ABSENTE, S_ANTERIEURE, S_DECALEE,
+from pipeline.synthetique import (B_ABSENTE, C_ABSENT, CH_ABSENT, H_ABSENT, S_ABSENTE, S_ANTERIEURE, S_DECALEE,
                                   S_EN_COURS, S_MODIFIEE)
 
 SYNTH = Path(__file__).resolve().parents[1] / "donnees" / "synthetique"
@@ -89,6 +90,8 @@ def test_effectifs_egaux_a_v2_plus_session_absente(base_v1_v2_v2):
     attendu["barrieres"] = len(lignes_csv(V2, "barrieres")) + 1  # B_ABSENTE, conservée
     attendu["hooks"] = len(lignes_csv(V2, "hooks")) + 1          # H_ABSENT, conservé
     attendu["contrats"] = len(lignes_csv(V2, "contrats")) + 1  # C_ABSENT, conservé
+    attendu["changements"] = len(lignes_csv(V2, "changements")) + 1  # CH_ABSENT, conservé
+    attendu["connaissances"] = len(lignes_csv(V2, "connaissances"))  # remplacée en bloc
     assert effectifs(base) == attendu
     assert attendu["sessions"] == 13
 
@@ -99,7 +102,8 @@ def test_zero_doublon(base_v1_v2_v2):
     cles = {"sessions": "session", "sous_agents": "session, type",
             "modeles": "session, role, modele", "outils": "session, outil",
             "skills": "session, skill", "verdicts": "session, verdict",
-            "contrats": "contrat", "barrieres": "evenement", "hooks": "hook"}
+            "contrats": "contrat", "barrieres": "evenement", "hooks": "hook",
+            "changements": "changement", "connaissances": "jour, type"}
     with duckdb.connect(str(base), read_only=True) as con:
         for table, cle in cles.items():
             doublons = con.execute(f"SELECT count(*) FROM (SELECT {cle} FROM brut.{table} "
@@ -171,10 +175,10 @@ def test_valeur_absente_lue_comme_null(base: Path):
 
 
 def test_trace_des_ingestions(base_v1_v2_v2):
-    """Trois passages tracés, une ligne par table (dix) et par passage, sans heure."""
+    """Trois passages tracés, une ligne par table (douze) et par passage, sans heure."""
     base, _ = base_v1_v2_v2
     with duckdb.connect(str(base), read_only=True) as con:
-        assert con.execute("SELECT count(DISTINCT numero), count(*) FROM brut.ingestions").fetchone() == (3, 30)
+        assert con.execute("SELECT count(DISTINCT numero), count(*) FROM brut.ingestions").fetchone() == (3, 36)
         assert con.execute("SELECT typeof(ingere_le) FROM brut.ingestions LIMIT 1").fetchone()[0] == "DATE"
 
 
@@ -183,10 +187,11 @@ def test_trace_des_ingestions(base_v1_v2_v2):
 @pytest.mark.parametrize("cle, valeur, attendu", [
     ("version_schema", 1, "version_schema = 1"),
     ("version_schema", 2, "version_schema = 2"),
+    ("version_schema", 3, "version_schema = 3"),
     ("variante", "complete", "variante = 'complete'"),
 ])
 def test_export_refuse_avec_message_qui_le_nomme(tmp_path: Path, base: Path, cle, valeur, attendu):
-    """Version ≠ 3 (exports v1 et v2 compris) ou variante ≠ public : refus, message explicite, base
+    """Version ≠ 4 (exports v1 à v3 compris) ou variante ≠ public : refus, message explicite, base
     intacte."""
     ingerer(V1, base)
     avant = contenu(base)
@@ -469,3 +474,98 @@ def test_barriere_d_un_hook_inconnu_refusee(tmp_path: Path, base: Path):
     reecrire_csv(export, "barrieres", lambda l: [x.replace(",check-python,", ",hook-fantome,") for x in l])
     with pytest.raises(ErreurExport, match="hook absent de hooks.csv"):
         ingerer(export, base)
+
+
+# --- Jalon 5 : export v4 -------------------------------------------------------------------------
+
+def somme(valeurs) -> float:
+    """Somme de champs CSV numériques, champ vide exclu."""
+    return round(sum(float(v) for v in valeurs if v != ""), 2)
+
+
+def test_jeu_synthetique_v4_coherent_avec_lui_meme():
+    """Garde-fou : les égalités que l'export réel respecte tiennent aussi dans le jeu synthétique
+    (somme des quatre jetons, coût et jetons par modèle égaux à ceux de la session)."""
+    for dossier in (V1, V2):
+        modeles = lignes_csv(dossier, "modeles")
+        for s in lignes_csv(dossier, "sessions"):
+            assert somme(s[c] for c in ("jetons_entree", "jetons_cache_ecrit", "jetons_cache_relu",
+                                        "jetons_sortie")) == float(s["jetons_bruts"])
+            du_role = lambda role, c: somme(m[c] for m in modeles if m["session"] == s["session"] and m["role"] == role)
+            assert du_role("principal", "cout") == float(s["cout_principal"])
+            assert du_role("sous-agent", "cout") == float(s["cout_sous_agents"])
+            assert du_role("principal", "jetons_bruts") == float(s["jetons_bruts"])
+
+
+def test_changements_par_cle_absent_conserve_et_signale(base_v1_v2_v2):
+    """Un changement disparu de l'export reste en base et est nommé ; l'identifiant retiré par
+    l'exporteur reste NULL."""
+    base, (r1, r2, r3) = base_v1_v2_v2
+    assert r1.changements_absents == [] and r2.changements_absents == r3.changements_absents == [CH_ABSENT]
+    assert any(CH_ABSENT in m and "SIGNAL" in m for m in r2.messages())
+    with duckdb.connect(str(base), read_only=True) as con:
+        en_base = {r[0] for r in con.execute("SELECT changement FROM brut.changements").fetchall()}
+        assert con.execute("SELECT count(*) FROM brut.changements WHERE identifiant IS NULL").fetchone()[0] == 1
+    assert en_base == {l["changement"] for l in lignes_csv(V2, "changements")} | {CH_ABSENT}
+
+
+def test_connaissances_remplacees_en_bloc(base_v1_v2_v2):
+    """Compte corrigé et ligne disparue : la base porte exactement la v2, jamais v1 + v2."""
+    base, _ = base_v1_v2_v2
+    with duckdb.connect(str(base), read_only=True) as con:
+        en_base = {(str(j), t or "", n) for j, t, n in con.execute("SELECT * FROM brut.connaissances").fetchall()}
+    assert en_base == {(l["jour"], l["type"], int(l["notes"])) for l in lignes_csv(V2, "connaissances")}
+
+
+@pytest.mark.parametrize("cle", ["changements", "notes"])
+def test_effectif_v4_incoherent_refuse(tmp_path: Path, base: Path, cle):
+    """Changements (lignes) ou notes (somme des pages) ≠ export.json : refus."""
+    export = copie_export(V2, tmp_path / "export", **{cle: 99})
+    with pytest.raises(ErreurExport, match=f"{cle} .* pour 99"):
+        ingerer(export, base)
+
+
+def test_couple_jour_type_en_double_refuse(tmp_path: Path, base: Path):
+    """Une ligne de connaissances répétée doublerait un compte : refus. Les deux lignes se
+    partagent le total, donc l'effectif `notes` seul ne le verrait pas."""
+    export = copie_export(V2, tmp_path / "export")
+    reecrire_csv(export, "connaissances", lambda l: [x if ",lecon,4" not in x else x.replace(",4", ",2") + "\n"
+                                                     + x.replace(",4", ",2") for x in l])
+    with pytest.raises(ErreurExport, match=r"\(jour, type\) en double"):
+        ingerer(export, base)
+
+
+def test_source_absente_garde_la_base_et_le_dit(tmp_path: Path, base: Path):
+    """changements et notes à null (historique git introuvable à l'export) : « non lu » n'est pas
+    « rien ». La base garde ses lignes et le signale."""
+    ingerer(V2, base)
+    avant = contenu(base)
+    export = copie_export(V2, tmp_path / "export", changements=None, notes=None)
+    for table in ("changements", "connaissances"):
+        reecrire_csv(export, table, lambda l: l[:1])
+    rapport = ingerer(export, base)
+    assert rapport.sources_absentes == ["changements", "connaissances"]
+    assert contenu(base) == avant
+
+
+def test_base_v3_recoit_les_colonnes_v4(base: Path):
+    """Base d'une ingestion v3 : les colonnes v4 sont ajoutées. La session absente du nouvel
+    export garde ses valeurs v3, les colonnes v4 restent NULL (inconnu), jamais 0."""
+    nouvelles = {"sessions": 6, "sous_agents": 4, "modeles": 2, "barrieres": 1, "contrats": 3}
+    ingerer(V1, base)
+    with duckdb.connect(str(base)) as con:
+        for table, n in nouvelles.items():
+            for nom, _ in COLONNES[table][-n:]:
+                con.execute(f"ALTER TABLE brut.{table} DROP COLUMN {nom}")
+        con.execute("DROP TABLE brut.changements")
+        con.execute("DROP TABLE brut.connaissances")
+    ingerer(V2, base)
+    with duckdb.connect(str(base), read_only=True) as con:
+        absente = con.execute("SELECT cout_principal, actif_min, jetons_sortie FROM brut.sessions "
+                              "WHERE session = ?", [S_ABSENTE]).fetchone()
+        reprise = con.execute("SELECT actif_min FROM brut.sessions WHERE session = ?", [S_MODIFIEE]).fetchone()
+        for table in nouvelles:
+            ordre = [r[0] for r in con.execute(f"SELECT name FROM pragma_table_info('brut.{table}')").fetchall()]
+            assert ordre == [nom for nom, _ in COLONNES[table]], table
+    assert float(absente[0]) == 420_000.0 and absente[1:] == (None, None)
+    assert reprise == (int(next(l["actif_min"] for l in lignes_csv(V2, "sessions") if l["session"] == S_MODIFIEE)),)

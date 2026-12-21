@@ -1,0 +1,72 @@
+changement,jour,objet,identifiant,nature,decision
+270989f89d74,2026-11-26,hook,check-python,modification,D5
+94692ddbb4fc,2026-11-26,hook,confirmer-push,modification,D5
+fe91945edab9,2026-11-26,hook,journal_barrieres,ajout,D5
+d8bad5d01c88,2026-11-26,hook,journaliser-sessions,ajout,D5
+586f7ba52a3b,2026-11-26,hook,protect-files,modification,D5
+4df8f4388c69,2026-11-26,hook,protect-secrets,modification,D5
+c19b18e88177,2026-11-26,hook,usage_session,ajout,D5
+557e35864e54,2026-11-26,réglage,settings.json,modification,D5
+3756c0cf6fd9,2026-11-26,réglage,tiers.json,ajout,
+b93dcb64d328,2026-11-26,skill,contrat-jalon,modification,D5
+b564d5470b37,2026-11-26,skill,etl-data,retrait,D7
+cd2ff6f7f279,2026-11-26,skill,excel-management,retrait,D7
+f98b3be1853b,2026-11-26,skill,github-issue,retrait,D7
+4d84b4c336eb,2026-11-27,hook,controles_sante,ajout,
+f77778cc99cd,2026-11-27,hook,journal_barrieres,modification,
+5555b9f82996,2026-11-27,hook,protect-transcripts,ajout,
+b91f0d59c4e5,2026-11-27,hook,sante-projet,ajout,D8|D12
+5eabbe2d4c50,2026-11-27,réglage,settings.json,modification,
+a082033c8c2d,2026-11-27,réglage,settings.json,modification,
+c6e0c08c6501,2026-11-27,réglage,settings.json,modification,
+d3918b475fb6,2026-11-27,réglage,settings.json,modification,
+8e5b43fd09da,2026-11-27,réglage,settings.json,modification,D8|D12
+a240b998b3aa,2026-11-27,skill,contrat-jalon,modification,
+3a78b19a5f2f,2026-11-28,hook,barriere-suppression,ajout,D18
+a541bacc152a,2026-11-28,hook,journaliser-sessions,modification,
+2de87e9ead19,2026-11-28,hook,journaliser-sessions,modification,D16
+b1b46635fa21,2026-11-28,hook,usage_session,modification,D16
+f0bfebdcab63,2026-11-28,règle,CLAUDE.md,modification,D18
+267a2627013b,2026-11-28,réglage,settings.json,modification,
+476588eedeb7,2026-11-28,réglage,settings.json,modification,D18
+8f8a5c3293aa,2026-11-28,skill,contrat-jalon,modification,D18
+36c343ad73b6,2026-11-28,skill,kickoff,modification,D18
+14976d2d7123,2026-12-01,règle,CLAUDE.md,modification,
+0d5ba99acbbd,2026-12-01,règle,CLAUDE.md,modification,D21
+43acdbf7b1b8,2026-12-01,règle,CLAUDE.md,modification,D22
+a6d451f21672,2026-12-01,réglage,settings.json,modification,D21
+eea224793be9,2026-12-01,sous-agent,bibliothecaire,ajout,D21
+ae0c58dbffbb,2026-12-01,sous-agent,bibliothecaire,modification,
+c1373783d58d,2026-12-01,sous-agent,bibliothecaire,modification,D22
+6e33e58cff73,2026-12-03,hook,,ajout,
+a9241dd35dd9,2026-12-03,hook,usage_session,modification,
+464cb446f70d,2026-12-03,réglage,settings.json,modification,
+566dd2fe30e7,2026-12-03,sous-agent,bibliothecaire,modification,
+97885c1cee67,2026-12-03,sous-agent,bibliothecaire,modification,D23
+fe0e2e3bbaa0,2026-12-03,sous-agent,bibliothecaire,modification,D23
+d5b92f74feab,2026-12-04,hook,barriere-suppression,modification,
+9af287e4c1e2,2026-12-04,skill,proposer-note,ajout,
+e47b0da1e6ad,2026-12-05,gabarit,publication,modification,
+8f4322d21080,2026-12-05,hook,confirmer-push,modification,
+cdef5212cf98,2026-12-05,hook,protect-secrets,modification,
+ec43a037d8f4,2026-12-05,hook git,commit-msg,ajout,
+d1c3f0a3118f,2026-12-05,hook git,pre-commit,ajout,
+870934d0e145,2026-12-05,hook git,publication,ajout,
+7971c3351ebb,2026-12-05,hook git,publication,modification,
+97a8ae19da93,2026-12-05,règle,CLAUDE.md,modification,D17
+e14f9398e6e1,2026-12-05,réglage,settings.json,modification,
+71786f493d7d,2026-12-05,réglage,tiers.json,modification,
+014aadae726e,2026-12-13,réglage,settings.json,modification,
+57df018b5b3e,2026-12-20,hook,protect-secrets,modification,
+741d442bd8d0,2026-12-20,hook,protect-secrets,modification,
+22b2ad72e3db,2026-12-20,hook git,publication,modification,
+7d9419358c3e,2026-12-20,hook git,publication,modification,
+878af9ef2d2e,2026-12-20,skill,linkedin-post,modification,
+ad4b9a4db1fc,2026-12-20,skill,linkedin-post,modification,
+11adaed0ba55,2026-12-20,skill,proposer-note,modification,
+76306bdd428e,2026-12-20,skill,proposer-note,modification,
+4fbc97a28dd9,2026-12-21,hook,rappel-veille,ajout,
+634d4d858a90,2026-12-21,hook,usage_session,modification,
+cf54d476aa8e,2026-12-21,hook,usage_session,modification,D28
+1ddcd1c20c48,2026-12-21,réglage,settings.json,modification,
+132b9439e5c2,2026-12-21,skill,contrat-jalon,modification,D28

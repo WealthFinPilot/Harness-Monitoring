@@ -1,0 +1,4 @@
+changement,jour,objet,identifiant,nature,decision
+c000000000a1,2026-10-20,hook,ancien-hook,ajout,
+c000000000a2,2026-11-01,hook,confirmer-push,ajout,D5
+c000000000a3,2026-11-07,skill,contrat-jalon,modification,D8|D9

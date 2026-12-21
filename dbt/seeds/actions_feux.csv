@@ -15,6 +15,6 @@ barrieres,vert,,Aucune.
 barrieres,orange,,Surveiller la fréquence des demandes.
 barrieres,rouge,,Espacer les demandes ou alléger les sessions.
 barrieres,gris,,Attendre le début de la collecte des barrières.
-entretien,gris,,Demander au harness l'export v4.
+entretien,gris,,Construire le calcul sur un mois clos.
 entretien,vert,,Aucune.
 entretien,rouge,,Réduire l'entretien du harness ou revoir le plafond.

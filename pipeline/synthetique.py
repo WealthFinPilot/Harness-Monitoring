@@ -1,6 +1,6 @@
 """Génère le jeu synthétique v1 et v2 de donnees/synthetique/, au format exact de la variante
-publique d'exporter.py (VERSION_SCHEMA = 3, D18 du harness). « v1 » et « v2 » désignent deux
-états successifs du journal, tous deux au schéma 3 : pas des versions de schéma.
+publique d'exporter.py (VERSION_SCHEMA = 4, D28 du harness). « v1 » et « v2 » désignent deux
+états successifs du journal, tous deux au schéma 4 : pas des versions de schéma.
 
 Pourquoi un générateur plutôt que des CSV écrits à la main : les deux versions restent cohérentes
 entre elles (v2 = v1 + évolutions), et le format (tri, valeur absente, fin de ligne) est produit
@@ -31,6 +31,10 @@ Cas piégés, vérifiés par tests/ :
     barrière de S_EN_COURS, absente de sessions.csv (chargée, signalée) ; une catégorie « autre » ;
     protect-transcripts passe d'actif à inactif ; barriere-suppression, actif, jamais déclenché ;
     H_ABSENT disparaît de la v2 ; confirmer-push journalisé seulement depuis le 2026-11-01.
+  - schéma 4 : un type de sous-agent aux jetons par catégorie inconnus (S_JETONS_VIDES, champs
+    vides) ; un changement disparu de la v2 (CH_ABSENT, conservé et signalé) ; un changement à
+    l'identifiant vide ; une ligne de connaissances dont le compte change et une qui disparaît
+    entre v1 et v2 (table remplacée en bloc) ; un contrat introuvable avec son successeur.
 
 Unités, comme dans le journal du harness : coûts en équivalents tokens d'entrée (pas en
 millions), arrondis à 2 décimales ; cout_sous_agents = somme des coûts de ses sous-agents.
@@ -52,17 +56,22 @@ SORTIE = RACINE / "donnees" / "synthetique"
 # En-têtes de la variante publique, dans l'ordre d'ENTETES_PUBLIC d'exporter.py.
 ENTETES = {
     "sessions": ["session", "projet", "jour", "duree_min", "prompts", "appels_api",
-                 "jetons_bruts", "cout_principal", "cout_sous_agents"],
-    "sous_agents": ["session", "type", "lancements", "cout", "appels_api", "jetons_bruts"],
-    "modeles": ["session", "role", "modele", "appels"],
+                 "jetons_bruts", "cout_principal", "cout_sous_agents", "jetons_entree",
+                 "jetons_cache_ecrit", "jetons_cache_relu", "jetons_sortie", "actif_min", "nature"],
+    "sous_agents": ["session", "type", "lancements", "cout", "appels_api", "jetons_bruts",
+                    "jetons_entree", "jetons_cache_ecrit", "jetons_cache_relu", "jetons_sortie"],
+    "modeles": ["session", "role", "modele", "appels", "cout", "jetons_bruts"],
     "outils": ["session", "outil", "appels"],
     "skills": ["session", "skill", "appels"],
     "verdicts": ["session", "verdict", "nombre"],
     "barrieres": ["jour", "hook", "decision", "outil", "agent", "projet", "session", "evenement",
-                  "categorie"],
+                  "categorie", "reponse"],
     "evaluations": ["session", "contrat", "passage", "verdict", "cout", "jour"],
-    "contrats": ["contrat", "projet", "ouvert", "statut", "modifications"],
+    "contrats": ["contrat", "projet", "ouvert", "statut", "modifications", "clos", "successeur",
+                 "defauts_echappes"],
     "hooks": ["hook", "decisions", "journalise_depuis", "actif"],
+    "changements": ["changement", "jour", "objet", "identifiant", "nature", "decision"],
+    "connaissances": ["jour", "type", "notes"],
 }
 
 OPUS, SONNET, HAIKU = "claude-opus-4-7", "claude-sonnet-4-6", "claude-haiku-4-5"
@@ -76,6 +85,7 @@ def sid(n: int) -> str:
 S_MODIFIEE, S_ABSENTE = sid(6), sid(5)
 S_DECALEE, S_ANTERIEURE = sid(8), sid(12)
 C_ABSENT = "P02-C02"
+S_JETONS_VIDES = (sid(8), "Explore")  # session et type : transcript du sous-agent non lu
 
 
 def session(n, projet, jour, duree, prompts, appels, jetons, cout_principal, sous_agents=(),
@@ -92,6 +102,10 @@ def session(n, projet, jour, duree, prompts, appels, jetons, cout_principal, sou
             "cout_sous_agents": round(sum(v["cout"] for v in sa.values()), 2),
             "sous_agents": sa, "modeles": modeles or {}, "outils": outils or {},
             "skills": skills or {}, "verdicts": verdicts or {},
+            # D25 : hors du projet harness, vide. Contrats synthétiques du harness ouverts du
+            # 2026-10-22 au 10-24 et du 2026-11-07 au 11-17 : chantier ces jours-là.
+            "nature": None if projet != "harness" else
+                      "chantier" if jour in ("2026-10-24", "2026-11-08", "2026-11-17") else "entretien",
             "evaluations": [{"contrat": c, "verdict": v, "cout": k, "debut": f"{jour}T{h}"}
                             for c, v, k, h in evaluations]}
 
@@ -119,7 +133,7 @@ def sessions_v1() -> list[dict]:
                 {f"principal {SONNET}": 70}, {"Read": 15, "Edit": 6}),
         session(5, "P03", "2026-11-02", 25, 3, 31, 1_900_000, 420_000.0,
                 [("evaluateur-jalon", 1, 150_000.0, 9, 480_000)],
-                {f"principal {HAIKU}": 30, "principal <synthetic>": 1}, {"Read": 5}, {},
+                {f"principal {HAIKU}": 30, "principal <synthetic>": 1, f"sous-agent {OPUS}": 9}, {"Read": 5}, {},
                 {"REFUSÉ": 1}, [("P03-C01", "REFUSÉ", 150_000.0, "11:00")]),
         session(6, "P01", "2026-11-05", 75, 11, 125, 12_000_000, 2_900_000.0,
                 [("documentaliste", 1, 280_000.0, 15, 900_000), ("evaluateur-jalon", 1, 310_000.0, 18, 990_000)],
@@ -174,8 +188,37 @@ def sessions_v2() -> list[dict]:
     return garde + [modifiee] + nouvelles
 
 
+def jetons(total: int) -> list[int]:
+    """Répartit un total de jetons en entrée, cache écrit, cache relu, sortie ; la sortie prend le
+    reste, si bien que la somme égale toujours le total, comme dans l'exporteur."""
+    entree, ecrit, relu = total // 50, total // 10, total * 4 // 5
+    return [entree, ecrit, relu, total - entree - ecrit - relu]
+
+
+def parts(total: float, poids: list[int], decimales: int) -> list[float]:
+    """Répartit `total` au prorata de `poids` ; la dernière part prend le reste, donc la somme
+    des parts égale exactement le total arrondi."""
+    sorties = [round(total * p / sum(poids), decimales) for p in poids[:-1]]
+    return sorties + [round(total - sum(sorties), decimales)]
+
+
+def modeles_chiffres(s: dict) -> list[list]:
+    """Lignes de modeles.csv : le coût et les jetons de chaque rôle répartis sur ses modèles au
+    prorata des appels. Leur somme par rôle égale donc le coût du rôle dans sessions.csv."""
+    lignes = []
+    for role, cout, bruts in (("principal", s["cout_principal"], s["jetons_bruts"]),
+                              ("sous-agent", s["cout_sous_agents"],
+                               sum(v["jetons_bruts"] for v in s["sous_agents"].values()))):
+        noms = {cle.split(" ", 1)[1]: n for cle, n in s["modeles"].items() if cle.split(" ", 1)[0] == role}
+        if noms:
+            couts, bruts_modele = parts(cout, list(noms.values()), 2), parts(bruts, list(noms.values()), 0)
+            lignes += [[s["session"], role, m, n, c, int(j)]
+                       for (m, n), c, j in zip(noms.items(), couts, bruts_modele)]
+    return lignes
+
+
 def contrats_v1() -> list[list]:
-    """Contrats au format public : contrat, projet, ouvert, statut, modifications."""
+    """Contrats au format public, sans clos, successeur ni defauts_echappes (voir contrats_v4)."""
     return [
         ["harness-C01", "harness", "2026-10-22", "accepté", 1],
         ["harness-C02", "harness", "2026-11-07", "ouvert", 0],
@@ -193,7 +236,24 @@ def contrats_v2() -> list[list]:
                "P02-C01": ("accepté", 1), "P03-C01": ("accepté", 0)}
     garde = [[c, p, o, *statuts.get(c, (s, m))] for c, p, o, s, m in contrats_v1() if c != C_ABSENT]
     return garde + [["P04-C01", "P04", "2026-11-12", "introuvable", None],
-                    ["P04-C02", "P04", "2026-11-13", "autre", 0]]
+                    ["P04-C02", "P04", "2026-11-13", "autre", 0],
+                    ["P05-C01", "P05", "2026-11-12", "accepté", 0]]
+
+
+# clos et successeur (schéma 4). P04-C01 est introuvable : son projet a été renommé, le même
+# fichier vit sous P05-C01. defauts_echappes : suivi sur harness-C01 seulement (0 consigné) ;
+# vide ailleurs = non suivi, pas « zéro défaut ».
+CLOS = {"harness-C01": "2026-10-24", "harness-C02": "2026-11-17", "P01-C01": "2026-11-05",
+        "P01-C02": "2026-10-25", "P02-C01": "2026-11-10", C_ABSENT: "2026-10-30",
+        "P03-C01": "2026-11-21", "P05-C01": "2026-11-17"}
+
+
+def contrats_v4(contrats: list[list]) -> list[list]:
+    """Ajoute clos (vide si ouvert, introuvable ou autre), successeur et defauts_echappes."""
+    return [[c, projet, ouvert, statut, modifs,
+             CLOS.get(c) if statut in ("accepté", "refusé", "abandonné") else None,
+             "P05-C01" if statut == "introuvable" else None,
+             0 if c == "harness-C01" else None] for c, projet, ouvert, statut, modifs in contrats]
 
 
 def evenements(barrieres: list[list]) -> list[list]:
@@ -267,9 +327,46 @@ def hooks_v2() -> list[list]:
     return garde + [["barriere-suppression", "demande", "2026-11-15", "oui"]]
 
 
-def tables(sessions: list[dict], barrieres: list[list], contrats: list[list],
-           hooks: list[list]) -> dict[str, list[list]]:
-    """Aplatit les sessions en neuf tables, avec le tri de l'exporteur (valeurs en texte).
+# Réponse de l'auteur à une décision « demande » (schéma 4), par session ; vide pour une autre
+# décision. S_EN_COURS : appel introuvable, donc « inconnue ».
+REPONSES = {S_MODIFIEE: "acceptée", S_EN_COURS: "inconnue"}
+
+# Changements du harness : changement, jour, objet, identifiant, nature, decision. CH_ABSENT
+# disparaît de la v2 (conservé et signalé) ; un identifiant vide (nom de projet réel, retiré).
+CH_ABSENT = "c000000000a1"
+
+
+def changements_v1() -> list[list]:
+    """Changements du harness connus à l'état v1."""
+    return [
+        [CH_ABSENT, "2026-10-20", "hook", "ancien-hook", "ajout", None],
+        ["c000000000a2", "2026-11-01", "hook", "confirmer-push", "ajout", "D5"],
+        ["c000000000a3", "2026-11-07", "skill", "contrat-jalon", "modification", "D8|D9"],
+    ]
+
+
+def changements_v2() -> list[list]:
+    """v1 sans CH_ABSENT, plus un ajout et un retrait à l'identifiant vide."""
+    garde = [c for c in changements_v1() if c[0] != CH_ABSENT]
+    return garde + [["c000000000a4", "2026-11-15", "hook", "barriere-suppression", "ajout", "D12"],
+                    ["c000000000a5", "2026-11-18", "gabarit", None, "retrait", None]]
+
+
+def connaissances_v1() -> list[list]:
+    """Pages créées dans la base de connaissances : jour, type, notes."""
+    return [["2026-11-02", "lecon", 3], ["2026-11-02", "outil", 2], ["2026-11-06", "lecon", 1]]
+
+
+def connaissances_v2() -> list[list]:
+    """Même historique recalculé : le compte des leçons du 2 novembre passe de 3 à 4, la ligne du
+    6 novembre disparaît, deux nouvelles arrivent, dont une sans type dit."""
+    return [["2026-11-02", "lecon", 4], ["2026-11-02", "outil", 2], ["2026-11-12", "notion", 5],
+            ["2026-11-20", None, 1]]
+
+
+def tables(sessions: list[dict], barrieres: list[list], contrats: list[list], hooks: list[list],
+           changements: list[list], connaissances: list[list]) -> dict[str, list[list]]:
+    """Aplatit les sessions en douze tables, avec le tri de l'exporteur (valeurs en texte).
 
     Rang du passage calculé comme dans exporter.py : tri par (contrat, horodatage exact, session)
     des passages qui nomment un contrat, puis rang 1, 2… dans chaque contrat ; un passage sans
@@ -284,17 +381,23 @@ def tables(sessions: list[dict], barrieres: list[list], contrats: list[list],
         i = s["session"]
         t["sessions"].append([i, s["projet"], s["jour"], s["duree_min"], s["prompts"],
                               s["appels_api"], s["jetons_bruts"], s["cout_principal"],
-                              s["cout_sous_agents"]])
-        t["sous_agents"] += [[i, typ, v["n"], v["cout"], v["appels_api"], v["jetons_bruts"]]
+                              s["cout_sous_agents"], *jetons(s["jetons_bruts"]),
+                              # actif : aux deux tiers du temps écoulé ; inconnu si la durée l'est
+                              None if s["duree_min"] is None else s["duree_min"] * 2 // 3,
+                              s["nature"]])
+        t["sous_agents"] += [[i, typ, v["n"], v["cout"], v["appels_api"], v["jetons_bruts"],
+                              *([None] * 4 if (i, typ) == S_JETONS_VIDES else jetons(v["jetons_bruts"]))]
                              for typ, v in s["sous_agents"].items()]
-        t["modeles"] += [[i, *cle.split(" ", 1), n] for cle, n in s["modeles"].items()]
+        t["modeles"] += modeles_chiffres(s)
         t["outils"] += [[i, nom, n] for nom, n in s["outils"].items()]
         t["skills"] += [[i, nom, n] for nom, n in s["skills"].items()]
         t["verdicts"] += [[i, v, n] for v, n in s["verdicts"].items()]
         t["evaluations"] += [[i, e["contrat"], rang.get((e["contrat"], e["debut"], i)), e["verdict"],
                               e["cout"], e["debut"][:10]] for e in s["evaluations"]]
-    t["barrieres"] = [list(b) for b in barrieres]
-    t["contrats"] = [list(c) for c in contrats]
+    t["barrieres"] = [[*b, REPONSES.get(b[6], "inconnue") if b[2] == "demande" else None] for b in barrieres]
+    t["contrats"] = contrats_v4(contrats)
+    t["changements"] = [list(c) for c in changements]
+    t["connaissances"] = [list(c) for c in connaissances]
     t["hooks"] = [list(h) for h in hooks]
     for lignes in t.values():
         lignes.sort(key=lambda l: [str(x) for x in l])
@@ -311,19 +414,22 @@ def en_csv(entete: list[str], lignes: list[list]) -> str:
 
 
 def ecrire(dossier: Path, sessions: list[dict], barrieres: list[list], contrats: list[list],
-           hooks: list[list], genere_le: str) -> None:
-    """Écrit les dix CSV et export.json d'une version dans dossier, dans l'ordre des clés de
-    l'exporteur (version 3)."""
+           hooks: list[list], changements: list[list], connaissances: list[list],
+           genere_le: str) -> None:
+    """Écrit les douze CSV et export.json d'une version dans dossier, dans l'ordre des clés de
+    l'exporteur (version 4)."""
     dossier.mkdir(parents=True, exist_ok=True)
-    t = tables(sessions, barrieres, contrats, hooks)
+    t = tables(sessions, barrieres, contrats, hooks, changements, connaissances)
     for nom, lignes in t.items():
         (dossier / f"{nom}.csv").write_text(en_csv(ENTETES[nom], lignes), encoding="utf-8", newline="\n")
     jours = sorted(s["jour"] for s in sessions)
-    meta = {"version_schema": 3, "variante": "public", "granularite_temps": "jour UTC",
+    meta = {"version_schema": 4, "variante": "public", "granularite_temps": "jour UTC",
             "genere_le": genere_le, "sessions": len(sessions), "barrieres": len(barrieres),
             "hooks": len(hooks), "barrieres_depuis": min(h[2] for h in hooks),
             "evaluations": len(t["evaluations"]), "contrats": len(t["contrats"]),
-            "periode": [jours[0], jours[-1]], "j3_accepte": None, "plafond_boucle_pct": 2.0}
+            "periode": [jours[0], jours[-1]], "j3_accepte": None, "plafond_boucle_pct": 2.0,
+            "changements": len(changements), "notes": sum(n for *_, n in connaissances),
+            "actif_ecart_max_min": 10}
     (dossier / "export.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
                                          encoding="utf-8", newline="\n")
 
@@ -332,8 +438,10 @@ def main() -> None:
     """Réécrit les deux versions : v1 au 2026-11-10, v2 au 2026-11-20."""
     if isinstance(sys.stdout, io.TextIOWrapper):  # console Windows en cp1252 : accents illisibles sinon
         sys.stdout.reconfigure(encoding="utf-8")
-    ecrire(SORTIE / "v1", sessions_v1(), barrieres_v1(), contrats_v1(), hooks_v1(), "2026-11-10")
-    ecrire(SORTIE / "v2", sessions_v2(), barrieres_v2(), contrats_v2(), hooks_v2(), "2026-11-21")
+    ecrire(SORTIE / "v1", sessions_v1(), barrieres_v1(), contrats_v1(), hooks_v1(),
+           changements_v1(), connaissances_v1(), "2026-11-10")
+    ecrire(SORTIE / "v2", sessions_v2(), barrieres_v2(), contrats_v2(), hooks_v2(),
+           changements_v2(), connaissances_v2(), "2026-11-21")
     print(f"Jeu synthétique écrit dans {SORTIE.relative_to(RACINE)} (v1, v2).")
 
 

@@ -1,5 +1,5 @@
 {
-  "version_schema": 3,
+  "version_schema": 4,
   "variante": "public",
   "granularite_temps": "jour UTC",
   "genere_le": "2026-11-10",
@@ -14,5 +14,8 @@
     "2026-11-10"
   ],
   "j3_accepte": null,
-  "plafond_boucle_pct": 2.0
+  "plafond_boucle_pct": 2.0,
+  "changements": 3,
+  "notes": 6,
+  "actif_ecart_max_min": 10
 }

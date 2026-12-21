@@ -20,7 +20,7 @@ itération dédiée.
 ## Chaîne
 
 ```text
-export public pseudonymisé (10 CSV + export.json)
+export public pseudonymisé (12 CSV + export.json)
   → Python : ingestion rejouable dans DuckDB (pipeline/)
   → dbt : staging typé, marts du coût et de la qualité en étoile (dbt/)
   → Parquet (donnees/mart/)
@@ -35,22 +35,24 @@ dbt-duckdb, Power BI Desktop au format PBIP.
 ### Source
 
 Le seul fichier d'entrée est un export que le harness produit lui-même, en **variante publique** :
-le projet ne lit jamais les journaux ni les transcripts de Claude Code. Le schéma (version 3) est
+le projet ne lit jamais les journaux ni les transcripts de Claude Code. Le schéma (version 4) est
 le contrat de données ; l'ingestion refuse tout export dont `export.json` porte une autre version
 ou une autre variante.
 
 | Fichier | Grain | Contenu |
 |---|---|---|
-| `sessions.csv` | session | projet, jour, durée, prompts, appels d'API, jetons, coût principal, coût sous-agents |
-| `sous_agents.csv` | session × type | lancements, coût, appels, jetons |
-| `modeles.csv` | session × rôle × modèle | appels (rôle : principal ou sous-agent) |
+| `sessions.csv` | session | projet, jour, durée, prompts, appels d'API, jetons (total et par catégorie), coût principal, coût sous-agents, temps actif, nature (chantier ou entretien, projet `harness` seul) |
+| `sous_agents.csv` | session × type | lancements, coût, appels, jetons (total et par catégorie) |
+| `modeles.csv` | session × rôle × modèle | appels, coût, jetons (rôle : principal ou sous-agent) |
 | `outils.csv` | session × outil | appels (outils MCP regroupés par serveur) |
 | `skills.csv` | session × skill | invocations |
 | `verdicts.csv` | session × verdict | verdicts de l'évaluateur de jalon |
-| `barrieres.csv` | déclenchement | jour, hook, décision (bloque, demande, signale), outil, agent, projet, session, identifiant d'événement, catégorie (liste fermée) |
+| `barrieres.csv` | déclenchement | jour, hook, décision (bloque, demande, signale), outil, agent, projet, session, identifiant d'événement, catégorie (liste fermée), réponse à une demande |
 | `hooks.csv` | hook instrumenté | décisions possibles, début de journalisation, actif |
 | `evaluations.csv` | passage de l'évaluateur | session, contrat, rang du passage dans le contrat, verdict, coût, jour |
-| `contrats.csv` | contrat de jalon | projet, date d'ouverture, statut, nombre de modifications (approximatif) |
+| `contrats.csv` | contrat de jalon | projet, date d'ouverture, statut, nombre de modifications (approximatif), date de clôture, successeur après renommage, défauts échappés |
+| `changements.csv` | objet du harness changé | jour du commit, objet, identifiant, nature, décision liée |
+| `connaissances.csv` | jour × type | pages créées dans la base de connaissances |
 | `export.json` | export | version et variante du schéma, date, effectifs, période, début de collecte des barrières |
 
 ### Ce qui a été retiré avant publication
@@ -178,7 +180,7 @@ et les marts : `.venv/Scripts/python outils/recoupement_qualite.py` et
 
 - Une seule source (Claude Code) : la dimension `agent_code` existe dès le staging, mais aucune
   comparaison entre agents de code n'est faite.
-- La part de l'entretien du harness sous le plafond de 2 % attend un export qui distingue les
-  sessions de chantier et d'entretien, et un mois clos.
+- La part de l'entretien du harness sous le plafond de 2 % reste à calculer : l'export distingue
+  les sessions de chantier et d'entretien, le jugement attend un mois clos.
 - La page 2 compte les contrats acceptés après un dernier refus et ceux jamais évalués ; elle ne
   dit pas pourquoi (l'évaluateur est optionnel pour un jalon sans code).

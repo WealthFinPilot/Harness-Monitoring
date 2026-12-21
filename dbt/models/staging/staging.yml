@@ -150,3 +150,28 @@ models:
           - accepted_values:
               arguments:
                 values: [ouvert, accepté, refusé, abandonné, autre, introuvable]
+
+  - name: stg_changements
+    description: Changements du harness, un par objet et par commit (clé `changement`, export v4).
+    columns:
+      - name: changement
+        data_tests: [unique, not_null]
+      - name: jour
+        data_tests: [not_null]
+      - name: nature
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ajout, modification, retrait]
+
+  - name: stg_connaissances
+    description: Pages créées dans la base de connaissances, par jour et par type (export v4).
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [jour, type_note]
+    columns:
+      - name: jour
+        data_tests: [not_null]
+      - name: notes
+        data_tests: [not_null]

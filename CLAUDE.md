@@ -6,7 +6,7 @@ jalon tient son rôle, si les barrières se déclenchent, et si la boucle d'amé
 2 % du coût mensuel après la construction.
 
 ## Jalon en cours
-Jalon en cours : aucun.
+Jalon en cours : `jalons/2026-12-20-iteration-5.md`.
 Dernier jalon clos : `jalons/2026-12-05-iteration-4.md` (accepté le 2026-12-20).
 
 ## Niveau d'explication
@@ -17,8 +17,8 @@ ce sont des pratiques nouvelles.
 - La seule entrée est `donnees/export/`, produit depuis Git Bash (le `~` n'y est développé que
   par le shell) par `python ~/Claude-Engineering/mesures/exporter.py --public --sortie
   donnees/export` (chemin externe, fragile : il vit dans le dépôt du harness).
-- Le schéma fait foi dans l'en-tête de `exporter.py`, version 3, variante `public`. Refuse tout
-  export dont `export.json` porte une `version_schema` autre que 3 ou une `variante` autre que
+- Le schéma fait foi dans l'en-tête de `exporter.py`, version 4, variante `public`. Refuse tout
+  export dont `export.json` porte une `version_schema` autre que 4 ou une `variante` autre que
   `public`.
 - Après chaque export, recoupe ses effectifs avec `export.json` et la dernière référence connue :
   un passage interrompu du journaliseur peut livrer un journal incomplet sans erreur.
@@ -30,9 +30,9 @@ ce sont des pratiques nouvelles.
 ## Règles de modélisation
 - Clé d'ingestion : `session`. Une session déjà vue est remplacée, avec toutes ses lignes filles
   (sous_agents, modeles, outils, skills, verdicts, evaluations). `contrats` est remplacé par sa
-  clé `contrat`, `barrieres` par `evenement`, `hooks` par `hook` ; un contrat, un événement ou
-  un hook absent de l'export est conservé et signalé. Une barrière de session absente de
-  `sessions.csv` (session en cours) est chargée, jamais refusée.
+  clé `contrat`, `barrieres` par `evenement`, `hooks` par `hook`, `changements` par `changement` ;
+  une ligne absente de l'export est conservée et signalée. `connaissances` se remplace en bloc.
+  Une barrière de session absente de `sessions.csv` (session en cours) est chargée, jamais refusée.
 - Un contrat se rattache à son projet par `contrats.projet`, jamais par la session : un passage
   peut être lancé depuis la session d'un autre projet. L'ordre des passages se lit dans
   `passage`, jamais dans `jour`.

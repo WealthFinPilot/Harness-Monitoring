@@ -280,7 +280,8 @@ tuile_barrieres as (
 
 -- ── Tuile 4 : entretien ──────────────────────────────────────────────────────────────────────
 tuile_entretien as (
-    -- L'export v3 ne distingue pas les sessions d'entretien (D25) : gris, avec la raison.
+    -- Gris, avec la raison : l'export v4 distingue l'entretien (`nature`, D25), mais la part sur un
+    -- mois clos n'est pas encore calculée (itération dédiée).
     select
         'entretien',
         4,
@@ -291,7 +292,7 @@ tuile_entretien as (
         r.plafond,
         cast(null as integer),
         cast(null as double),
-        'Pas encore mesurable : l''export ne distingue pas les sessions d''entretien.',
+        'Pas encore calculé : l''export distingue désormais l''entretien, la part sur un mois clos reste à construire.',
         'Jugé sur un mois complet, plafond de ' || {{ fr('100 * r.plafond') }} || ' %.',
         cast(null as varchar),
         cast(null as double),

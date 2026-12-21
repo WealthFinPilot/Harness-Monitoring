@@ -353,3 +353,15 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   sous-agents, skills, base de connaissances), temps de travail actif et entrées dans la base de
   connaissances (export v4), lecture
   privée avec les vrais noms (paramètre « Fichier des noms réels » à régler sur le poste).
+- 2026-12-20 — Jalon 5 ouvert, « Vue d'ensemble » (`jalons/2026-12-20-iteration-5.md`), sur un
+  export v3 du 2026-12-20 refusé par `@verif-donnees` (10 sessions en double avec leurs lignes
+  filles, coût gonflé de 3,7 %) : correction demandée au harness en v3, pas de dédoublonnage
+  ici. Export v4 demandé au harness, 8 ajouts classés (repères de
+  changement, clôture des contrats, coût par modèle, cache, réponse aux barrières, défauts
+  échappés, temps actif, base de connaissances et D25) : prompt dans `jalons/passations/`, ingestion au jalon 6.
+- 2026-12-20 — Export v4 livré par le harness (D28) et ingéré : doublons corrigés, 252 sessions,
+  `@verif-donnees` non bloquant, 0 valeur ancienne changée. L'ingestion v4 entre au jalon 5,
+  l'exporteur n'écrivant plus de v3. À traiter au jalon 6 : `successeur` (9 contrats évalués sous
+  un ancien nom de projet, clos sous le nouveau), sessions de deux projets renommés réparties sur
+  deux pseudonymes (P06 / P08, P17 / P18). À signaler au harness : `genere_le` est en jour local,
+  les jours des CSV en UTC (16 lignes datées du lendemain).

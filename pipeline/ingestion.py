@@ -9,8 +9,10 @@ Règles (CLAUDE.md, « Règles de modélisation ») :
     du hook, de la session et du rang, stable d'un export à l'autre). Un événement de la base
     absent de l'export est conservé et signalé : le journal ne fait que s'allonger. Les barrières
     sans `evenement` (base d'une ingestion v2) sont remplacées en bloc à la première ingestion v3 ;
-  - `hooks` est remplacée par sa clé `hook` ; un hook de la base absent de l'export est conservé
-    et signalé, comme un contrat ;
+  - `hooks` est remplacée par sa clé `hook`, `changements` par sa clé `changement` ; une ligne de
+    la base absente de l'export est conservée et signalée, comme un contrat ;
+  - `connaissances` est remplacée en bloc : c'est un compte par jour et par type, sans identifiant
+    de note, que l'exporteur recalcule en entier à chaque export ;
   - une barrière dont la session manque à sessions.csv (session en cours au moment de l'export)
     est chargée et signalée, jamais refusée : ce n'est pas une ligne fille de la session ;
   - une session de la base absente de l'export est conservée et signalée : le journal du harness
@@ -43,40 +45,55 @@ import duckdb
 RACINE = Path(__file__).resolve().parents[1]
 BASE_DEFAUT = RACINE / "donnees" / "harness.duckdb"
 
-VERSION_SCHEMA, VARIANTE = 3, "public"
+VERSION_SCHEMA, VARIANTE = 4, "public"
 
-# Schéma de la variante publique (en-tête d'exporter.py, version 3), dans l'ordre des CSV.
+# Schéma de la variante publique (en-tête d'exporter.py, version 4), dans l'ordre des CSV. Les
+# colonnes de la version 4 sont toujours en fin de ligne : une base v3 les reçoit par ALTER TABLE
+# ADD COLUMN sans changer l'ordre des autres (voir creer_tables).
 # Une seule définition sert au contrôle des en-têtes, à la lecture et à la création des tables.
 # Coûts en DECIMAL(18,2) : l'exporteur les arrondit à 2 décimales, le décimal garde des sommes
 # exactes (pas de dérive de virgule flottante entre DuckDB et Power BI, critère C3).
+JETONS = [("jetons_entree", "BIGINT"), ("jetons_cache_ecrit", "BIGINT"),
+          ("jetons_cache_relu", "BIGINT"), ("jetons_sortie", "BIGINT")]
 COLONNES: dict[str, list[tuple[str, str]]] = {
     "sessions": [("session", "VARCHAR"), ("projet", "VARCHAR"), ("jour", "DATE"),
                  ("duree_min", "BIGINT"), ("prompts", "BIGINT"), ("appels_api", "BIGINT"),
                  ("jetons_bruts", "BIGINT"), ("cout_principal", "DECIMAL(18,2)"),
-                 ("cout_sous_agents", "DECIMAL(18,2)")],
+                 ("cout_sous_agents", "DECIMAL(18,2)"), *JETONS, ("actif_min", "BIGINT"),
+                 ("nature", "VARCHAR")],
     "sous_agents": [("session", "VARCHAR"), ("type", "VARCHAR"), ("lancements", "BIGINT"),
-                    ("cout", "DECIMAL(18,2)"), ("appels_api", "BIGINT"), ("jetons_bruts", "BIGINT")],
+                    ("cout", "DECIMAL(18,2)"), ("appels_api", "BIGINT"), ("jetons_bruts", "BIGINT"),
+                    *JETONS],
     "modeles": [("session", "VARCHAR"), ("role", "VARCHAR"), ("modele", "VARCHAR"),
-                ("appels", "BIGINT")],
+                ("appels", "BIGINT"), ("cout", "DECIMAL(18,2)"), ("jetons_bruts", "BIGINT")],
     "outils": [("session", "VARCHAR"), ("outil", "VARCHAR"), ("appels", "BIGINT")],
     "skills": [("session", "VARCHAR"), ("skill", "VARCHAR"), ("appels", "BIGINT")],
     "verdicts": [("session", "VARCHAR"), ("verdict", "VARCHAR"), ("nombre", "BIGINT")],
     "barrieres": [("jour", "DATE"), ("hook", "VARCHAR"), ("decision", "VARCHAR"),
                   ("outil", "VARCHAR"), ("agent", "VARCHAR"), ("projet", "VARCHAR"),
-                  ("session", "VARCHAR"), ("evenement", "VARCHAR"), ("categorie", "VARCHAR")],
+                  ("session", "VARCHAR"), ("evenement", "VARCHAR"), ("categorie", "VARCHAR"),
+                  ("reponse", "VARCHAR")],
     # Version 2. contrat et passage vides si le lancement ne nomme aucun contrat ; verdict vide
     # s'il est illisible ; modifications vide pour un contrat « introuvable ».
     "evaluations": [("session", "VARCHAR"), ("contrat", "VARCHAR"), ("passage", "BIGINT"),
                     ("verdict", "VARCHAR"), ("cout", "DECIMAL(18,2)"), ("jour", "DATE")],
     "contrats": [("contrat", "VARCHAR"), ("projet", "VARCHAR"), ("ouvert", "DATE"),
-                 ("statut", "VARCHAR"), ("modifications", "BIGINT")],
+                 ("statut", "VARCHAR"), ("modifications", "BIGINT"), ("clos", "DATE"),
+                 ("successeur", "VARCHAR"), ("defauts_echappes", "BIGINT")],
     # Version 3. decisions : décisions possibles du hook, séparées par « | » ; actif : oui | non.
     "hooks": [("hook", "VARCHAR"), ("decisions", "VARCHAR"), ("journalise_depuis", "DATE"),
               ("actif", "VARCHAR")],
+    # Version 4. changements : un objet du harness changé par un commit (identifiant vide s'il
+    # portait un nom de projet réel) ; connaissances : pages créées par jour et par type.
+    "changements": [("changement", "VARCHAR"), ("jour", "DATE"), ("objet", "VARCHAR"),
+                    ("identifiant", "VARCHAR"), ("nature", "VARCHAR"), ("decision", "VARCHAR")],
+    "connaissances": [("jour", "DATE"), ("type", "VARCHAR"), ("notes", "BIGINT")],
 }
 FILLES = ["sous_agents", "modeles", "outils", "skills", "verdicts", "evaluations"]
 # Effectifs annoncés par export.json pour chaque table qui en a un.
-ANNONCES = ["sessions", "barrieres", "evaluations", "contrats", "hooks"]
+ANNONCES = ["sessions", "barrieres", "evaluations", "contrats", "hooks", "changements"]
+# Effectifs qu'export.json met à null quand leur source (historique git) manquait à l'export.
+SOURCES = {"changements": "changements", "notes": "connaissances"}
 
 
 class ErreurExport(Exception):
@@ -95,6 +112,8 @@ class Rapport:
     rangs_annules: int = 0
     evenements_absents: list[str] = field(default_factory=list)
     hooks_absents: list[str] = field(default_factory=list)
+    changements_absents: list[str] = field(default_factory=list)
+    sources_absentes: list[str] = field(default_factory=list)
     barrieres_v2_remplacees: int = 0
     barrieres_session_absente: int = 0
     effectifs: dict[str, int] = field(default_factory=dict)
@@ -113,9 +132,13 @@ class Rapport:
         lignes += [f"SIGNAL : événement de barrière {e} présent en base, absent de l'export ; "
                    f"conservé (le journal ne fait que s'allonger)." for e in self.evenements_absents]
         lignes += [f"SIGNAL : hook {h} présent en base, absent de l'export ; conservé." for h in self.hooks_absents]
+        lignes += [f"SIGNAL : changement {c} présent en base, absent de l'export ; conservé."
+                   for c in self.changements_absents]
+        lignes += [f"SIGNAL : source « {s} » absente de l'export (null dans export.json) ; "
+                   f"rien n'est mesuré, ce n'est pas un zéro." for s in self.sources_absentes]
         if self.barrieres_v2_remplacees:
             lignes.append(f"Migration : {self.barrieres_v2_remplacees} barrière(s) sans `evenement` "
-                          f"(ingestion v2) remplacée(s) en bloc par celles de l'export v3.")
+                          f"(ingestion v2) remplacée(s) en bloc par celles de l'export.")
         if self.barrieres_session_absente:
             lignes.append(f"SIGNAL : {self.barrieres_session_absente} barrière(s) dont la session manque à "
                           f"sessions.csv (session en cours à l'export) ; chargée(s), non rattachée(s).")
@@ -124,11 +147,11 @@ class Rapport:
 
 
 def lire_metadonnees(dossier: Path) -> dict:
-    """Lit export.json et refuse tout export autre que la version 3, variante publique.
+    """Lit export.json et refuse tout export autre que la version 4, variante publique.
 
-    Un export v1 ou v2 est refusé : il lui manque des fichiers (evaluations.csv, contrats.csv,
-    hooks.csv) ou des colonnes (evenement, categorie), et l'ingérer viderait une page sans
-    erreur. La variante est contrôlée en plus de la version : `complete` et
+    Un export v1 à v3 est refusé : il lui manque des fichiers (evaluations.csv, contrats.csv,
+    hooks.csv, changements.csv, connaissances.csv) ou des colonnes, et l'ingérer viderait une page
+    sans erreur. La variante est contrôlée en plus de la version : `complete` et
     `public` partagent version_schema avec des colonnes différentes (debut/fin contre jour)."""
     fichier = dossier / "export.json"
     if not fichier.is_file():
@@ -166,14 +189,15 @@ def creer_tables(con: duckdb.DuckDBPyConnection) -> None:
     for table, colonnes in COLONNES.items():
         ddl = ", ".join(f"{nom} {typ}" for nom, typ in colonnes)
         con.execute(f"CREATE TABLE IF NOT EXISTS brut.{table} ({ddl})")
-    # Base créée par une ingestion v2 : brut.barrieres existe sans les colonnes de la version 3.
-    # Elles sont ajoutées vides ; les lignes sans `evenement` sont ensuite remplacées en bloc.
-    existantes = {r[0] for r in con.execute(
-        "SELECT column_name FROM information_schema.columns "
-        "WHERE table_schema = 'brut' AND table_name = 'barrieres'").fetchall()}
-    for nom, typ in COLONNES["barrieres"]:
-        if nom not in existantes:
-            con.execute(f"ALTER TABLE brut.barrieres ADD COLUMN {nom} {typ}")
+    # Base créée par une ingestion plus ancienne : les colonnes ajoutées depuis (v3 pour
+    # barrieres, v4 pour presque toutes) manquent. Elles sont ajoutées vides, donc « inconnu »
+    # pour une session conservée que l'export ne porte plus.
+    existantes = set(con.execute("SELECT table_name, column_name FROM information_schema.columns "
+                                 "WHERE table_schema = 'brut'").fetchall())
+    for table, colonnes in COLONNES.items():
+        for nom, typ in colonnes:
+            if (table, nom) not in existantes:
+                con.execute(f"ALTER TABLE brut.{table} ADD COLUMN {nom} {typ}")
     con.execute("""CREATE TABLE IF NOT EXISTS brut.ingestions (
         numero BIGINT, genere_le DATE, ingere_le DATE, table_nom VARCHAR,
         lignes_export BIGINT, lignes_base BIGINT)""")
@@ -207,17 +231,24 @@ def controler_coherence(con: duckdb.DuckDBPyConnection, meta: dict) -> None:
     export tronqué ou un défaut de l'exporteur. Une barrière sans session connue n'en est pas
     un : la session était en cours au moment de l'export."""
     lus = {t: con.execute(f"SELECT count(*) FROM nouv_{t}").fetchone()[0] for t in ANNONCES}
-    annonces = {t: meta.get(t) for t in ANNONCES}
+    # `notes` est un total de pages, pas un nombre de lignes de connaissances.csv.
+    lus["notes"] = con.execute("SELECT coalesce(sum(notes), 0) FROM nouv_connaissances").fetchone()[0]
+    # null dans export.json : la source git manquait à l'export ; le CSV est alors vide.
+    annonces = {t: 0 if t in SOURCES and t in meta and meta[t] is None else meta.get(t) for t in lus}
     if lus != annonces:
-        ecarts = ", ".join(f"{t} {lus[t]} lu(es) pour {annonces[t]}" for t in ANNONCES if lus[t] != annonces[t])
+        ecarts = ", ".join(f"{t} {lus[t]} lu(es) pour {annonces[t]}" for t in lus if lus[t] != annonces[t])
         raise ErreurExport(f"export refusé : effectifs différents de ceux qu'export.json annonce ({ecarts})")
     for table, cle in (("sessions", "session"), ("contrats", "contrat"), ("barrieres", "evenement"),
-                       ("hooks", "hook")):
+                       ("hooks", "hook"), ("changements", "changement")):
         n, n_distinctes, n_vides = con.execute(
             f"SELECT count(*), count(DISTINCT {cle}), count(*) FILTER ({cle} IS NULL) "
             f"FROM nouv_{table}").fetchone()
         if n_distinctes != n or n_vides:
             raise ErreurExport(f"export refusé : identifiant {cle} en double ou vide dans {table}.csv")
+    # connaissances n'a pas d'identifiant : une ligne par jour et par type (type vide admis).
+    if con.execute("""SELECT count(*) FROM (SELECT 1 FROM nouv_connaissances
+        GROUP BY jour, type HAVING count(*) > 1)""").fetchone()[0]:
+        raise ErreurExport("export refusé : couple (jour, type) en double dans connaissances.csv")
     hooks_inconnus = con.execute("""SELECT count(*) FROM nouv_barrieres
         WHERE hook IS NULL OR hook NOT IN (SELECT hook FROM nouv_hooks)""").fetchone()[0]
     if hooks_inconnus:
@@ -242,7 +273,8 @@ def ingerer(dossier: Path, base: Path = BASE_DEFAUT) -> Rapport:
 
     Ordre : contrôles sans connexion (export.json, en-têtes), puis une transaction qui lit les
     CSV, contrôle leur cohérence, remplace les sessions de l'export et leurs lignes filles,
-    remplace les contrats, les barrières et les hooks par leur clé, et trace l'ingestion. Toute erreur annule la transaction."""
+    remplace les contrats, les barrières, les hooks et les changements par leur clé, les
+    connaissances en bloc, et trace l'ingestion. Toute erreur annule la transaction."""
     dossier = Path(dossier)
     meta = lire_metadonnees(dossier)
     verifier_entetes(dossier)
@@ -297,6 +329,19 @@ def ingerer(dossier: Path, base: Path = BASE_DEFAUT) -> Rapport:
                 "SELECT hook FROM brut.hooks EXCEPT SELECT hook FROM nouv_hooks ORDER BY 1").fetchall()]
             con.execute("DELETE FROM brut.hooks WHERE hook IN (SELECT hook FROM nouv_hooks)")
             con.execute("INSERT INTO brut.hooks SELECT * FROM nouv_hooks")
+            # Source absente (null) : la table est vide dans l'export, mais la base garde ce qu'elle
+            # sait déjà. Un effacement ferait passer « non lu » pour « rien ».
+            rapport.sources_absentes = [t for cle, t in SOURCES.items() if meta[cle] is None]
+            if "changements" not in rapport.sources_absentes:
+                rapport.changements_absents = [c for (c,) in con.execute(
+                    "SELECT changement FROM brut.changements EXCEPT SELECT changement FROM nouv_changements "
+                    "ORDER BY 1").fetchall()]
+                con.execute("DELETE FROM brut.changements WHERE changement IN "
+                            "(SELECT changement FROM nouv_changements)")
+                con.execute("INSERT INTO brut.changements SELECT * FROM nouv_changements")
+            if "connaissances" not in rapport.sources_absentes:
+                con.execute("DELETE FROM brut.connaissances")
+                con.execute("INSERT INTO brut.connaissances SELECT * FROM nouv_connaissances")
             con.execute("DELETE FROM brut.export")
             periode = meta.get("periode") or [None, None]
             con.execute("INSERT INTO brut.export VALUES (?, ?, ?, ?)",
