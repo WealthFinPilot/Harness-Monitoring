@@ -131,16 +131,18 @@ def depuis_export(dossier: Path) -> dict[str, object]:
             avec_actif[w] += couts[s["session"]]
             minutes[w] += int(s["actif_min"])
     en_cours = lundi(maintenant)
-    rendement, cj, ca = {}, 0, Decimal(0)
+    rendement, cj, ca, cc = {}, 0, Decimal(0), Decimal(0)
+    tous_jalons = sum(jalons.values())
     for w in grille:
-        cj, ca = cj + jalons[w], ca + attribue[w]
+        cj, ca, cc = cj + jalons[w], ca + attribue[w], cc + par_semaine[w]
         fermee = w != en_cours
         heures = Decimal(minutes[w]) / 60
         rendement[w.isoformat()] = (
             jalons[w], cj, float(attribue[w]),
             ratio(attribue[w], Decimal(jalons[w])) if fermee else None,
             ratio(ca, Decimal(cj)) if fermee else None,
-            ratio(avec_actif[w], heures) if fermee else None)
+            ratio(avec_actif[w], heures) if fermee else None,
+            ratio(cc, total), ratio(Decimal(cj), Decimal(tous_jalons)))
     non_attribue = total - sum(attribue.values(), Decimal(0))
 
     cumul, serie = Decimal(0), {}
@@ -170,7 +172,7 @@ def depuis_export(dossier: Path) -> dict[str, object]:
         "Semaines (conso, cumul, partielle, pages, consultations)": serie,
         "Jalons acceptés": len(acceptes),
         "Part non attribuée": float(non_attribue / total) if total else None,
-        "Semaines (jalons, cumul jalons, attribué M, M/jalon, M/jalon cumulé, M/h active)": rendement,
+        "Semaines (jalons, cumul jalons, attribué M, M/jalon, M/jalon cumulé, M/h active, part conso, part jalons)": rendement,
         "Nombres de la phrase": [fr(float(total)), str(len(sessions)), fr(float(med_s or 0))]
                                 + ([fr(float(med_w))] if med_w is not None else []),
     }
@@ -188,7 +190,7 @@ def depuis_marts(mart: Path) -> dict[str, object]:
         semaines = q("SELECT debut_semaine, conso_m, cumul_m, partielle, pages_creees, consultations FROM {t}",
                      "fait_vue_semaine")
         rendement = q("SELECT debut_semaine, jalons_acceptes, jalons_cumul, conso_attribuee_m, cout_par_jalon_m, "
-                      "cout_par_jalon_cumul_m, intensite_m_par_h FROM {t}", "fait_vue_semaine")
+                      "cout_par_jalon_cumul_m, intensite_m_par_h, part_conso_cumulee, part_jalons_cumulee FROM {t}", "fait_vue_semaine")
     return {
         "Période": (str(debut), str(fin)), "Consommation cumulée (M)": total, "Sessions": n,
         "Médiane par session (M)": med_s, "Moyenne par session (M)": moy, "Semaines closes": closes,
@@ -198,7 +200,7 @@ def depuis_marts(mart: Path) -> dict[str, object]:
         "Classement des skills (appels)": [(e, float(v)) for a, e, v in elements if a == "Skills"],
         "Semaines (conso, cumul, partielle, pages, consultations)": {str(s[0]): s[1:] for s in semaines},
         "Jalons acceptés": jalons, "Part non attribuée": non_attr,
-        "Semaines (jalons, cumul jalons, attribué M, M/jalon, M/jalon cumulé, M/h active)":
+        "Semaines (jalons, cumul jalons, attribué M, M/jalon, M/jalon cumulé, M/h active, part conso, part jalons)":
             {str(s[0]): s[1:] for s in rendement},
         "Nombres de la phrase": re.findall(r"\d+(?:,\d+)?", phrase),
     }

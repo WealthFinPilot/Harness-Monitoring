@@ -4,8 +4,13 @@ table 'Portrait par élément'
 
 	/// Valeur des cinq premiers éléments de l'axe ; vide au-delà, ce qui les retire du graphique.
 	measure 'Cinq premiers' = CALCULATE ( SUM ( 'Portrait par élément'[valeur] ), KEEPFILTERS ( 'Portrait par élément'[Rang] <= 5 ) )
-		formatString: #,##0.0
+		formatString: #,##0.0" M"
 		lineageTag: 92b25a4f-7118-5a80-9976-cf98748f5024
+
+	/// Cinq premiers skills, en appels (même calcul que Cinq premiers, unité propre).
+	measure 'Cinq premiers en appels' = CALCULATE ( SUM ( 'Portrait par élément'[valeur] ), KEEPFILTERS ( 'Portrait par élément'[Rang] <= 5 ) )
+		formatString: 0" appels"
+		lineageTag: f3acc8bc-d117-59e4-a9ae-402ef3a20517
 
 	/// Sous-agents ou Skills.
 	column Axe

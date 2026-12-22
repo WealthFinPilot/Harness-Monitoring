@@ -3,11 +3,11 @@
   "name": "b98b472c78bb40685b81",
   "position": {
     "x": 66,
-    "y": 484,
-    "z": 2100,
-    "height": 26,
+    "y": 490,
+    "z": 2200,
+    "height": 28,
     "width": 1164,
-    "tabOrder": 2100
+    "tabOrder": 2200
   },
   "visual": {
     "visualType": "cardVisual",
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "12D"
                 }
               }
             },
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#9C9A92'"
+                      "Value": "'#C2C0B6'"
                     }
                   }
                 }
@@ -357,7 +357,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sous-titre du rendement : séries de la vue choisie'"
+                  "Value": "'Sous-titre du rendement : la question de la vue choisie'"
                 }
               }
             }

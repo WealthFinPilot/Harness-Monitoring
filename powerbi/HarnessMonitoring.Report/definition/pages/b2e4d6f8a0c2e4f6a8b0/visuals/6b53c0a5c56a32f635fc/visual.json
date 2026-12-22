@@ -3,11 +3,11 @@
   "name": "6b53c0a5c56a32f635fc",
   "position": {
     "x": 60,
-    "y": 868,
-    "z": 2600,
-    "height": 162,
+    "y": 888,
+    "z": 2700,
+    "height": 142,
     "width": 1176,
-    "tabOrder": 2600
+    "tabOrder": 2700
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -206,13 +206,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
                 }
               }
             },

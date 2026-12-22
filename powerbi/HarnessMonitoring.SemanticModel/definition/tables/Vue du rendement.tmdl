@@ -2,7 +2,7 @@
 table 'Vue du rendement'
 	lineageTag: aacee62f-3efe-565d-b3f8-edb8804d3e79
 
-	/// Vue : Cumul, Par semaine, Coût par jalon, Intensité.
+	/// Vue : Cumul, Croissance, Par semaine, Coût par jalon, Coût d'une heure.
 	column Vue
 		dataType: string
 		lineageTag: 9af6b2a7-40a0-5581-a4c0-185db2dd355c
@@ -23,6 +23,6 @@ table 'Vue du rendement'
 		mode: import
 		source =
 				let
-					Source = #table(type table [Vue = text, Ordre = Int64.Type], {{"Cumul", 1}, {"Par semaine", 2}, {"Coût par jalon", 3}, {"Intensité", 4}})
+					Source = #table(type table [Vue = text, Ordre = Int64.Type], {{"Cumul", 1}, {"Croissance", 2}, {"Par semaine", 3}, {"Coût par jalon", 4}, {"Coût d'une heure", 5}})
 				in
 					Source

@@ -401,7 +401,7 @@
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Unités : millions d’équivalents tokens d’entrée (M), jamais des dollars. La page décrit toute la période mesurée, sans la juger : les feux sont à la Synthèse. Médiane : la valeur du milieu ; la moitié des sessions (ou des semaines closes) consomme moins, l’autre moitié plus. La semaine en cours compte dans le cumul, pas dans la médiane ni dans les ratios du rendement. Jalon : contrat accepté, compté à sa semaine de clôture ; coût par jalon : consommation des seuls projets à jalon. Intensité : M par heure active de Claude. Consultation : un lancement de l’agent bibliothécaire. Rien n’est mesuré avant le 2026-10-17 ; avant la première page, la base de connaissances n’existait pas.'"
+                  "Value": "'Unités : millions d’équivalents tokens d’entrée (M), jamais des dollars. La page décrit toute la période mesurée, sans la juger : les feux sont à la Synthèse. Médiane : la valeur du milieu ; la moitié des sessions (ou des semaines closes) consomme moins, l’autre moitié plus. La semaine en cours compte dans le cumul, pas dans la médiane ni dans les ratios du rendement. Jalon : contrat accepté, compté à sa semaine de clôture ; coût par jalon : tokens des seuls projets à jalon. Coût d’une heure : tokens pour une heure de travail effectif de Claude. Consultation : un lancement de l’agent bibliothécaire. Rien n’est mesuré avant le 2026-10-17 ; avant la première page, la base de connaissances n’existait pas.'"
                 }
               }
             }

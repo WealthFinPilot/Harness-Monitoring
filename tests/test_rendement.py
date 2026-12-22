@@ -116,6 +116,16 @@ def test_session_sans_actif_min_hors_de_l_intensite(base):
     assert colonne(base, "intensite_m_par_h")[0] == pytest.approx(5.2056056 / (63 / 60), abs=1e-9)
 
 
+def test_croissance_en_part_du_total(base):
+    """Vue Croissance : S43 a atteint 15,08661825 / 36,60186825 de la consommation et 2 / 7 des
+    jalons ; la dernière semaine atteint 100 % des deux."""
+    conso, jalons = colonne(base, "part_conso_cumulee"), colonne(base, "part_jalons_cumulee")
+    assert conso[1] == pytest.approx(15.08661825 / 36.60186825, abs=1e-9)
+    assert jalons[1] == pytest.approx(2 / 7, abs=1e-9)
+    assert jalons[0] == 0
+    assert (conso[-1], jalons[-1]) == (pytest.approx(1), pytest.approx(1))
+
+
 def test_derniers_cumuls_egaux_aux_totaux(base):
     v, derniere = ligne(base), list(rendement(base).values())[-1]
     assert derniere["cumul_m"] == pytest.approx(v["conso_cumulee_m"], abs=1e-9)

@@ -34,6 +34,7 @@ CARTE_L, CARTE_H = 438, 150
 COURBE_L, COURBE_H = 568, 250
 BARRES_L, BARRES_H = 1152, 440
 COLONNES_L, COLONNES_H = 568, 250
+LEGENDE_L, LEGENDE_H = 1164, 30
 
 CLAY, SKY, OAT = "#D97757", "#5B9AD9", "#E3DACC"
 CLAY_FONCE = "#7A4636"
@@ -437,6 +438,49 @@ def colonnes_demandes() -> tuple[str, str, str]:
 
 
 # ── Textes des pages ──────────────────────────────────────────────────────────────────────────
+def legende_rendement() -> tuple[str, str, str]:
+    """Légende du graphique de rendement (Vue d'ensemble) : une pastille par série de la vue choisie
+    (barre pleine, trait plein ou pointillés), dans les couleurs du graphique, et le rappel de
+    l'unité. Une image et non la légende native : celle-ci listerait aussi les séries vides."""
+    BARRE, TRAIT_, TIRETS = "barre", "trait", "tirets"
+    vues = {
+        "Cumul": [(BARRE, CLAY, "Tokens consommés depuis le début (axe de gauche)"),
+                  (TRAIT_, SKY, "Jalons livrés depuis le début (axe de droite)")],
+        "Croissance": [(TRAIT_, CLAY, "Part des tokens déjà consommée"),
+                       (TRAIT_, SKY, "Part des jalons déjà livrée")],
+        "Par semaine": [(BARRE, CLAY, "Tokens consommés dans la semaine (axe de gauche)"),
+                        (TRAIT_, SKY, "Jalons livrés dans la semaine (axe de droite)")],
+        "Coût par jalon": [(TRAIT_, OAT, "Depuis le début"), (TIRETS, GRIS_MOYEN, "Semaine par semaine")],
+        "Coût d'une heure": [(TRAIT_, OAT, "Millions de tokens pour une heure de travail de Claude")],
+    }
+    H, y = LEGENDE_H, LEGENDE_H // 2
+
+    def pastille(genre: str, teinte: str, x: int) -> str:
+        if genre == BARRE:
+            return f"<rect x='{x}' y='{y - 7}' width='22' height='14' rx='2' fill='{teinte}'/>"
+        tirets = " stroke-dasharray='5 4'" if genre == TIRETS else ""
+        return f"<line x1='{x}' x2='{x + 22}' y1='{y}' y2='{y}' stroke='{teinte}' stroke-width='3'{tirets}/>"
+
+    branches = []
+    for vue, series in vues.items():
+        x, morceaux = 0, []
+        for genre, teinte, libelle in series:
+            morceaux.append(pastille(genre, teinte, x)
+                            + f"<text x='{x + 30}' y='{y + 5}' font-family='Segoe UI' font-size='14' fill='{GRIS_CLAIR}'>{libelle}</text>")
+            x += 30 + int(len(libelle) * 7.4) + 36
+        branches.append(f'"{vue}", "' + "".join(morceaux).replace('"', '""') + '"')
+    dax = f"""
+			VAR vue = [Vue du rendement choisie]
+			VAR series = SWITCH ( vue, {", ".join(branches)} )
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='{LEGENDE_L}' height='{H}' viewBox='0 0 {LEGENDE_L} {H}'>"
+					& series
+					& "<text x='{LEGENDE_L}' y='{y + 5}' font-family='Segoe UI' font-size='13' fill='{GRIS_TEXTE}' text-anchor='end'>M = millions de tokens</text>"
+					& "</svg>"
+			RETURN {uri("svg")}"""
+    return ("Légende du rendement", "Légende du graphique de rendement de la Vue d'ensemble : séries de la vue choisie, et unité.", dax)
+
+
 def textes() -> list[tuple[str, str, str]]:
     return [
         ("Titre du détail",
@@ -468,7 +512,7 @@ def bloc_mesure(nom: str, description: str, dax: str, image: bool) -> str:
 
 
 def ecrire() -> int:
-    images = mesures() + [courbe_consommation(), barres_barrieres(), colonnes_demandes()]
+    images = mesures() + [courbe_consommation(), barres_barrieres(), colonnes_demandes(), legende_rendement()]
     blocs = [bloc_mesure(n, d, x, True) for n, d, x in images]
     blocs += [bloc_mesure(n, d, x, False) for n, d, x in textes()]
     tag = lambda s: uuid.uuid5(uuid.NAMESPACE_URL, "harness-monitoring/indicateurs/" + s)  # noqa: E731

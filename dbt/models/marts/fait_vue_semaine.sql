@@ -110,6 +110,11 @@ select
     *,
     case when not en_cours then conso_attribuee_m / nullif(jalons_acceptes, 0) end as cout_par_jalon_m,
     case when not en_cours then cumul_attribue_m / nullif(jalons_cumul, 0) end as cout_par_jalon_cumul_m,
-    case when not en_cours then conso_avec_actif_m / nullif(heures_actives, 0) end as intensite_m_par_h
+    case when not en_cours then conso_avec_actif_m / nullif(heures_actives, 0) end as intensite_m_par_h,
+    -- Vue Croissance : part du total de la période déjà atteinte à la fin de chaque semaine, pour
+    -- la consommation et pour les jalons, sur une même échelle de 0 à 1. Semaine en cours comprise
+    -- (elle porte le total) ; NULL si le total vaut zéro.
+    cumul_m / nullif(sum(conso_m) over (), 0) as part_conso_cumulee,
+    jalons_cumul / nullif(sum(jalons_acceptes) over (), 0) as part_jalons_cumulee
 from grille
 order by debut_semaine

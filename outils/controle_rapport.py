@@ -8,8 +8,9 @@ retour vers la Synthèse ; (c) page de détail atteinte par extraction depuis ch
 (h) Pareto alimenté par la fenêtre active de la table Maintenant ;
 (i) page Vue d'ensemble (jalon 5) : deuxième page, onglets, aucune médiane en DAX, aucune durée de
 session. Elle suit aussi (b), (d) et (e) ;
-(j) rendement de la Vue d'ensemble (jalon 6) : graphique combiné, segment sur une table de choix
-sans relation à quatre vues, titres des blocs Sous-agents et Skills avec leur période.
+(j) rendement de la Vue d'ensemble (jalon 6) : graphique combiné aux deux axes visibles, segment sur
+une table de choix sans relation à cinq vues, légende graphique, une unité dans le format de chaque
+mesure des graphiques de la page, titres des blocs Sous-agents et Skills avec leur période.
 
 Fermé par défaut : une page, une tuile ou un fichier introuvable est un échec, jamais un
 « rien trouvé ». Sortie en code 1 au moindre échec.
@@ -49,7 +50,7 @@ LIEN_SANS_PAGE = {"entretien": "Lien de la tuile"}
 
 # Mesures d'image qui habillent la page sans porter de donnée.
 HABILLAGE = {"Robot Claude Code", "Trois points de console", "Badge du feu", "Fond de tuile",
-             "En-tête de tuile", "Bilan des feux"}
+             "En-tête de tuile", "Bilan des feux", "Légende du rendement"}
 TYPES_HORS_DONNEES = {"textbox", "shape", "image", "actionButton", "cardVisual", "slicer"}
 
 # Dates de règle admises dans un texte posé à la main (critère d).
@@ -324,8 +325,9 @@ verdict("duree_min" not in page_brute, "i", "duree_min absente des visuels et de
 verdict("Badge du feu" not in utilisees, "i", "aucun feu sur la page")
 
 # --- (j) Rendement -------------------------------------------------------------------------
-print("\n(j) Vue d'ensemble : graphique de rendement à quatre vues, titres avec leur période")
-CHOIX, VUES_RENDEMENT = "Vue du rendement", ["Cumul", "Par semaine", "Coût par jalon", "Intensité"]
+print("\n(j) Vue d'ensemble : graphique de rendement à cinq vues, axes, légende, unités, titres avec leur période")
+CHOIX = "Vue du rendement"
+VUES_RENDEMENT = ["Cumul", "Croissance", "Par semaine", "Coût par jalon", "Coût d'une heure"]
 combos = [c["visual"] for c in vue["visuels"] if c["visual"]["visualType"] == "lineClusteredColumnComboChart"]
 verdict(len(combos) == 1, "j", f"{len(combos)} graphique combiné sur la page")
 if combos:
@@ -344,6 +346,7 @@ verdict(fichier_choix.exists(), "j", f"table {CHOIX} présente dans le modèle")
 if fichier_choix.exists():
     tmdl_choix = fichier_choix.read_text(encoding="utf-8")
     valeurs = re.findall(r'\{"([^"]+)", \d+\}', tmdl_choix)
+    valeurs = [x.replace('""', '"') for x in valeurs]
     verdict(valeurs == VUES_RENDEMENT, "j", f"valeurs de la table de choix : {', '.join(valeurs) or '— aucune'}")
 relations = (MODELE / "relationships.tmdl").read_text(encoding="utf-8")
 verdict(CHOIX not in relations, "j", f"aucune relation sur {CHOIX} : le segment ne filtre aucune table")
@@ -351,6 +354,27 @@ corps = {m: c.group(1) for m, c in corps_mesures.items() if c}
 lisent = [m for m, c in corps.items() if "[Vue du rendement choisie]" in c]
 verdict("SELECTEDVALUE ( 'Vue du rendement'[Vue]" in tmdl and len(lisent) >= 4, "j",
         f"{len(lisent)} mesures de la page lisent la vue choisie : {', '.join(lisent)}")
+if combos:
+    axes = combos[0]["objects"].get("valueAxis", [{}])[0].get("properties", {})
+    verdict(litteral(axes.get("show")) == "true" and litteral(axes.get("secShow")) == "true", "j",
+            "axes du graphique visibles (principal et secondaire) : sinon les lignes passent sur l'échelle des barres")
+    natif = combos[0]["objects"].get("legend", [{}])[0].get("properties", {})
+    verdict(litteral(natif.get("show")) == "false" and "Légende du rendement" in utilisees, "j",
+            "légende graphique (image Légende du rendement), légende native masquée")
+sous_titre = corps.get("Sous-titre du rendement", "")
+verdict(bool(sous_titre) and not re.search(r"pointill|trait plein|tirets", sous_titre, re.I), "j",
+        "le sous-titre ne décrit pas les séries en toutes lettres (pointillés, trait plein, tirets)")
+# Unité : toute mesure d'un graphique de la page a un format avec un littéral (" M", " jalons"…) ou un %.
+graphiques = [c["visual"] for c in vue["visuels"] if c["visual"]["visualType"] not in TYPES_HORS_DONNEES]
+sans_unite = []
+for m in sorted({m for g in graphiques for m in mesures(g)}):
+    bloc_m = re.search(r"\n\tmeasure '?" + re.escape(m.replace("'", "''")) + r"'? =.*?(?=\n\t(?:measure|column|partition|///)|\Z)",
+                       tmdl, re.S)
+    fmt = re.search(r"formatString: (.*)", bloc_m.group(0)) if bloc_m else None
+    if not fmt or not re.search(r'"[^"]*[A-Za-zé/][^"]*"|%', fmt.group(1)):
+        sans_unite.append(f"{m} ({fmt.group(1) if fmt else 'aucun format'})")
+verdict(bool(graphiques) and not sans_unite, "j", f"{len(graphiques)} graphiques : une unité dans le format de chaque mesure"
+        + (f" — sans unité : {', '.join(sans_unite)}" if sans_unite else ""))
 titres_blocs = [t for c in vue["visuels"] for t in textes_poses(c["visual"]) if t.startswith(("Sous-agents", "Skills"))]
 verdict(len(titres_blocs) == 2 and all("depuis le début de la mesure" in t for t in titres_blocs), "j",
         "titres des blocs : " + " | ".join(titres_blocs))

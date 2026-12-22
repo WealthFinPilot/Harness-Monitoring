@@ -3,9 +3,9 @@
   "name": "fad5b0feef090d2bfe80",
   "position": {
     "x": 60,
-    "y": 516,
+    "y": 522,
     "z": 2300,
-    "height": 270,
+    "height": 248,
     "width": 1176,
     "tabOrder": 2300
   },
@@ -73,11 +73,11 @@
                       "Entity": "Portrait par semaine"
                     }
                   },
-                  "Property": "Ratio du rendement"
+                  "Property": "Part des tokens"
                 }
               },
-              "queryRef": "Portrait par semaine.Ratio du rendement",
-              "nativeQueryRef": "Ratio du rendement"
+              "queryRef": "Portrait par semaine.Part des tokens",
+              "nativeQueryRef": "Part des tokens"
             },
             {
               "field": {
@@ -87,11 +87,53 @@
                       "Entity": "Portrait par semaine"
                     }
                   },
-                  "Property": "Ratio de la semaine"
+                  "Property": "Part des jalons"
                 }
               },
-              "queryRef": "Portrait par semaine.Ratio de la semaine",
-              "nativeQueryRef": "Ratio de la semaine"
+              "queryRef": "Portrait par semaine.Part des jalons",
+              "nativeQueryRef": "Part des jalons"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Portrait par semaine"
+                    }
+                  },
+                  "Property": "Coût par jalon cumulé"
+                }
+              },
+              "queryRef": "Portrait par semaine.Coût par jalon cumulé",
+              "nativeQueryRef": "Coût par jalon cumulé"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Portrait par semaine"
+                    }
+                  },
+                  "Property": "Coût par jalon de la semaine"
+                }
+              },
+              "queryRef": "Portrait par semaine.Coût par jalon de la semaine",
+              "nativeQueryRef": "Coût par jalon de la semaine"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Portrait par semaine"
+                    }
+                  },
+                  "Property": "Coût d'une heure"
+                }
+              },
+              "queryRef": "Portrait par semaine.Coût d'une heure",
+              "nativeQueryRef": "Coût d'une heure"
             }
           ]
         }
@@ -167,14 +209,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
             "secShow": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -182,6 +224,70 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9C9A92'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "secLabelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9C9A92'"
+                    }
+                  }
+                }
+              }
+            },
+            "secFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "secShowAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "secStart": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }
@@ -326,6 +432,42 @@
                 "color": {
                   "expr": {
                     "Literal": {
+                      "Value": "'#D97757'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Portrait par semaine.Part des tokens"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B9AD9'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Portrait par semaine.Part des jalons"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
                       "Value": "'#E3DACC'"
                     }
                   }
@@ -334,7 +476,7 @@
             }
           },
           "selector": {
-            "metadata": "Portrait par semaine.Ratio du rendement"
+            "metadata": "Portrait par semaine.Coût par jalon cumulé"
           }
         },
         {
@@ -352,7 +494,25 @@
             }
           },
           "selector": {
-            "metadata": "Portrait par semaine.Ratio de la semaine"
+            "metadata": "Portrait par semaine.Coût par jalon de la semaine"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E3DACC'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Portrait par semaine.Coût d'une heure"
           }
         }
       ],
@@ -393,7 +553,7 @@
             }
           },
           "selector": {
-            "metadata": "Portrait par semaine.Ratio de la semaine"
+            "metadata": "Portrait par semaine.Coût par jalon de la semaine"
           }
         }
       ]
@@ -478,7 +638,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Consommation, jalons acceptés, coût par jalon ou intensité par semaine ISO, selon la vue choisie ; la semaine en cours est marquée'"
+                  "Value": "'Tokens consommés et jalons livrés par semaine ISO, selon la vue choisie : cumul, croissance, semaine par semaine, coût par jalon ou coût d''une heure ; la semaine en cours est marquée'"
                 }
               }
             }

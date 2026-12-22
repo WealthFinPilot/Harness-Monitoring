@@ -4,10 +4,10 @@
   "position": {
     "x": 1284,
     "y": 486,
-    "z": 2900,
+    "z": 3000,
     "height": 230,
     "width": 576,
-    "tabOrder": 2900
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -192,13 +192,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "1L"
                 }
               }
             },

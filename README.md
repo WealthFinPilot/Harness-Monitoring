@@ -15,8 +15,9 @@ Trois questions traitées :
    (page « Barrières »).
 
 La page « Synthèse » réunit les réponses, un feu et une action par question. La page « Vue
-d'ensemble » décrit toute la période sans la juger : ce que la consommation livre (quatre vues :
-cumul face aux jalons acceptés, semaine par semaine, coût par jalon, intensité par heure active),
+d'ensemble » décrit toute la période sans la juger : ce que la consommation livre (cinq vues :
+cumul face aux jalons acceptés, croissance comparée en part du total, semaine par semaine, coût par
+jalon, coût d'une heure de travail),
 session et semaine typiques (médianes), sous-agents et skills les plus sollicités, base de
 connaissances.
 
@@ -93,8 +94,9 @@ ou une autre variante.
 - Une donnée absente est un champ vide, lu comme NULL, jamais comme zéro.
 - **Rendement** : un jalon est un contrat accepté, compté dans la semaine de sa clôture. Le coût
   par jalon ne divise que la consommation des projets qui ont livré au moins un jalon accepté ;
-  la part restante (« non attribuée ») est affichée à côté. L'intensité rapporte la consommation
-  aux heures actives de Claude (écarts d'au plus 10 min entre messages, définition de
+  la part restante (« non attribuée ») est affichée à côté. La croissance compare, semaine par
+  semaine, la part du total des tokens et la part du total des jalons déjà atteintes. Le coût d'une
+  heure rapporte la consommation aux heures actives de Claude (écarts d'au plus 10 min entre messages, définition de
   l'exporteur ; des sessions parallèles s'additionnent). La semaine en cours n'entre dans aucun
   ratio.
 - **Barrières** : chaque hook n'est mesuré qu'à partir de son début de journalisation (le
