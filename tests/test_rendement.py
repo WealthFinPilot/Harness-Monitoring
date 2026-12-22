@@ -116,14 +116,19 @@ def test_session_sans_actif_min_hors_de_l_intensite(base):
     assert colonne(base, "intensite_m_par_h")[0] == pytest.approx(5.2056056 / (63 / 60), abs=1e-9)
 
 
-def test_croissance_en_part_du_total(base):
-    """Vue Croissance : S43 a atteint 15,08661825 / 36,60186825 de la consommation et 2 / 7 des
-    jalons ; la dernière semaine atteint 100 % des deux."""
-    conso, jalons = colonne(base, "part_conso_cumulee"), colonne(base, "part_jalons_cumulee")
-    assert conso[1] == pytest.approx(15.08661825 / 36.60186825, abs=1e-9)
-    assert jalons[1] == pytest.approx(2 / 7, abs=1e-9)
-    assert jalons[0] == 0
-    assert (conso[-1], jalons[-1]) == (pytest.approx(1), pytest.approx(1))
+def test_croissance_par_palier(base):
+    """Semaine typique (médiane des semaines closes S43 à S46) : (3,6 + 6,95525) / 2 = 5,277625 M et
+    1 jalon. S43 : base S42 de 5,2056056 M, sous la semaine typique → absente. S44 : 16,23661825 /
+    15,08661825 - 1 et 2 / 2 - 1 = 0 (un vrai zéro : aucun jalon de plus). S45 : 23,19186825 /
+    16,23661825 - 1 et 3 / 2 - 1. S47 en cours : absente."""
+    tokens, jalons = colonne(base, "croissance_tokens"), colonne(base, "croissance_jalons")
+    assert tokens[:2] == [None, None] and jalons[:2] == [None, None]
+    assert tokens[2] == pytest.approx(16.23661825 / 15.08661825 - 1, abs=1e-9)
+    assert jalons[2] == 0
+    assert tokens[3] == pytest.approx(23.19186825 / 16.23661825 - 1, abs=1e-9)
+    assert jalons[3] == pytest.approx(0.5, abs=1e-9)
+    assert jalons[4] == pytest.approx(4 / 3 - 1, abs=1e-9)
+    assert (tokens[-1], jalons[-1]) == (None, None)
 
 
 def test_derniers_cumuls_egaux_aux_totaux(base):

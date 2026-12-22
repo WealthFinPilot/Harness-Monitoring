@@ -21,61 +21,43 @@ table 'Portrait par semaine'
 	measure 'Vue du rendement choisie' = SELECTEDVALUE ( 'Vue du rendement'[Vue], "Cumul" )
 		lineageTag: 8b471f74-dc2f-5998-9857-be1d6fc4d5f7
 
-	/// Barres (axe de gauche) : tokens consommés, cumulés (Cumul) ou de la semaine (Par semaine) ; vide ailleurs.
-	measure 'Consommation du rendement' =
+	/// Barres (axe de gauche) : tokens consommés depuis le début (Cumul) ou croissance du total des tokens en une semaine (Croissance) ; vide ailleurs. Format selon la vue : l'axe prend le format de sa première mesure.
+	measure 'Barres du rendement' =
 			VAR vue = [Vue du rendement choisie]
 			RETURN
-				SWITCH ( vue, "Cumul", MAX ( 'Portrait par semaine'[cumul_m] ), "Par semaine", SUM ( 'Portrait par semaine'[conso_m] ) )
-		formatString: #,##0.0" M"
-		lineageTag: 7bc79d0b-f2d4-5245-9bee-75e3c2079e28
+				SWITCH ( vue, "Cumul", MAX ( 'Portrait par semaine'[cumul_m] ), "Croissance", MAX ( 'Portrait par semaine'[croissance_tokens] ) )
+		formatStringDefinition = SWITCH ( [Vue du rendement choisie], "Croissance", "+0 %;-0 %;0 %", "#,##0.0"" M""" )
+		lineageTag: adf38e70-ead1-5759-9453-02637f36c519
 
-	/// Ligne (axe de droite) : jalons livrés, cumulés (Cumul) ou dans la semaine (Par semaine) ; vide ailleurs.
-	measure 'Jalons du rendement' =
+	/// Seconde barre de la vue Croissance : croissance du total des jalons en une semaine.
+	measure 'Croissance des jalons' = IF ( [Vue du rendement choisie] = "Croissance", MAX ( 'Portrait par semaine'[croissance_jalons] ) )
+		formatString: +0 %;-0 %;0 %
+		lineageTag: 2bddd56b-56f1-5ce4-978e-2ed0b949670e
+
+	/// Ligne (axe de droite) : jalons livrés depuis le début (Cumul), tokens par jalon depuis le début (Coût par jalon) ou tokens par heure de travail (Coût d'une heure) ; vide en Croissance et pour la semaine en cours des ratios. Format selon la vue.
+	measure 'Ligne du rendement' =
 			VAR vue = [Vue du rendement choisie]
 			RETURN
-				SWITCH ( vue, "Cumul", MAX ( 'Portrait par semaine'[jalons_cumul] ), "Par semaine", SUM ( 'Portrait par semaine'[jalons_acceptes] ) )
-		formatString: 0" jalons"
-		lineageTag: df01e7ee-6917-5263-a00f-67776e1176eb
-
-	/// Vue Croissance : part du total des tokens déjà consommée à la fin de la semaine.
-	measure 'Part des tokens' = IF ( [Vue du rendement choisie] = "Croissance", MAX ( 'Portrait par semaine'[part_conso_cumulee] ) )
-		formatString: 0 %
-		lineageTag: 1c28d8ed-5d83-52b7-9867-376da39d82de
-
-	/// Vue Croissance : part du total des jalons déjà livrée à la fin de la semaine.
-	measure 'Part des jalons' = IF ( [Vue du rendement choisie] = "Croissance", MAX ( 'Portrait par semaine'[part_jalons_cumulee] ) )
-		formatString: 0 %
-		lineageTag: 5f842fff-0511-581d-8c22-49b19ac0ee5b
-
-	/// Vue Coût par jalon : tokens des projets à jalon depuis le début, divisés par les jalons livrés depuis le début. Vide pour la semaine en cours.
-	measure 'Coût par jalon cumulé' = IF ( [Vue du rendement choisie] = "Coût par jalon", MAX ( 'Portrait par semaine'[cout_par_jalon_cumul_m] ) )
-		formatString: #,##0.0" M/jalon"
-		lineageTag: f93c6b42-e0c8-5547-a57a-72b688d59f44
-
-	/// Vue Coût par jalon : tokens des projets à jalon de la semaine, divisés par les jalons de la semaine ; vide sans jalon.
-	measure 'Coût par jalon de la semaine' = IF ( [Vue du rendement choisie] = "Coût par jalon", MAX ( 'Portrait par semaine'[cout_par_jalon_m] ) )
-		formatString: #,##0.0" M/jalon"
-		lineageTag: ebb3132c-5c7c-586e-bee6-5b27aa9e3a27
-
-	/// Vue Coût d'une heure : millions de tokens consommés pour une heure de travail effectif de Claude. Vide pour la semaine en cours.
-	measure 'Coût d''une heure' = IF ( [Vue du rendement choisie] = "Coût d'une heure", MAX ( 'Portrait par semaine'[intensite_m_par_h] ) )
-		formatString: #,##0.0" M/h"
-		lineageTag: 6a741448-4f19-5e9e-b071-fbd1fcbc8d11
+				SWITCH (
+					vue,
+					"Cumul", MAX ( 'Portrait par semaine'[jalons_cumul] ),
+					"Coût par jalon", MAX ( 'Portrait par semaine'[cout_par_jalon_cumul_m] ),
+					"Coût d'une heure", MAX ( 'Portrait par semaine'[intensite_m_par_h] )
+				)
+		formatStringDefinition = SWITCH ( [Vue du rendement choisie], "Cumul", "0"" jalons""", "Coût par jalon", "#,##0.0"" M/jalon""", "Coût d'une heure", "#,##0.0"" M/h""", "0" )
+		lineageTag: c06b0e32-a2f5-557b-81e1-9f8b058a70be
 
 	/// Sous-titre du graphique de rendement : la question à laquelle répond la vue choisie, en mots simples.
 	measure 'Sous-titre du rendement' =
 			VAR vue = [Vue du rendement choisie]
 			VAR depuis = FORMAT ( MAX ( 'Repère'[Début de la mesure] ), "d mmmm", "fr-FR" )
-			VAR total = FORMAT ( MAX ( Portrait[conso_cumulee_m] ), "#,##0", "fr-FR" )
-			VAR jalons = MAX ( Portrait[jalons_acceptes] )
 			VAR hors = FORMAT ( MAX ( Portrait[part_non_attribuee] ), "0 %", "fr-FR" )
 			RETURN
 				SWITCH (
 					vue,
 					"Cumul", "Tokens consommés et jalons livrés depuis le " & depuis & ", chacun sur son axe.",
-					"Croissance", "Part du total atteinte chaque semaine. Si les tokens montent plus vite que les jalons, livrer coûte plus cher. À ce jour : " & total & " M de tokens, " & jalons & " jalons.",
-					"Par semaine", "Tokens consommés et jalons livrés, semaine par semaine.",
-					"Coût par jalon", "Combien de tokens pour livrer un jalon. " & hors & " des tokens vont à des projets sans jalon : ils n’entrent pas dans ce calcul.",
+					"Croissance", "De combien chaque total a grandi en une semaine. Barre des jalons plus haute : la livraison a progressé plus vite que la dépense.",
+					"Coût par jalon", "Tokens dépensés par jalon livré, depuis le début : une cassure signale un changement. " & hors & " des tokens (projets sans jalon) n’y entrent pas.",
 					"Coût d'une heure", "Combien de tokens Claude consomme pour une heure de travail effectif."
 				)
 		lineageTag: d0da8218-80c9-5000-828c-593f33007615
@@ -189,29 +171,29 @@ table 'Portrait par semaine'
 		summarizeBy: none
 		sourceColumn: intensite_m_par_h
 
-	/// Part du total des tokens atteinte à la fin de la semaine.
-	column part_conso_cumulee
+	/// Croissance du total des tokens en une semaine ; vide sur une base trop petite ou en cours.
+	column croissance_tokens
 		dataType: double
 		isHidden
-		lineageTag: 41b764a4-d612-540d-b039-e453ad6dd519
+		lineageTag: 0ea8b5bf-3017-5c64-aea6-237871a8c0cf
 		summarizeBy: none
-		sourceColumn: part_conso_cumulee
+		sourceColumn: croissance_tokens
 
-	/// Part du total des jalons atteinte à la fin de la semaine.
-	column part_jalons_cumulee
+	/// Croissance du total des jalons en une semaine ; vide sur une base trop petite ou en cours.
+	column croissance_jalons
 		dataType: double
 		isHidden
-		lineageTag: 5f80bae7-ae9a-5704-a9e0-38ed3c77e1bc
+		lineageTag: ac6e168a-bc70-5fd9-8002-b5d3fb92b5e2
 		summarizeBy: none
-		sourceColumn: part_jalons_cumulee
+		sourceColumn: croissance_jalons
 
 	partition fait_vue_semaine = m
 		mode: import
 		source =
 				let
 					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_vue_semaine.parquet")),
-					Colonnes = Table.SelectColumns(Source, {"debut_semaine", "semaine_courte", "partielle", "cumul_m", "pages_creees", "consultations", "semaine_affichee", "conso_m", "jalons_acceptes", "jalons_cumul", "cout_par_jalon_m", "cout_par_jalon_cumul_m", "intensite_m_par_h", "part_conso_cumulee", "part_jalons_cumulee"}),
-					Types = Table.TransformColumnTypes(Colonnes, {{"debut_semaine", type date}, {"semaine_courte", type text}, {"partielle", type logical}, {"cumul_m", type number}, {"pages_creees", Int64.Type}, {"consultations", Int64.Type}, {"semaine_affichee", type text}, {"conso_m", type number}, {"jalons_acceptes", Int64.Type}, {"jalons_cumul", Int64.Type}, {"cout_par_jalon_m", type number}, {"cout_par_jalon_cumul_m", type number}, {"intensite_m_par_h", type number}, {"part_conso_cumulee", type number}, {"part_jalons_cumulee", type number}})
+					Colonnes = Table.SelectColumns(Source, {"debut_semaine", "semaine_courte", "partielle", "cumul_m", "pages_creees", "consultations", "semaine_affichee", "conso_m", "jalons_acceptes", "jalons_cumul", "cout_par_jalon_m", "cout_par_jalon_cumul_m", "intensite_m_par_h", "croissance_tokens", "croissance_jalons"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"debut_semaine", type date}, {"semaine_courte", type text}, {"partielle", type logical}, {"cumul_m", type number}, {"pages_creees", Int64.Type}, {"consultations", Int64.Type}, {"semaine_affichee", type text}, {"conso_m", type number}, {"jalons_acceptes", Int64.Type}, {"jalons_cumul", Int64.Type}, {"cout_par_jalon_m", type number}, {"cout_par_jalon_cumul_m", type number}, {"intensite_m_par_h", type number}, {"croissance_tokens", type number}, {"croissance_jalons", type number}})
 				in
 					Types
 

@@ -159,36 +159,34 @@ def vue_ensemble() -> dict[str, dict]:
                      "Carte base de connaissances"]))
     PS, PE = "Portrait par semaine", "Portrait par élément"
     x, y, w, h1 = MARGE, ZONE_Y, GAUCHE_L, 380
-    # Rendement (jalon 6) : un graphique combiné, cinq vues au choix par un segment lié à une table
+    # Rendement (jalon 6) : un graphique combiné, quatre vues au choix par un segment lié à une table
     # sans relation ; les mesures lisent la vue choisie et laissent vides les séries hors de la vue.
     # Les deux axes restent visibles : masqué, l'axe secondaire ramène les lignes sur l'échelle des
     # barres et la pente des jalons disparaît. Légende : image (Indicateurs), pas la légende native.
     v.update(bloc("cumul", x, y, w, h1, titre="Ce que la consommation livre"))
     v["cumul_vue"] = segment("Vue du rendement", "Vue", "Cumul", "Choix de la vue du graphique de rendement",
-                             position=(x + w - 800, y + 10, 782, 40))
+                             position=(x + w - 660, y + 10, 642, 40))
     v["cumul_sous_titre"] = carte_texte(PS, "Sous-titre du rendement", "Sous-titre du rendement : la question de la vue choisie",
                                         12, GRIS_CLAIR, position=(x + 18, y + 54, w - 36, 28))
-    series = [("Jalons du rendement", SKY, False), ("Part des tokens", CLAY, False), ("Part des jalons", SKY, False),
-              ("Coût par jalon cumulé", OAT, False), ("Coût par jalon de la semaine", GRIS_MOYEN, True),
-              ("Coût d'une heure", OAT, False)]
     v["cumul_graphique"] = graphique(
         "lineClusteredColumnComboChart",
-        {"Category": [colonne(PS, "Semaine du rendement")], "Y": [mesure(PS, "Consommation du rendement")],
-         "Y2": [mesure(PS, n) for n, _, _ in series]},
-        "Tokens consommés et jalons livrés par semaine ISO, selon la vue choisie : cumul, croissance, "
-        "semaine par semaine, coût par jalon ou coût d'une heure ; la semaine en cours est marquée",
+        {"Category": [colonne(PS, "Semaine du rendement")],
+         "Y": [mesure(PS, "Barres du rendement"), mesure(PS, "Croissance des jalons")],
+         "Y2": [mesure(PS, "Ligne du rendement")]},
+        "Tokens consommés et jalons livrés par semaine ISO, selon la vue choisie : cumul, croissance en une "
+        "semaine, coût par jalon ou coût d'une heure ; la semaine en cours est marquée",
         tri=(colonne(PS, "Semaine du rendement"), "Ascending"),
         objets={
-            "dataPoint": [{"properties": {"fill": couleur(CLAY)}}]
-                         + [{"properties": {"fill": couleur(t)}, "selector": {"metadata": f"{PS}.{n}"}} for n, t, _ in series],
-            "lineStyles": [{"properties": {"strokeWidth": lit("3D"), "showMarker": lit("true")}}]
-                          + [{"properties": {"lineStyle": texte_lit("dashed"), "strokeWidth": lit("2D")},
-                              "selector": {"metadata": f"{PS}.{n}"}} for n, _, pointilles in series if pointilles],
+            "dataPoint": [{"properties": {"fill": couleur(CLAY)}},
+                          {"properties": {"fill": couleur(SKY)}, "selector": {"metadata": f"{PS}.Croissance des jalons"}},
+                          {"properties": {"fill": couleur(SKY)}, "selector": {"metadata": f"{PS}.Ligne du rendement"}}],
+            "lineStyles": [{"properties": {"strokeWidth": lit("3D"), "showMarker": lit("true")}}],
+            # Unités d'affichage à « aucune » (1D) : en Auto, Power BI réécrit le format dynamique.
             "valueAxis": [{"properties": {"show": lit("true"), "secShow": lit("true"), "gridlineShow": lit("false"),
                                           "labelColor": couleur(GRIS_TEXTE), "fontSize": lit("11D"),
-                                          "showAxisTitle": lit("false"), "secLabelColor": couleur(GRIS_TEXTE),
-                                          "secFontSize": lit("11D"), "secShowAxisTitle": lit("false"),
-                                          "start": lit("0D"), "secStart": lit("0D")}}],
+                                          "showAxisTitle": lit("false"), "labelDisplayUnits": lit("1D"),
+                                          "secLabelColor": couleur(GRIS_TEXTE), "secFontSize": lit("11D"),
+                                          "secShowAxisTitle": lit("false"), "secLabelDisplayUnits": lit("1D")}}],
             # Sans labelPrecision : chaque série garde le format de sa mesure, unité comprise.
             "labels": [{"properties": {"show": lit("true"), "color": couleur(IVORY), "fontSize": lit("12D"),
                                        "fontFamily": texte_lit(POLICE), "labelDisplayUnits": lit("1D")}}],

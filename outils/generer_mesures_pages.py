@@ -440,18 +440,16 @@ def colonnes_demandes() -> tuple[str, str, str]:
 # ── Textes des pages ──────────────────────────────────────────────────────────────────────────
 def legende_rendement() -> tuple[str, str, str]:
     """Légende du graphique de rendement (Vue d'ensemble) : une pastille par série de la vue choisie
-    (barre pleine, trait plein ou pointillés), dans les couleurs du graphique, et le rappel de
+    (barre pleine ou trait), dans les couleurs du graphique, et le rappel de
     l'unité. Une image et non la légende native : celle-ci listerait aussi les séries vides."""
     BARRE, TRAIT_, TIRETS = "barre", "trait", "tirets"
     vues = {
         "Cumul": [(BARRE, CLAY, "Tokens consommés depuis le début (axe de gauche)"),
                   (TRAIT_, SKY, "Jalons livrés depuis le début (axe de droite)")],
-        "Croissance": [(TRAIT_, CLAY, "Part des tokens déjà consommée"),
-                       (TRAIT_, SKY, "Part des jalons déjà livrée")],
-        "Par semaine": [(BARRE, CLAY, "Tokens consommés dans la semaine (axe de gauche)"),
-                        (TRAIT_, SKY, "Jalons livrés dans la semaine (axe de droite)")],
-        "Coût par jalon": [(TRAIT_, OAT, "Depuis le début"), (TIRETS, GRIS_MOYEN, "Semaine par semaine")],
-        "Coût d'une heure": [(TRAIT_, OAT, "Millions de tokens pour une heure de travail de Claude")],
+        "Croissance": [(BARRE, CLAY, "Croissance des tokens en une semaine"),
+                       (BARRE, SKY, "Croissance des jalons en une semaine")],
+        "Coût par jalon": [(TRAIT_, SKY, "Millions de tokens par jalon livré, depuis le début")],
+        "Coût d'une heure": [(TRAIT_, SKY, "Millions de tokens pour une heure de travail de Claude")],
     }
     H, y = LEGENDE_H, LEGENDE_H // 2
 

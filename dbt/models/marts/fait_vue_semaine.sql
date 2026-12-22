@@ -106,15 +106,44 @@ left join consultations as b on b.lundi = s.lundi
 left join jalons as j on j.lundi = s.lundi
 )
 
+, ratios as (
 select
     *,
     case when not en_cours then conso_attribuee_m / nullif(jalons_acceptes, 0) end as cout_par_jalon_m,
     case when not en_cours then cumul_attribue_m / nullif(jalons_cumul, 0) end as cout_par_jalon_cumul_m,
-    case when not en_cours then conso_avec_actif_m / nullif(heures_actives, 0) end as intensite_m_par_h,
-    -- Vue Croissance : part du total de la période déjà atteinte à la fin de chaque semaine, pour
-    -- la consommation et pour les jalons, sur une même échelle de 0 à 1. Semaine en cours comprise
-    -- (elle porte le total) ; NULL si le total vaut zéro.
-    cumul_m / nullif(sum(conso_m) over (), 0) as part_conso_cumulee,
-    jalons_cumul / nullif(sum(jalons_acceptes) over (), 0) as part_jalons_cumulee
+    case when not en_cours then conso_avec_actif_m / nullif(heures_actives, 0) end as intensite_m_par_h
 from grille
-order by debut_semaine
+),
+
+typique as (
+    -- Semaine typique : médiane des semaines closes et entièrement couvertes, pour la consommation
+    -- et pour les jalons. Sert de base minimale aux croissances.
+    select median(conso_m) as conso_typique, median(jalons_acceptes) as jalons_typique
+    from ratios
+    where not partielle
+)
+
+-- Vue Croissance, par palier : de combien chaque total (tokens, jalons) a grandi en une semaine,
+-- en part du total de la semaine précédente. Ne dépend que du passé (seul le seuil de démarrage,
+-- la semaine typique, peut bouger d'un export à l'autre), contrairement à une part du total final
+-- qui finirait à 100 % par construction. Calculée seulement si, pour les DEUX séries, le total de la
+-- semaine précédente atteint au moins une semaine typique : sur une base plus petite, une
+-- croissance (+4 200 % au démarrage du journal) ne veut rien dire. Semaine en cours exclue.
+select
+    r.*,
+    case when not r.en_cours and r.cumul_precedent_m >= t.conso_typique and r.jalons_precedents >= t.jalons_typique
+              and r.cumul_precedent_m > 0 and r.jalons_precedents > 0
+         then r.cumul_m / r.cumul_precedent_m - 1 end as croissance_tokens,
+    case when not r.en_cours and r.cumul_precedent_m >= t.conso_typique and r.jalons_precedents >= t.jalons_typique
+              and r.cumul_precedent_m > 0 and r.jalons_precedents > 0
+         then r.jalons_cumul / r.jalons_precedents - 1 end as croissance_jalons
+from (
+    select
+        *,
+        -- LAG : valeur de la ligne précédente dans l'ordre des semaines (la semaine d'avant).
+        lag(cumul_m) over (order by debut_semaine) as cumul_precedent_m,
+        lag(jalons_cumul) over (order by debut_semaine) as jalons_precedents
+    from ratios
+) as r
+cross join typique as t
+order by r.debut_semaine

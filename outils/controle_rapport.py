@@ -9,7 +9,7 @@ retour vers la Synthèse ; (c) page de détail atteinte par extraction depuis ch
 (i) page Vue d'ensemble (jalon 5) : deuxième page, onglets, aucune médiane en DAX, aucune durée de
 session. Elle suit aussi (b), (d) et (e) ;
 (j) rendement de la Vue d'ensemble (jalon 6) : graphique combiné aux deux axes visibles, segment sur
-une table de choix sans relation à cinq vues, légende graphique, une unité dans le format de chaque
+une table de choix sans relation à quatre vues, légende graphique, une unité dans le format de chaque
 mesure des graphiques de la page, titres des blocs Sous-agents et Skills avec leur période.
 
 Fermé par défaut : une page, une tuile ou un fichier introuvable est un échec, jamais un
@@ -325,9 +325,9 @@ verdict("duree_min" not in page_brute, "i", "duree_min absente des visuels et de
 verdict("Badge du feu" not in utilisees, "i", "aucun feu sur la page")
 
 # --- (j) Rendement -------------------------------------------------------------------------
-print("\n(j) Vue d'ensemble : graphique de rendement à cinq vues, axes, légende, unités, titres avec leur période")
+print("\n(j) Vue d'ensemble : graphique de rendement à quatre vues, axes, légende, unités, titres avec leur période")
 CHOIX = "Vue du rendement"
-VUES_RENDEMENT = ["Cumul", "Croissance", "Par semaine", "Coût par jalon", "Coût d'une heure"]
+VUES_RENDEMENT = ["Cumul", "Croissance", "Coût par jalon", "Coût d'une heure"]
 combos = [c["visual"] for c in vue["visuels"] if c["visual"]["visualType"] == "lineClusteredColumnComboChart"]
 verdict(len(combos) == 1, "j", f"{len(combos)} graphique combiné sur la page")
 if combos:
@@ -335,7 +335,7 @@ if combos:
             f"champs du graphique lus dans : {', '.join(sorted(tables_liees(combos[0])))}")
     qs = combos[0]["query"]["queryState"]
     barres, lignes = (len(qs.get(r, {}).get("projections", [])) for r in ("Y", "Y2"))
-    verdict(barres == 1 and lignes >= 2, "j", f"{barres} série en barres, {lignes} en lignes : "
+    verdict(barres >= 1 and lignes == 1, "j", f"{barres} séries en barres, {lignes} en ligne : "
             + ", ".join(mesures(combos[0])))
 segments = [c["visual"] for c in vue["visuels"] if c["visual"]["visualType"] == "slicer"]
 verdict(len(segments) == 1 and colonnes(segments[0], "Values") == [(CHOIX, "Vue")], "j",
@@ -370,7 +370,8 @@ sans_unite = []
 for m in sorted({m for g in graphiques for m in mesures(g)}):
     bloc_m = re.search(r"\n\tmeasure '?" + re.escape(m.replace("'", "''")) + r"'? =.*?(?=\n\t(?:measure|column|partition|///)|\Z)",
                        tmdl, re.S)
-    fmt = re.search(r"formatString: (.*)", bloc_m.group(0)) if bloc_m else None
+    # Format fixe (formatString:) ou dynamique (formatStringDefinition =) : un littéral ou un %.
+    fmt = re.search(r"formatString(?:Definition)?(?:: | = )(.*)", bloc_m.group(0)) if bloc_m else None
     if not fmt or not re.search(r'"[^"]*[A-Za-zé/][^"]*"|%', fmt.group(1)):
         sans_unite.append(f"{m} ({fmt.group(1) if fmt else 'aucun format'})")
 verdict(bool(graphiques) and not sans_unite, "j", f"{len(graphiques)} graphiques : une unité dans le format de chaque mesure"

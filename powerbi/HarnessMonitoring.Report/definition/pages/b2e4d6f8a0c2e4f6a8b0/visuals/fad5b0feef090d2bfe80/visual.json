@@ -41,11 +41,25 @@
                       "Entity": "Portrait par semaine"
                     }
                   },
-                  "Property": "Consommation du rendement"
+                  "Property": "Barres du rendement"
                 }
               },
-              "queryRef": "Portrait par semaine.Consommation du rendement",
-              "nativeQueryRef": "Consommation du rendement"
+              "queryRef": "Portrait par semaine.Barres du rendement",
+              "nativeQueryRef": "Barres du rendement"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Portrait par semaine"
+                    }
+                  },
+                  "Property": "Croissance des jalons"
+                }
+              },
+              "queryRef": "Portrait par semaine.Croissance des jalons",
+              "nativeQueryRef": "Croissance des jalons"
             }
           ]
         },
@@ -59,81 +73,11 @@
                       "Entity": "Portrait par semaine"
                     }
                   },
-                  "Property": "Jalons du rendement"
+                  "Property": "Ligne du rendement"
                 }
               },
-              "queryRef": "Portrait par semaine.Jalons du rendement",
-              "nativeQueryRef": "Jalons du rendement"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Portrait par semaine"
-                    }
-                  },
-                  "Property": "Part des tokens"
-                }
-              },
-              "queryRef": "Portrait par semaine.Part des tokens",
-              "nativeQueryRef": "Part des tokens"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Portrait par semaine"
-                    }
-                  },
-                  "Property": "Part des jalons"
-                }
-              },
-              "queryRef": "Portrait par semaine.Part des jalons",
-              "nativeQueryRef": "Part des jalons"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Portrait par semaine"
-                    }
-                  },
-                  "Property": "Coût par jalon cumulé"
-                }
-              },
-              "queryRef": "Portrait par semaine.Coût par jalon cumulé",
-              "nativeQueryRef": "Coût par jalon cumulé"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Portrait par semaine"
-                    }
-                  },
-                  "Property": "Coût par jalon de la semaine"
-                }
-              },
-              "queryRef": "Portrait par semaine.Coût par jalon de la semaine",
-              "nativeQueryRef": "Coût par jalon de la semaine"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Portrait par semaine"
-                    }
-                  },
-                  "Property": "Coût d'une heure"
-                }
-              },
-              "queryRef": "Portrait par semaine.Coût d'une heure",
-              "nativeQueryRef": "Coût d'une heure"
+              "queryRef": "Portrait par semaine.Ligne du rendement",
+              "nativeQueryRef": "Ligne du rendement"
             }
           ]
         }
@@ -252,6 +196,13 @@
                 }
               }
             },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
             "secLabelColor": {
               "solid": {
                 "color": {
@@ -277,17 +228,10 @@
                 }
               }
             },
-            "start": {
+            "secLabelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
-                }
-              }
-            },
-            "secStart": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
+                  "Value": "1D"
                 }
               }
             }
@@ -422,25 +366,7 @@
             }
           },
           "selector": {
-            "metadata": "Portrait par semaine.Jalons du rendement"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D97757'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Portrait par semaine.Part des tokens"
+            "metadata": "Portrait par semaine.Croissance des jalons"
           }
         },
         {
@@ -458,61 +384,7 @@
             }
           },
           "selector": {
-            "metadata": "Portrait par semaine.Part des jalons"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E3DACC'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Portrait par semaine.Coût par jalon cumulé"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#87867F'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Portrait par semaine.Coût par jalon de la semaine"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E3DACC'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Portrait par semaine.Coût d'une heure"
+            "metadata": "Portrait par semaine.Ligne du rendement"
           }
         }
       ],
@@ -533,27 +405,6 @@
                 }
               }
             }
-          }
-        },
-        {
-          "properties": {
-            "lineStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'dashed'"
-                }
-              }
-            },
-            "strokeWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Portrait par semaine.Coût par jalon de la semaine"
           }
         }
       ]
@@ -638,7 +489,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tokens consommés et jalons livrés par semaine ISO, selon la vue choisie : cumul, croissance, semaine par semaine, coût par jalon ou coût d''une heure ; la semaine en cours est marquée'"
+                  "Value": "'Tokens consommés et jalons livrés par semaine ISO, selon la vue choisie : cumul, croissance en une semaine, coût par jalon ou coût d''une heure ; la semaine en cours est marquée'"
                 }
               }
             }
