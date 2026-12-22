@@ -98,13 +98,22 @@ table Portrait
 		summarizeBy: none
 		sourceColumn: part_non_attribuee
 
+	/// Jalons acceptés sur toute la période (contrats au statut « accepté »).
+	column jalons_acceptes
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 00f3140c-a1d0-5335-8949-e8592da6efb0
+		summarizeBy: none
+		sourceColumn: jalons_acceptes
+
 	partition fait_vue_ensemble = m
 		mode: import
 		source =
 				let
 					Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_vue_ensemble.parquet")),
-					Colonnes = Table.SelectColumns(Source, {"sessions", "conso_cumulee_m", "mediane_session_m", "moyenne_session_m", "semaines_closes", "mediane_semaine_m", "consultations", "part_bibliothecaire", "pages_creees", "phrase", "part_non_attribuee"}),
-					Types = Table.TransformColumnTypes(Colonnes, {{"sessions", Int64.Type}, {"conso_cumulee_m", type number}, {"mediane_session_m", type number}, {"moyenne_session_m", type number}, {"semaines_closes", Int64.Type}, {"mediane_semaine_m", type number}, {"consultations", Int64.Type}, {"part_bibliothecaire", type number}, {"pages_creees", Int64.Type}, {"phrase", type text}, {"part_non_attribuee", type number}})
+					Colonnes = Table.SelectColumns(Source, {"sessions", "conso_cumulee_m", "mediane_session_m", "moyenne_session_m", "semaines_closes", "mediane_semaine_m", "consultations", "part_bibliothecaire", "pages_creees", "phrase", "part_non_attribuee", "jalons_acceptes"}),
+					Types = Table.TransformColumnTypes(Colonnes, {{"sessions", Int64.Type}, {"conso_cumulee_m", type number}, {"mediane_session_m", type number}, {"moyenne_session_m", type number}, {"semaines_closes", Int64.Type}, {"mediane_semaine_m", type number}, {"consultations", Int64.Type}, {"part_bibliothecaire", type number}, {"pages_creees", Int64.Type}, {"phrase", type text}, {"part_non_attribuee", type number}, {"jalons_acceptes", Int64.Type}})
 				in
 					Types
 

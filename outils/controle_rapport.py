@@ -375,6 +375,27 @@ for m in sorted({m for g in graphiques for m in mesures(g)}):
         sans_unite.append(f"{m} ({fmt.group(1) if fmt else 'aucun format'})")
 verdict(bool(graphiques) and not sans_unite, "j", f"{len(graphiques)} graphiques : une unité dans le format de chaque mesure"
         + (f" — sans unité : {', '.join(sans_unite)}" if sans_unite else ""))
+# Références Table[Colonne] des mesures de la page : chacune doit exister dans le TMDL de sa table.
+# Desktop affiche sinon « Un ou plusieurs champs présentent un problème » ; le contrôle statique
+# l'attrape avant l'ouverture (défaut du 2026-12-21 : Portrait[jalons_acceptes] absente).
+tables_tmdl = {}
+for f in (MODELE / "tables").glob("*.tmdl"):
+    t = f.read_text(encoding="utf-8")
+    entete = re.search(r"^table (.+)$", t, re.M)
+    if entete:
+        tables_tmdl[entete.group(1).strip().strip("'").replace("''", "'")] = set(
+            x.strip().strip("'").replace("''", "'")
+            for x in re.findall(r"^\t(?:column|measure) ('(?:[^']|'')+'|[^ =\n]+)", t, re.M))
+references = set()
+for m in utilisees:
+    bloc_m = re.search(r"\n\tmeasure '?" + re.escape(m.replace("'", "''")) + r"'? =(.*?)(?=\n\t(?:measure|column|partition|///)|\Z)",
+                       tmdl, re.S)
+    if bloc_m:
+        references |= set(re.findall(r"('(?:[^']|'')+'|\b[A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\[([^\]]+)\]", bloc_m.group(1)))
+inconnues = sorted(f"{t}[{c}]" for t, c in references
+                   if c not in tables_tmdl.get(t.strip("'").replace("''", "'"), set()))
+verdict(bool(references) and not inconnues, "j", f"{len(references)} références Table[Colonne] des mesures de la page, "
+        "toutes présentes dans le modèle" + (f" — introuvables : {', '.join(inconnues)}" if inconnues else ""))
 titres_blocs = [t for c in vue["visuels"] for t in textes_poses(c["visual"]) if t.startswith(("Sous-agents", "Skills"))]
 verdict(len(titres_blocs) == 2 and all("depuis le début de la mesure" in t for t in titres_blocs), "j",
         "titres des blocs : " + " | ".join(titres_blocs))
