@@ -26,8 +26,9 @@ table 'Portrait par semaine'
 			VAR vue = [Vue du rendement choisie]
 			RETURN
 				SWITCH ( vue, "Cumul", MAX ( 'Portrait par semaine'[cumul_m] ), "Croissance", MAX ( 'Portrait par semaine'[croissance_tokens] ) )
-		formatStringDefinition = SWITCH ( [Vue du rendement choisie], "Croissance", "+0 %;-0 %;0 %", "#,##0.0"" M""" )
 		lineageTag: adf38e70-ead1-5759-9453-02637f36c519
+
+		formatStringDefinition = SWITCH ( [Vue du rendement choisie], "Croissance", "+0 %;-0 %;0 %", "#,##0.0"" M""" )
 
 	/// Seconde barre de la vue Croissance : croissance du total des jalons en une semaine.
 	measure 'Croissance des jalons' = IF ( [Vue du rendement choisie] = "Croissance", MAX ( 'Portrait par semaine'[croissance_jalons] ) )
@@ -44,8 +45,9 @@ table 'Portrait par semaine'
 					"Coût par jalon", MAX ( 'Portrait par semaine'[cout_par_jalon_cumul_m] ),
 					"Coût d'une heure", MAX ( 'Portrait par semaine'[intensite_m_par_h] )
 				)
-		formatStringDefinition = SWITCH ( [Vue du rendement choisie], "Cumul", "0"" jalons""", "Coût par jalon", "#,##0.0"" M/jalon""", "Coût d'une heure", "#,##0.0"" M/h""", "0" )
 		lineageTag: c06b0e32-a2f5-557b-81e1-9f8b058a70be
+
+		formatStringDefinition = SWITCH ( [Vue du rendement choisie], "Cumul", "0"" jalons""", "Coût par jalon", "#,##0.0"" M/jalon""", "Coût d'une heure", "#,##0.0"" M/h""", "0" )
 
 	/// Sous-titre du graphique de rendement : la question à laquelle répond la vue choisie, en mots simples.
 	measure 'Sous-titre du rendement' =
