@@ -79,6 +79,8 @@ ou une autre variante.
 - **Coût pondéré**, en millions d'équivalents tokens d'entrée : entrée × 1, cache écrit × 1,25
   (5 min) ou × 2 (1 h), cache relu × 0,1, sortie × 5. C'est un indicateur comparatif, **pas un
   montant en dollars**.
+  Cette unité surestime le coût d'Opus et ne sert plus à décider. Une version en dollars, au tarif
+  public de l'API et modèle par modèle, suit.
 - **Rien n'est mesuré avant le 2026-10-17** (purge des transcripts à 120 jours) : une semaine
   absente n'est pas un coût nul, et le calendrier commence à cette date.
 - **Coût par modèle** : l'export v1 ne le ventile pas ; la page montre des **appels** par famille

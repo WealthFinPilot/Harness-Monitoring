@@ -385,3 +385,6 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   sans contrat) passe par un contrat léger par page à partir de maintenant, évaluateur écarté ;
   l'historique reste non attribué. P08 et P14 (14 jalons pour 3,8 M, travail hors journal) sont à
   signaler, pas à corriger. P17, devenu P18 (11 M/jalon), reste dans la série.
+- 2026-12-22 — Changement de cap : le rapport montrera l'analyse de `decider.py` (D33 à D35 du harness), en
+  dollars au tarif de l'API et par critère accepté ; l'unité M ne sert plus à décider. Le jalon 7 devient ce
+  réalignement, à la livraison de l'export v5, à la place des « livraisons sans contrat » (à confirmer par l'auteur).

@@ -31,3 +31,7 @@ essai/
 
 # Power BI Desktop : requêtes enregistrées dans la vue de requête DAX, brouillons locaux
 **/DAXQueries/
+
+# Power BI Desktop : contexte écrit à l'ouverture du PBIP (chemins du poste)
+powerbi/.github/
+powerbi/.gitignore
