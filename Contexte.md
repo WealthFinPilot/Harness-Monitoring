@@ -387,4 +387,9 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   signaler, pas à corriger. P17, devenu P18 (11 M/jalon), reste dans la série.
 - 2026-12-22 — Changement de cap : le rapport montrera l'analyse de `decider.py` (D33 à D35 du harness), en
   dollars au tarif de l'API et par critère accepté ; l'unité M ne sert plus à décider. Le jalon 7 devient ce
-  réalignement, à la livraison de l'export v5, à la place des « livraisons sans contrat » (à confirmer par l'auteur).
+  réalignement, à la livraison de l'export v5, à la place des « livraisons sans contrat » (confirmé par l'auteur).
+- 2026-12-22 — Jalon 6 accepté (évaluateur : C1 à C3 PASS ; C4 constaté par l'auteur). Jalon en cours : aucun. Défauts
+  connus, non corrigés car ces vues disparaissent au jalon 7 : coût par jalon sous-estimé (7 jalons de S43 sans
+  consommation mesurée : 6,1 M affiché, 6,8 M sans eux) ; « millions de tokens » désigne des équivalents pondérés.
+- 2026-12-22 — À demander pour l'export v5 : rang global des premiers passages (R2) et rang des demandes par barrière
+  (R5), que l'arrondi au jour rend ambigus ; écart médian avec le coût enregistré par Claude Code.

@@ -6,8 +6,8 @@ jalon tient son rôle, si les barrières se déclenchent, et si la boucle d'amé
 2 % du coût mensuel après la construction.
 
 ## Jalon en cours
-Jalon en cours : `jalons/2026-12-21-iteration-6.md`.
-Dernier jalon clos : `jalons/2026-12-20-iteration-5.md` (accepté le 2026-12-20).
+Jalon en cours : aucun.
+Dernier jalon clos : `jalons/2026-12-21-iteration-6.md` (accepté le 2026-12-22).
 
 ## Niveau d'explication
 PBIP / TMDL, passerelle Parquet et SQL propre à DuckDB (`COPY`, transactions, types) : explique,
