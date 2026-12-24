@@ -210,7 +210,7 @@ def test_barrieres(marts_cas):
     assert hooks["barriere-suppression"]["proposition"] == "noter sans demander"
     assert push["proposition"] == "—"
     assert hooks["check-python"]["declenchements_texte"] == "jamais déclenché"
-    assert titre(marts_cas, "barrieres")["titre"] == "6 demandes d'accord suivies, 1 refus."
+    assert titre(marts_cas, "barrieres")["titre"] == "7 demandes d'accord, 1 refus."
 
 
 # ── Variantes du jeu ────────────────────────────────────────────────────────────────────────────

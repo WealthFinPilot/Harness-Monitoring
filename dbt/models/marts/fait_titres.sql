@@ -69,6 +69,7 @@ agents as (
 
 barrieres as (
     select
+        sum(demandes) as demandes,
         sum(connues) as connues,
         sum(refusees) as refusees,
         count(*) filter (where demande and connues > 0 and refusees = 0) as jamais_contredites,
@@ -168,7 +169,7 @@ titres as (
     union all
 
     select 'vue_cumul', 'Consommation cumulée',
-        'Toute la dépense, semaine après semaine, par poste. Montre l''ampleur, pas le rendement.', null
+        'Toute la dépense des semaines closes, par poste. Montre l''ampleur, pas le rendement.', null
 
     union all
 
@@ -267,8 +268,8 @@ titres as (
 
     select 'barrieres',
         case when b.connues is null or b.connues = 0 then 'Aucune demande d''accord suivie jusqu''à sa réponse.'
-             when b.refusees = 0 then cast(b.connues as bigint) || ' demandes d''accord suivies, aucun refus.'
-             else cast(b.connues as bigint) || ' demandes d''accord suivies, ' || {{ pluriel('cast(b.refusees as bigint)', 'refus', '') }} || '.'
+             when b.refusees = 0 then cast(b.demandes as bigint) || ' demandes d''accord, aucun refus connu.'
+             else cast(b.demandes as bigint) || ' demandes d''accord, ' || {{ pluriel('cast(b.refusees as bigint)', 'refus', '') }} || '.'
         end,
         'Un garde-fou arrête l''IA avant une action risquée, ou l''oblige à demander mon accord. '
         || case when b.jamais_contredites = 0
