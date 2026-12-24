@@ -8,6 +8,12 @@ model-paths: ["models"]
 macro-paths: ["macros"]
 test-paths: ["tests"]
 
+flags:
+  # Un test qui vise un modèle retiré est désactivé en silence (simple avertissement, absent du
+  # « WARN=0 » final) : ici, il arrête la construction.
+  warn_error_options:
+    error: ["NodeNotFoundOrDisabled"]
+
 vars:
   # Premier jour mesuré (purge des transcripts à 120 jours) : rien n'existe avant, et une
   # absence antérieure ne doit pas se lire comme un zéro.
