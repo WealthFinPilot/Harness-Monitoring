@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "9a3f3cff871bf390f666",
   "position": {
-    "x": 728,
+    "x": 622,
     "y": 66,
-    "z": 1000,
+    "z": 900,
     "height": 30,
     "width": 56,
-    "tabOrder": 1000
+    "tabOrder": 900
   },
   "visual": {
     "visualType": "actionButton",
@@ -435,7 +435,7 @@
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cliquer d''abord sur un projet : une barre du graphique (Consommation) ou une ligne du tableau (Contrôle).'"
+                  "Value": "'Cliquer d''abord sur un projet : une barre du graphique de la page Consommation.'"
                 }
               }
             },

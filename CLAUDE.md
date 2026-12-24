@@ -42,7 +42,7 @@ ce sont des pratiques nouvelles.
 - Temps : jour UTC et semaine ISO seulement. Aucune heure, nulle part.
 - Coût : dollars au tarif public de l'API, toujours avec la mention « équivalent au tarif de l'API, pas une facture ».
 - Statistique et règles de décision (intervalles, annonces de changement, `decisions.csv`) : lues dans l'export, jamais
-  recalculées ici. Seules exceptions : les deux feux binomiaux de `dbt/macros/lois_exactes.sql`.
+  recalculées ici. Seule exception : le feu binomial et ses bornes min et max, `dbt/macros/lois_exactes.sql`.
 - Seuils : `export.json` et `dbt/seeds/reglage_feux.csv`, réunis dans `dim_regles` ; aucun en SQL, en DAX ni dans un texte.
 - Une donnée absente n'est pas un zéro : rien n'existe avant le 2026-10-17.
 

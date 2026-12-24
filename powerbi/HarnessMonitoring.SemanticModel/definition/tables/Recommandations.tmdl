@@ -1,0 +1,55 @@
+/// Recommandations de l'auteur et le chiffre qui situe chacune.
+table Recommandations
+	lineageTag: c84ba4f5-8c9e-51ad-bfe0-53445f56bbb4
+
+	/// Recommandations de l'auteur, chacune avec le chiffre qui la situe.
+	measure 'Image des recommandations' =
+			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>Recommandations</div><div style='display:grid;gap:32px;grid-template-columns:repeat(4,1fr);margin-top:12px;font-size:19px;line-height:26px'>"
+				& CONCATENATEX ( Recommandations, "<div style='border-left:2px solid #D97757;padding-left:14px'><div>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Recommandations[texte], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+					& "</div><div style='color:#9C9A92;font-size:17px;line-height:23px;margin-top:4px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Recommandations[repere], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div></div>", "", Recommandations[rang], ASC )
+				& "</div></div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='200' viewBox='0 0 1832 200'>"
+					& "<foreignObject width='1832' height='200'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:200px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 044f4d85-edeb-5a52-9717-a1b32f9edde2
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement des recommandations.
+	measure 'Texte des recommandations' =
+			CONCATENATEX ( Recommandations, Recommandations[texte] & " " & Recommandations[repere], ". ", Recommandations[rang], ASC )
+		displayFolder: Textes
+		lineageTag: 52f085ed-bec0-558f-a07f-11f2d16e4434
+
+	column rang
+		dataType: int64
+		isHidden
+		lineageTag: 674cd91e-61d1-5219-b752-3af8fb4aa8e8
+		summarizeBy: none
+		sourceColumn: rang
+
+	column texte
+		dataType: string
+		isHidden
+		lineageTag: ecb7ac39-181c-56d5-9b36-e949e4c71903
+		summarizeBy: none
+		sourceColumn: texte
+
+	column repere
+		dataType: string
+		isHidden
+		lineageTag: af17d90c-0669-5686-b003-eb7c59ae04e2
+		summarizeBy: none
+		sourceColumn: repere
+
+	partition fait_recommandations = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_recommandations.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"rang", "texte", "repere"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"rang", Int64.Type}, {"texte", type text}, {"repere", type text}})
+				in
+				    Types

@@ -5,8 +5,7 @@
 -- passage d'évaluateur et sans suivi de défauts. Un contrat introuvable a aussi `criteres` vide, et
 -- un contrat rédigé peut n'avoir ni critère ni évaluateur : ni l'un ni l'autre n'est une page.
 -- Une page compte dans les
--- volumes, les coûts et la trajectoire, jamais dans l'indice, le premier passage, le coût par
--- jalon ni la page Contrôle.
+-- volumes, les coûts et la trajectoire, jamais dans l'indice, la validation ni le coût par jalon.
 with liens as (
     select contrat, sum(usd) as usd_reparti, sum(interventions) as interventions_reparties
     from {{ ref('int_liens') }}

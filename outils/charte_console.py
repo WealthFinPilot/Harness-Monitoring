@@ -41,8 +41,8 @@ POLICE, POLICE_CONSOLE = "Segoe UI", "Consolas"
 # Pour les cartes, le troisième nombre est le nombre de colonnes.
 IMAGES = {
     "titre": (1832, 84), "pied": (1832, 28), "titre_bloc": (860, 30), "sous_titre": (1784, 30), "sous_titre_etroit": (859, 52), "mention": (900, 26),
-    "cartes_synthese": (907, 476, 2), "cartes_vue": (1832, 231, 4), "cartes_controle": (1832, 259, 4),
-    "cout_exigence": (907, 330), "decisions": (907, 824), "conduite": (1832, 284), "demandes": (1832, 254),
+    "cartes_synthese": (1832, 206, 4), "cartes_vue": (1832, 231, 4),
+    "cout_exigence": (598, 372), "validation": (598, 372), "recommandations": (1832, 200), "conduite": (1832, 284), "demandes": (1832, 254),
     "blocages": (1832, 302), "mois_projet": (1832, 162), "legende_cumul": (330, 150),
 }
 
@@ -50,12 +50,11 @@ IMAGES = {
 PAGE_SYNTHESE = "a1f0c3e5b7d9f1a3c5e7"
 PAGE_VUE = "b2e4d6f8a0c2e4f6a8b0"
 PAGE_CONSOMMATION = "6583580f525f4dbbb8e0"
-PAGE_CONTROLE = "ca8bcb3cd52c02583523"
 PAGE_BARRIERES = "1ab9b92d23583153e756"
 PAGE_DETAIL = "d7e9f1a3c5b7d9e1f3a5"
 # Page, nom affiché, largeur de l'onglet au repos puis actif (le gras élargit le texte).
 ONGLETS = [(PAGE_SYNTHESE, "Synthèse", 79, 84), (PAGE_VUE, "Vue d'ensemble", 141, 149),
-           (PAGE_CONSOMMATION, "Consommation", 135, 143), (PAGE_CONTROLE, "Contrôle", 76, 81),
+           (PAGE_CONSOMMATION, "Consommation", 135, 143),
            (PAGE_BARRIERES, "Garde-fous", 95, 106), (PAGE_DETAIL, "Détail", 50, 55)]
 ORDRE_PAGES = [o[0] for o in ONGLETS]
 
@@ -275,7 +274,7 @@ def tableau(colonnes: list[tuple[dict, str, int, bool]], texte_alt: str, tri: li
 
 def page_extraction(champs: list[tuple[str, str]]) -> dict:
     """Champs de page.json d'une page d'extraction (drill-through), masquée en lecture. L'un des
-    champs suffit à y conduire : le nom du projet d'un tableau, ou l'étiquette d'une barre."""
+    champs suffit à y conduire : le nom du projet, ou l'étiquette d'une barre."""
     filtres, parametres = [], []
     for table, col in champs:
         fid = "Filter" + identifiant(f"extraction/{table}/{col}")[:14]
@@ -303,7 +302,7 @@ def entete(page: str) -> dict[str, dict]:
             lien, alt = None, f"Page affichée : {libelle}"
         elif cible == PAGE_DETAIL:
             lien = {"type": texte("Drillthrough"), "drillthroughSection": texte(cible),
-                    "disabledTooltip": texte("Cliquer d'abord sur un projet : une barre du graphique (Consommation) ou une ligne du tableau (Contrôle)."),
+                    "disabledTooltip": texte("Cliquer d'abord sur un projet : une barre du graphique de la page Consommation."),
                     "enabledTooltip": texte("Ouvrir le détail du projet sélectionné")}
             alt = "Ouvrir le détail du projet sélectionné"
         else:

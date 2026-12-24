@@ -1,5 +1,5 @@
 {#
-  Les deux feux binomiaux du rapport (méthode : powerbi/_brief/methode-feux.md). C'est la seule
+  Le feu binomial du rapport et ses bornes (méthode : powerbi/_brief/methode-feux.md). C'est la seule
   statistique calculée ici : intervalles, annonces de changement et décisions sont lus dans
   l'export du harness.
 
@@ -41,7 +41,7 @@ end)
 end)
 {%- endmacro %}
 
-{# Feu contre un objectif, des deux côtés (premier passage) : trop bas, l'objectif n'est pas
+{# Feu contre un objectif, des deux côtés (validation sans arbitrage) : trop bas, l'objectif n'est pas
    tenu ; trop haut, l'évaluateur ne trouve peut-être plus rien. Le rouge ne vient que du côté
    bas : un excès de réussite ne commande jamais une action immédiate. NULL sans effectif. #}
 {% macro feu_bilateral(x, n, p, orange, rouge) -%}
@@ -49,16 +49,6 @@ end)
     when {{ n }} is null or {{ n }} = 0 then null
     when {{ binomiale_inf(x, n, p) }} < {{ rouge }} then 'rouge'
     when least({{ binomiale_inf(x, n, p) }}, {{ binomiale_sup(x, n, p) }}) < {{ orange }} then 'orange'
-    else 'vert'
-end)
-{%- endmacro %}
-
-{# Feu du seul côté bas (refus corrigés parmi les refus). NULL sans refus. #}
-{% macro feu_inferieur(x, n, p, orange, rouge) -%}
-(case
-    when {{ n }} is null or {{ n }} = 0 then null
-    when {{ binomiale_inf(x, n, p) }} < {{ rouge }} then 'rouge'
-    when {{ binomiale_inf(x, n, p) }} < {{ orange }} then 'orange'
     else 'vert'
 end)
 {%- endmacro %}

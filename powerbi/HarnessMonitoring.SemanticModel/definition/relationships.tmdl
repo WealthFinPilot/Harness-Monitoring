@@ -6,10 +6,6 @@ relationship 28f79ef1-7e95-570b-9620-a3e05fc5f1b3
 	fromColumn: 'Projet par mois'.projet_actuel
 	toColumn: Projet.Projet
 
-relationship 7ec0ed2f-f16c-5650-a251-21bcbc784c1c
-	fromColumn: 'Issues par projet'.projet
-	toColumn: Projet.Projet
-
 relationship 13206b83-a641-5087-89fb-c0e4d4047011
 	crossFilteringBehavior: bothDirections
 	fromColumn: Pareto.projet

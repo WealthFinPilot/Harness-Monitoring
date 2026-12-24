@@ -46,6 +46,12 @@ def copier(source: Path, dossier: Path) -> Path:
     return dossier
 
 
+def csv_lignes(export: Path, table: str) -> list[dict]:
+    """Lignes d'un CSV d'export en dictionnaires."""
+    with (export / f"{table}.csv").open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def reecrire(export: Path, table: str, transformer) -> None:
     """Réécrit un CSV d'une copie d'export ; transformer reçoit et rend une liste de dictionnaires.
     Les comptes d'export.json qui dépendent du CSV sont remis à jour."""

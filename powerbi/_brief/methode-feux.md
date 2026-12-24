@@ -1,8 +1,8 @@
-# Méthode des deux feux du rapport
+# Méthode du feu et des bornes du rapport
 
 Décidée le 2026-12-05 avec l'auteur, à l'ouverture du jalon 4. Les valeurs des poids changeront ;
-la méthode, non. Le jalon 7 n'en garde que deux : le premier passage et la suite donnée aux refus. Ils
-jugent un objectif de l'auteur et ne déclenchent aucune décision ; les décisions, leurs seuils et leur
+la méthode, non. Le jalon 7 n'en garde qu'un, sur la part des livrables validés sans l'auteur. Il
+juge un objectif de l'auteur et ne déclenche aucune décision ; les décisions, leurs seuils et leur
 statistique viennent du harness, par l'export.
 
 ## Principe
@@ -35,10 +35,11 @@ coup, validé après correction, tranché par l'auteur après un refus.
   temps.
 - Le bien-fondé d'un refus n'est pas connu (certains portent sur des futilités) : on ne juge donc
   jamais le taux d'arbitrage seul.
-- Deux feux distincts, chacun sur sa carte :
-  - premier passage contre la cible p₀, sur les derniers jalons évalués, test bilatéral (trop bas : travail
-    livré insuffisant ; trop haut : évaluateur aveugle, orange au plus, jamais rouge) ;
-  - parmi les refus, validations après correction contre arbitrages, test unilatéral contre 50 %.
+- Un seul taux suivi, décidé le 2026-12-24 : premier coup et après correction ensemble, parmi les livrables
+  vérifiés, contre 75 %. Test bilatéral : trop bas, travail livré insuffisant ; trop haut, évaluateur aveugle,
+  orange au plus, jamais rouge.
+- Bornes min et max : plus petit et plus grand nombre de validations dont la probabilité, contre l'objectif,
+  reste au-dessus du seuil orange. Elles se resserrent quand l'effectif monte.
 
 ## Cas de référence
 
@@ -48,5 +49,5 @@ conclusion possible. Avec p₀ relevé à 95 %, 30 sur 30 → vert : le même r�
 
 ## Feux retirés
 
-Les demandes des barrières et la consommation hebdomadaire n'ont plus de feu : leurs cibles étaient
+Le premier passage seul et la suite donnée aux refus sont réunis dans le taux suivi. Les demandes des barrières et la consommation hebdomadaire n'ont plus de feu non plus : leurs cibles étaient
 arbitraires. Le harness propose désormais lui-même, sur des règles écrites, ce qu'il faut changer.

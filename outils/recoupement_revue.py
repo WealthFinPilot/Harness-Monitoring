@@ -6,7 +6,8 @@ calcul du harness. DuckDB ne sert qu'à lire les Parquet.
   1. les onze mesures mensuelles et leurs effectifs égalent revues.csv, la page du harness ;
   2. contrats + sessions sans jalon = total des sessions ;
   3. recalculés depuis les CSV : les trois postes par semaine, les quatre indicateurs sur les deux
-     fenêtres, les trois vues, le Pareto sur trois axes et les deux feux.
+     fenêtres, les trois vues, le Pareto sur trois axes, la validation des livrables
+     (comptes, bornes, feu) et les quatre cartes de la Synthèse.
 
 Usage : .venv/Scripts/python outils/recoupement_revue.py [--export DOSSIER] [--mart DOSSIER]
         [--pages N]
@@ -299,38 +300,72 @@ def pareto(r: Recoupement, e: Export, m: Marts) -> None:
             r.egal(f"Pareto {axe}", f"{nom} (dans les 80 %)", dans_80, ligne["dans_80"])
 
 
-def feux(r: Recoupement, e: Export, m: Marts) -> None:
+def validation(r: Recoupement, e: Export, m: Marts) -> None:
+    """Issue de chaque livrable accepté, par mois de clôture ; bornes et feu contre l'objectif."""
     with (RACINE / "dbt" / "seeds" / "reglage_feux.csv").open(encoding="utf-8", newline="") as f:
         reglage = {l["cle"]: float(l["valeur"]) for l in csv.DictReader(f)}
     orange, rouge = reglage["alerte_orange"], reglage["alerte_rouge"]
-    cartes = {(l["page"], l["rang"]): l for l in m.lignes("fait_cartes")}
+    cible = reglage["controle_cible_sans_arbitrage"]
 
-    ligne = e.revues[e.genere_le.strftime("%Y-%m"), "premier_passage"]
-    if ligne["valeur"]:
-        n = int(ligne["effectif"])
-        k = round(float(ligne["valeur"]) * n)
-        bas, haut = queues(k, n, reglage["controle_cible_premier_coup"])
-        couleur = "rouge" if bas < rouge else "orange" if min(bas, haut) < orange else "vert"
-        resultat = f"{k} sur {n}"
-    else:
-        couleur, resultat = "gris", "—"
-    for page in ("synthese", "controle"):
-        r.egal("feux", f"premier passage, page {page}", (resultat, couleur),
-               (cartes[page, 1]["valeur"], cartes[page, 1]["couleur"]))
-
-    issues: Counter = Counter()
+    issues: dict[str, Counter] = defaultdict(Counter)
+    termines: Counter = Counter()
+    exigences: dict[str, list[int]] = defaultdict(list)
     for k, c in e.contrats.items():
+        if c["statut"] != "accepté" or not c["clos"]:
+            continue
+        mois = c["clos"][:7]
+        termines[mois] += 1
+        if c["criteres"]:
+            exigences[mois].append(int(c["criteres"]))
+        if k in e.pages:
+            continue
         v = e.verdicts.get(k)
-        if c["statut"] == "accepté" and k not in e.pages and v and v[0] != "ACCEPTÉ":
-            issues["corriges" if v[-1] == "ACCEPTÉ" else "tranches"] += 1
-    refus = issues["corriges"] + issues["tranches"]
-    if refus:
-        p = queues(issues["corriges"], refus, reglage["refus_part_corrigee"])[0]
-        couleur = "rouge" if p < rouge else "orange" if p < orange else "vert"
-    else:
-        couleur = "gris"
-    r.egal("feux", "refus de l'évaluateur", (f"{issues['corriges']} sur {refus}", couleur),
-           (cartes["controle", 2]["valeur"], cartes["controle", 2]["couleur"]))
+        issues[mois]["sans_verification" if not v else "premier_coup" if v[0] == "ACCEPTÉ"
+                     else "apres_correction" if v[-1] == "ACCEPTÉ" else "tranche"] += 1
+
+    mart = {l["mois"]: l for l in m.lignes("fait_validation")}
+    r.egal("validation", "mois", sorted(issues), sorted(mart))
+    taux: dict[str, float | None] = {}
+    for mois in sorted(set(issues) & set(mart)):
+        i, ligne = issues[mois], mart[mois]
+        for issue in ("premier_coup", "apres_correction", "tranche", "sans_verification"):
+            r.egal("validation", f"{mois} {issue}", i[issue], ligne[issue])
+        k, n = i["premier_coup"] + i["apres_correction"], i["premier_coup"] + i["apres_correction"] + i["tranche"]
+        taux[mois] = k / n if n else None
+        r.egal("validation", f"{mois} taux", taux[mois], ligne["taux"])
+        if n:
+            attendus = [x for x in range(n + 1) if min(queues(x, n, cible)) >= orange]
+            bas, haut = queues(k, n, cible)
+            r.egal("validation", f"{mois} min", min(attendus), ligne["mini"])
+            r.egal("validation", f"{mois} max", max(attendus), ligne["maxi"])
+            r.egal("validation", f"{mois} feu", "rouge" if bas < rouge else "orange" if min(bas, haut) < orange else "vert", ligne["feu"])
+
+    courant = e.genere_le.strftime("%Y-%m")
+    avant = max((x for x in termines if x < courant), default="")
+    cartes = {l["rang"]: l for l in m.lignes("fait_cartes") if l["page"] == "synthese"}
+
+    def entier(x: float) -> str:
+        return f"{x:.1f}".replace(".", ",").removesuffix(",0")
+
+    def pourcent(x: float | None) -> str:
+        return "—" if x is None else f"{100 * x:.0f}\xa0%"
+
+    def signe(ecart: float, unite: str) -> str:
+        if round(ecart) == 0:
+            return "stable"
+        s = "s" if unite == "point" and round(abs(ecart)) > 1 else ""
+        return f"{'+' if ecart > 0 else '−'}{abs(ecart):.0f}\xa0{unite}{s}"
+
+    outillage = {x: float(e.revues[x, "outillage"]["valeur"]) for x in (courant, avant)}
+    med = {x: median(exigences[x]) for x in (courant, avant)}
+    attendus = {1: (str(termines[courant]), signe(100 * (termines[courant] / termines[avant] - 1), "%")),
+                2: (entier(med[courant]), signe(100 * (med[courant] / med[avant] - 1), "%")),
+                3: (pourcent(taux[courant]), signe(100 * (taux[courant] - taux[avant]), "point")),
+                4: (pourcent(outillage[courant]), signe(100 * (outillage[courant] - outillage[avant]), "point"))}
+    for rang, (valeur, evolution) in attendus.items():
+        c = cartes[rang]
+        ecrit = c["detail_2"] if rang == 3 else c["badge"]
+        r.egal("cartes de la Synthèse", f"carte {rang}", (valeur, evolution), (c["valeur"], ecrit.split(" par rapport")[0]))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -350,7 +385,7 @@ def main(argv: list[str] | None = None) -> int:
     r.egal("pages", "nombre de pages V3", args.pages, len(e.pages))
     r.egal("pages", "pages marquées dans le mart", sorted(e.pages),
            sorted(l["contrat"] for l in m.lignes("fait_contrats") if l["est_page"]))
-    for controle in (mesures_mensuelles, totaux, vue_d_ensemble, pareto, feux):
+    for controle in (mesures_mensuelles, totaux, vue_d_ensemble, pareto, validation):
         controle(r, e, m)
 
     for rubrique, n in r.comparaisons.items():

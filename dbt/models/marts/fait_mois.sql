@@ -100,8 +100,7 @@ calcule as (
 
 select
     r.mois,
-    {{ majuscule(nom_mois('r.mois')) }} as mois_nom,
-    {{ majuscule(nom_mois('r.mois')) }} || case when r.partiel then ' (partiel)' else '' end as mois_libelle,
+    {{ majuscule(nom_mois('r.mois')) }} as mois_libelle,
     r.partiel,
     r.mesure,
     case when r.mesure in ('premier_passage', 'decisions_en_attente') then r.valeur

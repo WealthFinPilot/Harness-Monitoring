@@ -8,25 +8,25 @@ table Mois
 			VAR sommet = MAXX ( lignes, MAX ( Mois[haut], Mois[valeur] ) )
 			VAR pas = MAX ( 1, ROUNDUP ( sommet / 6, 0 ) )
 			VAR fin = MAX ( pas, CEILING ( sommet, pas ) )
-			VAR haut_ligne = DIVIDE ( 142, COUNTROWS ( lignes ) )
+			VAR haut_ligne = DIVIDE ( 224, COUNTROWS ( lignes ) )
 			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_indice" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
-				& "</div><svg xmlns='http://www.w3.org/2000/svg' width='859' height='180' viewBox='0 0 859 180' style='display:block;margin-top:8px'>"
+				& "</div><svg xmlns='http://www.w3.org/2000/svg' width='550' height='262' viewBox='0 0 550 262' style='display:block;margin-top:8px'>"
 				& CONCATENATEX ( GENERATESERIES ( 0, fin, pas ),
-					"<line x1='" & FORMAT ( 175 + DIVIDE ( [Value], fin ) * 560, "0.0", "en-US" ) & "' x2='" & FORMAT ( 175 + DIVIDE ( [Value], fin ) * 560, "0.0", "en-US" ) & "' y1='5' y2='148' stroke='#3D3D3A'/><text x='" & FORMAT ( 175 + DIVIDE ( [Value], fin ) * 560, "0.0", "en-US" )
-						& "' y='172' fill='#9C9A92' font-size='17' text-anchor='middle'>" & FORMAT ( [Value], "0", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</text>", "" )
+					"<line x1='" & FORMAT ( 110 + DIVIDE ( [Value], fin ) * 415, "0.0", "en-US" ) & "' x2='" & FORMAT ( 110 + DIVIDE ( [Value], fin ) * 415, "0.0", "en-US" ) & "' y1='5' y2='230' stroke='#3D3D3A'/><text x='" & FORMAT ( 110 + DIVIDE ( [Value], fin ) * 415, "0.0", "en-US" )
+						& "' y='254' fill='#9C9A92' font-size='17' text-anchor='middle'>" & FORMAT ( [Value], "0", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</text>", "" )
 				& CONCATENATEX ( lignes,
 					VAR y = 5 + ( RANKX ( lignes, Mois[mois], , ASC ) - 0.4 ) * haut_ligne
 					RETURN
 						"<text x='0' y='" & FORMAT ( y + 6, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='19'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Mois[mois_libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
 							& IF ( NOT ISBLANK ( Mois[bas] ) && NOT ISBLANK ( Mois[haut] ),
-								"<line x1='" & FORMAT ( 175 + DIVIDE ( Mois[bas], fin ) * 560, "0.0", "en-US" ) & "' x2='" & FORMAT ( 175 + DIVIDE ( Mois[haut], fin ) * 560, "0.0", "en-US" ) & "' y1='" & FORMAT ( y, "0.0", "en-US" ) & "' y2='" & FORMAT ( y, "0.0", "en-US" ) & "' stroke='#5B9AD9' stroke-width='2'/>" )
-							& "<circle cx='" & FORMAT ( 175 + DIVIDE ( Mois[valeur], fin ) * 560, "0.0", "en-US" ) & "' cy='" & FORMAT ( y, "0.0", "en-US" ) & "' r='8' fill='#5B9AD9' stroke='#262624' stroke-width='2'/>"
-							& "<text x='" & FORMAT ( 175 + DIVIDE ( Mois[valeur], fin ) * 560, "0.0", "en-US" ) & "' y='" & FORMAT ( y - 13, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='18' text-anchor='middle'>" & FORMAT ( Mois[valeur], "0.00", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</text>",
+								"<line x1='" & FORMAT ( 110 + DIVIDE ( Mois[bas], fin ) * 415, "0.0", "en-US" ) & "' x2='" & FORMAT ( 110 + DIVIDE ( Mois[haut], fin ) * 415, "0.0", "en-US" ) & "' y1='" & FORMAT ( y, "0.0", "en-US" ) & "' y2='" & FORMAT ( y, "0.0", "en-US" ) & "' stroke='#5B9AD9' stroke-width='2'/>" )
+							& "<circle cx='" & FORMAT ( 110 + DIVIDE ( Mois[valeur], fin ) * 415, "0.0", "en-US" ) & "' cy='" & FORMAT ( y, "0.0", "en-US" ) & "' r='8' fill='#5B9AD9' stroke='#262624' stroke-width='2'/>"
+							& "<text x='" & FORMAT ( 110 + DIVIDE ( Mois[valeur], fin ) * 415, "0.0", "en-US" ) & "' y='" & FORMAT ( y - 13, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='18' text-anchor='middle'>" & FORMAT ( Mois[valeur], "0.00", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</text>",
 					"" )
 				& "</svg><div style='color:#9C9A92;font-size:17px;line-height:23px;margin-top:4px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "synthese_indice" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div></div>"
 			VAR svg =
-				"<svg xmlns='http://www.w3.org/2000/svg' width='907' height='330' viewBox='0 0 907 330'>"
-					& "<foreignObject width='907' height='330'><div xmlns='http://www.w3.org/1999/xhtml' style='width:907px;height:330px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+				"<svg xmlns='http://www.w3.org/2000/svg' width='598' height='372' viewBox='0 0 598 372'>"
+					& "<foreignObject width='598' height='372'><div xmlns='http://www.w3.org/1999/xhtml' style='width:598px;height:372px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
 					& corps & "</div></foreignObject></svg>"
 			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
 		displayFolder: Images
@@ -52,13 +52,6 @@ table Mois
 		lineageTag: f225e39e-0c7b-5254-aa37-b72fb200627f
 		summarizeBy: none
 		sourceColumn: mois_libelle
-
-	column partiel
-		dataType: boolean
-		isHidden
-		lineageTag: aac2129d-b511-5dc9-a82d-d4c7ea7dea27
-		summarizeBy: none
-		sourceColumn: partiel
 
 	column mesure
 		dataType: string
@@ -107,7 +100,7 @@ table Mois
 		source =
 				let
 				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_mois.parquet")),
-				    Colonnes = Table.SelectColumns(Source, {"mois", "mois_libelle", "partiel", "mesure", "valeur", "effectif", "bas", "haut", "changement"}),
-				    Types = Table.TransformColumnTypes(Colonnes, {{"mois", type text}, {"mois_libelle", type text}, {"partiel", type logical}, {"mesure", type text}, {"valeur", type number}, {"effectif", Int64.Type}, {"bas", type number}, {"haut", type number}, {"changement", type logical}})
+				    Colonnes = Table.SelectColumns(Source, {"mois", "mois_libelle", "mesure", "valeur", "effectif", "bas", "haut", "changement"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"mois", type text}, {"mois_libelle", type text}, {"mesure", type text}, {"valeur", type number}, {"effectif", Int64.Type}, {"bas", type number}, {"haut", type number}, {"changement", type logical}})
 				in
 				    Types

@@ -19,7 +19,7 @@ models:
         data_tests: [not_null]
       - name: jalons_indice_minimum
         data_tests: [not_null]
-      - name: cible_premier_coup
+      - name: cible_sans_arbitrage
         data_tests: [not_null]
 
   - name: dim_projet
@@ -131,18 +131,19 @@ models:
           arguments:
             colonnes: [mesure, ordre_colonne]
 
-  - name: fait_issues
-    description: Issue des jalons acceptés par mois de clôture.
-    data_tests:
-      - combinaison_unique:
-          arguments:
-            colonnes: [mois, issue]
-
-  - name: fait_issues_projet
-    description: Issue des jalons acceptés par projet, depuis le début.
+  - name: fait_validation
+    description: Comment les livrables ont été validés par mois, taux sans arbitrage et bornes autour de l'objectif.
     columns:
-      - name: projet
+      - name: mois
         data_tests: [unique, not_null]
+
+  - name: fait_recommandations
+    description: Recommandations de l'auteur (seed) et la part de la dépense ou des utilisations que chacune vise.
+    columns:
+      - name: rang
+        data_tests: [unique, not_null]
+      - name: repere
+        data_tests: [not_null]
 
   - name: fait_barrieres_hooks
     description: Un hook par ligne, nommé par ce qu'il protège (seed `libelles_hooks`), demandes et réponses ou déclenchements.
@@ -157,13 +158,6 @@ models:
           arguments:
             colonnes: [projet_actuel, mois]
 
-  - name: fait_decisions
-    description: Décisions proposées, textes bruts de l'export et textes au vocabulaire du rapport ; `affichee` marque celles de la Synthèse.
-    data_tests:
-      - combinaison_unique:
-          arguments:
-            colonnes: [mois, rang]
-
   - name: fait_cartes
     description: Cartes du rapport, textes et chiffres composés.
     data_tests:
@@ -172,7 +166,7 @@ models:
             colonnes: [page, rang]
 
   - name: fait_titres
-    description: Titres, sous-titres, notes et lexique du rapport, au vocabulaire du lecteur.
+    description: Titres, sous-titres et notes du rapport, au vocabulaire du lecteur.
     columns:
       - name: cle
         data_tests: [unique, not_null]

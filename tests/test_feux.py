@@ -1,4 +1,4 @@
-"""Les deux feux binomiaux sont justes sur cas connus.
+"""Le feu binomial est juste sur cas connus.
 
 Les probabilités SQL (lgamma) sont confrontées à un calcul Python d'une autre méthode (fractions
 exactes), et chaque cas du seed donne le feu attendu."""
@@ -26,13 +26,13 @@ def cas(marts_cas: Path) -> dict[str, dict]:
 
 
 def test_chaque_cas_de_reference_donne_le_feu_attendu(cas):
-    assert len(cas) == 12
+    assert len(cas) == 8
     assert [(n, c["feu"], c["feu_attendu"]) for n, c in cas.items() if c["feu"] != c["feu_attendu"]] == []
 
 
-def test_premier_passage_sur_20(cas):
+def test_validation_sur_20(cas):
     """Critère C2 : 8, 10, 11, 18, 19 et 20 réussis sur 20 contre 75 %."""
-    feux = [cas[f"premier_passage_{k}_sur_20"]["feu"] for k in (8, 10, 11, 18, 19, 20)]
+    feux = [cas[f"validation_{k}_sur_20"]["feu"] for k in (8, 10, 11, 18, 19, 20)]
     assert feux == ["rouge", "orange", "vert", "vert", "orange", "orange"]
 
 

@@ -5,9 +5,9 @@ table Cartes
 	/// Toutes les cartes d'une page (filtrer sur page) : titre, valeur, détail et état, composés en dbt.
 	measure 'Image des cartes' =
 			VAR page = SELECTEDVALUE ( Cartes[page] )
-			VAR largeur = SWITCH ( page, "synthese", "907", "vue", "1832", "controle", "1832" )
-			VAR hauteur = SWITCH ( page, "synthese", "476", "vue", "231", "controle", "259" )
-			VAR colonnes = SWITCH ( page, "synthese", "2", "vue", "4", "controle", "4" )
+			VAR largeur = SWITCH ( page, "synthese", "1832", "vue", "1832" )
+			VAR hauteur = SWITCH ( page, "synthese", "206", "vue", "231" )
+			VAR colonnes = SWITCH ( page, "synthese", "4", "vue", "4" )
 			VAR corps = "<div style='display:grid;gap:18px;height:100%;grid-auto-rows:1fr;grid-template-columns:repeat(" & colonnes & ",1fr)'>"
 				& CONCATENATEX ( Cartes,
 					VAR ton = SWITCH ( Cartes[couleur], "vert", "#3FC45C", "orange", "#E0A63A", "rouge", "#E5604D", "#9C9A92" )
@@ -17,7 +17,7 @@ table Cartes
 							& "</div><div style='font-size:40px;font-weight:600;line-height:48px;margin-top:6px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[valeur], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 							& "</div><div style='color:#C2C0B6'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[detail], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 							& IF ( NOT ISBLANK ( Cartes[detail_2] ), "<br/>" & IF ( fort, "<b>" ) & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[detail_2], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & IF ( fort, "</b>" ) )
-							& "</div><div style='margin-top:10px'>" & "<span style='display:inline-block;box-sizing:border-box;height:30px;line-height:28px;padding:0 12px;font-size:17px;font-weight:600;color:" & ton & ";border:1px solid " & ton & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[badge], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" & "</div></div>",
+							& "</div>" & IF ( NOT ISBLANK ( Cartes[badge] ), "<div style='margin-top:10px'>" & "<span style='display:inline-block;box-sizing:border-box;height:30px;line-height:28px;padding:0 12px;font-size:17px;font-weight:600;color:" & ton & ";border:1px solid " & ton & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[badge], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" & "</div>" ) & "</div>",
 					"", Cartes[rang], ASC )
 				& "</div>"
 			VAR svg =
@@ -31,7 +31,7 @@ table Cartes
 
 	/// Texte de remplacement des cartes.
 	measure 'Texte des cartes' =
-			CONCATENATEX ( Cartes, Cartes[titre] & " : " & Cartes[valeur] & ", " & Cartes[detail] & " " & Cartes[detail_2] & " (" & Cartes[badge] & ")", ". ", Cartes[rang], ASC )
+			CONCATENATEX ( Cartes, Cartes[titre] & " : " & Cartes[valeur] & ", " & Cartes[detail] & " " & Cartes[detail_2] & IF ( NOT ISBLANK ( Cartes[badge] ), " (" & Cartes[badge] & ")" ), ". ", Cartes[rang], ASC )
 		displayFolder: Textes
 		lineageTag: 2d80a98c-848f-556f-b76d-fcc0a9c47561
 

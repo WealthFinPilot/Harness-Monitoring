@@ -1,7 +1,7 @@
 -- Page Détail : montant d'un projet (nom actuel) par mois et part dans le mois. Un mois sans
 -- session de ce projet garde sa ligne (« aucune activité »), jamais un zéro muet.
 with mois as (
-    select distinct mois, partiel, mois_libelle from {{ ref('fait_mois') }}
+    select distinct mois, mois_libelle from {{ ref('fait_mois') }}
 ),
 
 projets as (
@@ -22,7 +22,6 @@ select
     p.projet_actuel,
     m.mois,
     m.mois_libelle,
-    m.partiel,
     x.usd,
     x.usd / nullif(t.usd, 0) as part_du_mois,
     {{ usd('x.usd') }} as usd_texte,

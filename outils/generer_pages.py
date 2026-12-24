@@ -1,4 +1,4 @@
-"""Écrit les six pages du rapport (PBIR), les signets des boutons de vue et le thème (jalon 7).
+"""Écrit les cinq pages du rapport (PBIR), les signets des boutons de vue et le thème (jalon 7).
 
 Une page est un dict {nom logique: visuel}, posé dans l'ordre d'empilement. Deux familles :
 - les images calculées (titres, cartes, tableaux à badge) : une mesure du modèle les dessine, le
@@ -40,13 +40,12 @@ def bloc(genre: str, cle: str, x: int, y: int) -> dict:
 
 
 def cadre(page: str, cle: str) -> dict[str, dict]:
-    """Haut de page, titre et pied, communs aux six pages."""
+    """Haut de page, titre et pied, communs aux cinq pages."""
     return {**c.entete(page), "titre": bloc("titre", cle, 44, 111), "pied": bloc("pied", cle, 44, 1040)}
 
 
 def cartes(page: str) -> dict:
-    y = 554 if page == "synthese" else 206
-    return image(f"cartes_{page}", "Cartes", "Image des cartes", ("Cartes", "Texte des cartes"), 44, y, ("page", page))
+    return image(f"cartes_{page}", "Cartes", "Image des cartes", ("Cartes", "Texte des cartes"), 44, 206, ("page", page))
 
 
 def panneau(x: int, y: int, w: int, h: int, alt: str) -> dict:
@@ -86,18 +85,34 @@ def filtre_vrai(table: str, col: str) -> dict:
 
 
 # ── Pages ─────────────────────────────────────────────────────────────────────────────────────
+LIGNE = {"strokeWidth": lit("2D"), "showMarker": lit("true"), "markerShape": texte("circle"), "markerSize": lit("7D"), "lineChartType": texte("linear")}
+
+
+def courbe_cout(position: tuple[int, int, int, int]) -> dict:
+    """Coût médian d'un livrable : la même courbe sur la Synthèse et la Vue d'ensemble."""
+    semaine = colonne("Coût par livrable", "Semaine et effectif")
+    return graphique("lineChart", {"Category": [semaine], "Y": [mesure("Coût par livrable", "Coût médian")]},
+                     "Coût médian d'un livrable de projet, par semaine", [(semaine, "Ascending")],
+                     {"valueAxis": {"start": lit("0D"), "end": c.valeur_mesure("Coût par livrable", "Haut de l'axe du coût")}, "lineStyles": LIGNE,
+                      "labels": {"labelPosition": texte("Above")}}, position=position)
+
+
 def synthese() -> dict[str, dict]:
-    return {**cadre(c.PAGE_SYNTHESE, "synthese"),
-            "cout_exigence": image("cout_exigence", "Mois", "Image du coût par exigence", ("Mois", "Texte du coût par exigence"), 44, 206),
-            "cartes": cartes("synthese"),
-            "decisions": image("decisions", "Décisions", "Image des décisions", ("Décisions", "Texte des décisions"), 969, 206)}
+    note = "Médiane glissante ; entre parenthèses, le nombre de livrables."
+    return {**cadre(c.PAGE_SYNTHESE, "synthese"), "cartes": cartes("synthese"),
+            "cout_exigence": image("cout_exigence", "Mois", "Image du coût par exigence", ("Mois", "Texte du coût par exigence"), 44, 430),
+            "panneau_cout": panneau(661, 430, 598, 372, "Fond du coût d'un livrable"),
+            "titre_cout": titre_fixe("Combien coûte un livrable (médiane)", 685, 451, 550),
+            "cout_livrable": courbe_cout((677, 488, 566, 274)),
+            "note_cout": c.zone_texte([(note, 17, c.DISCRET, False, c.POLICE)], note, position=(684, 762, 550, 34)),
+            "validation": image("validation", "Validation par mois", "Image de la validation", ("Validation par mois", "Texte de la validation"), 1278, 430),
+            "recommandations": image("recommandations", "Recommandations", "Image des recommandations", ("Recommandations", "Texte des recommandations"), 44, 820)}
 
 
 def vue_ensemble(ouverte: str) -> tuple[dict[str, dict], dict[str, set[str]]]:
     boutons, montres = boutons_de_vue(c.PAGE_VUE, VUES_ENSEMBLE, 469, ouverte)
     semaine = colonne(SEMAINES, "Semaine")
     zone = (60, 580, 875, 430)
-    ligne = {"strokeWidth": lit("2D"), "showMarker": lit("true"), "markerShape": texte("circle"), "markerSize": lit("7D"), "lineChartType": texte("linear")}
     contenus = {
         "Consommation cumulée": {
             "sous_titre_cumul": bloc("sous_titre_etroit", "vue_cumul", 68, 518),
@@ -112,16 +127,14 @@ def vue_ensemble(ouverte: str) -> tuple[dict[str, dict], dict[str, set[str]]]:
                                      "Livrables de projet terminés selon leur coût cumulé", [(colonne("Trajectoire", "Coût cumulé"), "Ascending")],
                                      {"categoryAxis": {"axisType": texte("Scalar"), "showAxisTitle": lit("true"), "titleText": texte("Coût cumulé des livrables terminés"),
                                                        "titleColor": couleur(c.DISCRET), "titleFontSize": lit("12D"), "start": lit("0D")},
-                                      "valueAxis": {"start": lit("0D"), "end": c.valeur_mesure("Trajectoire", "Haut de l'axe des livrables")}, "lineStyles": ligne,
+                                      "valueAxis": {"start": lit("0D"), "end": c.valeur_mesure("Trajectoire", "Haut de l'axe des livrables")}, "lineStyles": LIGNE,
                                       "labels": [{"properties": {"show": lit("true"), "color": couleur(c.TEXTE), "fontSize": lit("12D"), "labelPosition": texte("Above"),
                                                                  "enableTitleDataLabel": lit("false"), "dynamicLabelValue": c.valeur_mesure("Trajectoire", "Étiquette du point")},
                                                   "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "highlightMatching": 1}}]},
                                      position=zone)},
         "Coût par livrable": {
             "sous_titre_cout": bloc("sous_titre_etroit", "vue_cout_jalon", 68, 518),
-            "cout_jalon": graphique("lineChart", {"Category": [colonne("Coût par livrable", "Semaine et effectif")], "Y": [mesure("Coût par livrable", "Coût médian")]},
-                                    "Coût médian d'un livrable de projet, par semaine", [(colonne("Coût par livrable", "Semaine et effectif"), "Ascending")],
-                                    {"valueAxis": {"start": lit("0D"), "end": c.valeur_mesure("Coût par livrable", "Haut de l'axe du coût")}, "lineStyles": ligne, "labels": {"labelPosition": texte("Above")}}, position=zone)},
+            "cout_jalon": courbe_cout(zone)},
     }
     v = {**cadre(c.PAGE_VUE, "vue"), "cartes": cartes("vue"), "panneau_vues": panneau(44, 455, 907, 564, "Fond du panneau à trois vues"), **boutons}
     for vue, visuels in contenus.items():
@@ -170,32 +183,6 @@ def consommation(ouverte: str) -> tuple[dict[str, dict], dict[str, set[str]]]:
     return v, montres
 
 
-def controle() -> dict[str, dict]:
-    mois = colonne("Issues par mois", "Mois")
-    projet = colonne("Projet", "Nom affiché")
-    acceptes = mesure("Issues par projet", "Livrables validés")
-    teintes = [c.couleur_serie("Issues par mois", "Issue", nom, hexa) for nom, hexa in
-               (("Du premier coup", c.CIEL), ("Après correction", c.ARGILE), ("Tranché par l'auteur", c.VIOLET), ("Sans vérification", c.GRIS))]
-    return {**cadre(c.PAGE_CONTROLE, "controle"), "cartes": cartes("controle"),
-            "panneau_issues": panneau(44, 483, 907, 537, "Fond des issues par mois"),
-            "titre_issues": titre_fixe("Comment les livrables ont été validés, par mois", 68, 498),
-            "issues": graphique("barChart", {"Category": [mois], "Series": [colonne("Issues par mois", "Issue")], "Y": [mesure("Issues par mois", "Livrables clos")]},
-                                "Comment les livrables ont été validés, par mois", [(mois, "Ascending")],
-                                {"valueAxis": {"show": lit("false"), "gridlineShow": lit("false")}, "legend": legende("Top"), "dataPoint": teintes,
-                                 "categoryAxis": {"fontSize": lit("15D"), "labelColor": couleur(c.TEXTE)},
-                                 "labels": {"color": couleur(c.ENCRE), "fontSize": lit("10.5D"), "bold": lit("true"), "labelPosition": texte("InsideCenter")}},
-                                position=(60, 542, 870, 330)),
-            "panneau_projets": panneau(969, 483, 907, 537, "Fond du tableau par projet"),
-            "titre_projets": titre_fixe("Par projet, depuis le début", 993, 498),
-            "projets": c.tableau([(projet, "Projet", 180, False), (acceptes, "Livrables", 110, True),
-                                  (mesure("Issues par projet", "Validés du premier coup"), "Premier coup", 150, True),
-                                  (mesure("Issues par projet", "Validés après correction"), "Après corr.", 140, True),
-                                  (mesure("Issues par projet", "Tranchés par l'auteur"), "Tranché", 120, True),
-                                  (mesure("Issues par projet", "Clos sans vérification"), "Sans vérif.", 130, True)],
-                                 "Comment les livrables ont été validés, par projet, depuis le début", [(acceptes, "Descending"), (projet, "Ascending")],
-                                 marge_ligne=5, position=(988, 540, 870, 472))}
-
-
 def barrieres() -> dict[str, dict]:
     alt = ("Garde-fous", "Texte des garde-fous")
     return {**cadre(c.PAGE_BARRIERES, "barrieres"),
@@ -230,8 +217,7 @@ def main() -> None:
     vue, vues_ensemble = vue_ensemble(o.vue_ensemble)
     conso, vues_pareto = consommation(o.pareto)
     extraction = c.page_extraction([("Projet", "Nom affiché"), ("Pareto", "Élément")])
-    pages = {c.PAGE_SYNTHESE: synthese(), c.PAGE_VUE: vue, c.PAGE_CONSOMMATION: conso, c.PAGE_CONTROLE: controle(),
-             c.PAGE_BARRIERES: barrieres(), c.PAGE_DETAIL: detail(o.projet)}
+    pages = {c.PAGE_SYNTHESE: synthese(), c.PAGE_VUE: vue, c.PAGE_CONSOMMATION: conso, c.PAGE_BARRIERES: barrieres(), c.PAGE_DETAIL: detail(o.projet)}
     noms = {page: nom for page, nom, *_ in c.ONGLETS}
     for page, visuels in pages.items():
         c.ecrire_page(page, noms[page], visuels, extraction if page == c.PAGE_DETAIL else None)

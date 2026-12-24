@@ -1,7 +1,0 @@
-regle,en_clair
-R1,"Laisser de côté ce qui pèse trop peu pour être optimisé."
-R2,"Ajuster l'effort de réflexion du modèle principal : plus il réfléchit, plus chaque requête coûte."
-R3,"Ajuster l'effort de réflexion d'un agent secondaire : plus il réfléchit, plus chaque requête coûte."
-R4,"Ne plus présenter à l'IA des modes d'emploi jamais utilisés : chaque conversation démarre plus légère."
-R5,"Ne plus demander un accord toujours donné : l'action reste notée."
-R6,"Signaler que l'outillage dépasse son repère de coût, sans décision automatique."

@@ -1,11 +1,9 @@
 cle,valeur,nature,depuis,raison
-controle_cible_premier_coup,0.75,objectif,2026-12-05,"Objectif de l'auteur : part de jalons acceptés du premier coup (95 à 96 % visés à terme ; à 95 %, le feu à 75 % virerait à l'orange dès 30 jalons sur 30)."
+controle_cible_sans_arbitrage,0.75,objectif,2026-12-24,"Objectif de l'auteur : part des livrables vérifiés que l'agent de revue valide, du premier coup ou après correction, sans arbitrage de l'auteur."
 plancher_jalons_projet,0.5,objectif,2026-12-23,"Plancher de l'auteur pour la part des jalons de projet dans la dépense ; ne déclenche aucune décision."
-refus_part_corrigee,0.5,objectif,2026-12-05,"Parmi les refus de l'évaluateur, les corrections doivent l'emporter sur les arbitrages de l'auteur."
 alerte_orange,0.025,constante,2026-12-05,"Probabilité sous laquelle l'écart est jugé à surveiller (≈ 2 σ unilatéral)."
 alerte_rouge,0.0015,constante,2026-12-05,"Probabilité sous laquelle l'écart exige une action (≈ 3 σ unilatéral)."
 fenetre_semaines,4,constante,2026-12-05,"Semaines closes d'une fenêtre ; la fenêtre précédente a la même longueur."
 pareto_repere,0.8,constante,2026-12-23,"Repère de la courbe cumulée des Pareto."
 pareto_barres,10,constante,2026-12-23,"Barres affichées d'un Pareto ; au-delà d'une de plus, le reste est regroupé en « Autres »."
 niveau_intervalle,0.95,constante,2026-12-23,"Niveau des intervalles bas/haut que publie le script ; il n'est pas dans export.json."
-baisse_detectable,0.4,constante,2026-12-23,"Baisse du coût par critère que le test du script sait détecter (puissance calculée par le harness) ; elle n'est pas dans export.json."

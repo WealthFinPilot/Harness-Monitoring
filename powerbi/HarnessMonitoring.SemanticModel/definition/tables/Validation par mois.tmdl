@@ -1,0 +1,116 @@
+/// Livrables vérifiés par mois de clôture : du premier coup, après correction, tranchés ; taux sans arbitrage et bornes.
+table 'Validation par mois'
+	lineageTag: af8cd416-8b4a-5593-9928-a777fd0453e1
+
+	/// Répartition des livrables vérifiés, trois derniers mois, face à l'objectif et à ses bornes. Taux et bornes calculés en dbt.
+	measure 'Image de la validation' =
+			VAR lignes = TOPN ( 3, FILTER ( 'Validation par mois', 'Validation par mois'[n] ), 'Validation par mois'[mois_iso], DESC )
+			VAR cible = MAXX ( lignes, 'Validation par mois'[cible] )
+			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_validation" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+				& "</div><svg xmlns='http://www.w3.org/2000/svg' width='550' height='246' viewBox='0 0 550 246' style='display:block;margin-top:8px'><rect x='0' y='4' width='13' height='13' fill='#5B9AD9'/><text x='20' y='16' fill='#C2C0B6' font-size='16'>Du premier coup</text><rect x='165' y='4' width='13' height='13' fill='#D97757'/><text x='185' y='16' fill='#C2C0B6' font-size='16'>Après correction</text><rect x='335' y='4' width='13' height='13' fill='#9B7FD1'/><text x='355' y='16' fill='#C2C0B6' font-size='16'>Tranché par moi</text>"
+				& CONCATENATEX ( lignes,
+					VAR y = 52 + ( RANKX ( lignes, 'Validation par mois'[mois_iso], , ASC ) - 1 ) * 66
+					RETURN
+						"<text x='0' y='" & FORMAT ( y + 12, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='19'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Validation par mois'[mois_libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text><text x='0' y='" & FORMAT ( y + 36, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='19' font-weight='600'>" & FORMAT ( 100 * 'Validation par mois'[taux], "0" ) & UNICHAR ( 160 ) & "%" & "</text>"
+						& IF ( 'Validation par mois'[premier_coup], "<rect x='" & FORMAT ( ( 110 + ( DIVIDE ( 0, 'Validation par mois'[n] ) ) * 350 ), "0.0", "en-US" ) & "' y='" & FORMAT ( y, "0.0", "en-US" ) & "' width='" & FORMAT ( DIVIDE ( 'Validation par mois'[premier_coup], 'Validation par mois'[n] ) * 350 - 2, "0.0", "en-US" ) & "' height='26' fill='#5B9AD9'/><text x='" & FORMAT ( ( 110 + ( DIVIDE ( 0, 'Validation par mois'[n] ) ) * 350 ) + 8, "0.0", "en-US" ) & "' y='" & FORMAT ( y + 19, "0.0", "en-US" ) & "' fill='#141413' font-size='16' font-weight='600'>" & 'Validation par mois'[premier_coup] & "</text>" )
+						& IF ( 'Validation par mois'[apres_correction], "<rect x='" & FORMAT ( ( 110 + ( DIVIDE ( 'Validation par mois'[premier_coup], 'Validation par mois'[n] ) ) * 350 ), "0.0", "en-US" ) & "' y='" & FORMAT ( y, "0.0", "en-US" ) & "' width='" & FORMAT ( DIVIDE ( 'Validation par mois'[apres_correction], 'Validation par mois'[n] ) * 350 - 2, "0.0", "en-US" ) & "' height='26' fill='#D97757'/><text x='" & FORMAT ( ( 110 + ( DIVIDE ( 'Validation par mois'[premier_coup], 'Validation par mois'[n] ) ) * 350 ) + 8, "0.0", "en-US" ) & "' y='" & FORMAT ( y + 19, "0.0", "en-US" ) & "' fill='#141413' font-size='16' font-weight='600'>" & 'Validation par mois'[apres_correction] & "</text>" )
+						& IF ( 'Validation par mois'[tranche], "<rect x='" & FORMAT ( ( 110 + ( DIVIDE ( 'Validation par mois'[premier_coup] + 'Validation par mois'[apres_correction], 'Validation par mois'[n] ) ) * 350 ), "0.0", "en-US" ) & "' y='" & FORMAT ( y, "0.0", "en-US" ) & "' width='" & FORMAT ( DIVIDE ( 'Validation par mois'[tranche], 'Validation par mois'[n] ) * 350 - 2, "0.0", "en-US" ) & "' height='26' fill='#9B7FD1'/><text x='" & FORMAT ( ( 110 + ( DIVIDE ( 'Validation par mois'[premier_coup] + 'Validation par mois'[apres_correction], 'Validation par mois'[n] ) ) * 350 ) + 8, "0.0", "en-US" ) & "' y='" & FORMAT ( y + 19, "0.0", "en-US" ) & "' fill='#141413' font-size='16' font-weight='600'>" & 'Validation par mois'[tranche] & "</text>" )
+						& "<line x1='" & FORMAT ( ( 110 + ( 'Validation par mois'[taux_mini] ) * 350 ), "0.0", "en-US" ) & "' x2='" & FORMAT ( ( 110 + ( 'Validation par mois'[taux_mini] ) * 350 ), "0.0", "en-US" ) & "' y1='" & FORMAT ( y + 28, "0.0", "en-US" ) & "' y2='" & FORMAT ( y + 45, "0.0", "en-US" ) & "' stroke='#FAF9F5' stroke-width='2'/><text x='" & FORMAT ( ( 110 + ( 'Validation par mois'[taux_mini] ) * 350 ) + IF ( 'Validation par mois'[taux_mini], -6, 6 ), "0.0", "en-US" ) & "' y='" & FORMAT ( y + 44, "0.0", "en-US" ) & "' fill='#C2C0B6' font-size='15' text-anchor='" & IF ( 'Validation par mois'[taux_mini], "end", "start" ) & "'>min " & FORMAT ( 100 * 'Validation par mois'[taux_mini], "0" ) & UNICHAR ( 160 ) & "%" & "</text>"
+						& "<line x1='" & FORMAT ( ( 110 + ( 'Validation par mois'[taux_maxi] ) * 350 ), "0.0", "en-US" ) & "' x2='" & FORMAT ( ( 110 + ( 'Validation par mois'[taux_maxi] ) * 350 ), "0.0", "en-US" ) & "' y1='" & FORMAT ( y + 28, "0.0", "en-US" ) & "' y2='" & FORMAT ( y + 45, "0.0", "en-US" ) & "' stroke='#FAF9F5' stroke-width='2'/><text x='" & FORMAT ( ( 110 + ( 'Validation par mois'[taux_maxi] ) * 350 ) + 6, "0.0", "en-US" ) & "' y='" & FORMAT ( y + 44, "0.0", "en-US" ) & "' fill='#C2C0B6' font-size='15' text-anchor='" & "start" & "'>max " & FORMAT ( 100 * 'Validation par mois'[taux_maxi], "0" ) & UNICHAR ( 160 ) & "%" & "</text>",
+					"" )
+				& "<line x1='" & FORMAT ( ( 110 + ( cible ) * 350 ), "0.0", "en-US" ) & "' x2='" & FORMAT ( ( 110 + ( cible ) * 350 ), "0.0", "en-US" ) & "' y1='43' y2='246' stroke='#FAF9F5' stroke-width='1.5' stroke-dasharray='5 4'/><text x='" & FORMAT ( ( 110 + ( cible ) * 350 ), "0.0", "en-US" ) & "' y='38' fill='#FAF9F5' font-size='16' text-anchor='middle'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[pied], Titres[cle], "synthese_validation" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+				& "</text></svg><div style='color:#9C9A92;font-size:16px;line-height:21px;margin-top:4px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "synthese_validation" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div></div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='598' height='372' viewBox='0 0 598 372'>"
+					& "<foreignObject width='598' height='372'><div xmlns='http://www.w3.org/1999/xhtml' style='width:598px;height:372px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: c21a09da-b732-584b-b71f-43f60a708c5c
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement du graphique de validation.
+	measure 'Texte de la validation' =
+			LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_validation" ) & ", " & LOOKUPVALUE ( Titres[pied], Titres[cle], "synthese_validation" ) & ". " & CONCATENATEX ( 'Validation par mois', 'Validation par mois'[mois_libelle] & " : " & 'Validation par mois'[premier_coup] & " du premier coup, " & 'Validation par mois'[apres_correction] & " après correction, " & 'Validation par mois'[tranche] & " tranchés par moi, min " & FORMAT ( 100 * 'Validation par mois'[taux_mini], "0" ) & UNICHAR ( 160 ) & "%" & ", max " & FORMAT ( 100 * 'Validation par mois'[taux_maxi], "0" ) & UNICHAR ( 160 ) & "%", " ; ", 'Validation par mois'[mois_iso], ASC )
+		displayFolder: Textes
+		lineageTag: 2376f1eb-6737-52cc-adc7-3be82d9d08ad
+
+	column mois_iso
+		dataType: string
+		isHidden
+		lineageTag: 116d3e27-bcdf-5b67-9560-ec05321bf92a
+		summarizeBy: none
+		sourceColumn: mois
+
+	column mois_libelle
+		dataType: string
+		isHidden
+		lineageTag: a19420b1-5be0-5bf1-bca0-72856ebea093
+		summarizeBy: none
+		sourceColumn: mois_libelle
+
+	column premier_coup
+		dataType: int64
+		isHidden
+		lineageTag: 47a463aa-b2d2-528c-99a9-c192ef8421f0
+		summarizeBy: none
+		sourceColumn: premier_coup
+
+	column apres_correction
+		dataType: int64
+		isHidden
+		lineageTag: 0f115850-cbb7-5ecd-ab39-68ef78a02676
+		summarizeBy: none
+		sourceColumn: apres_correction
+
+	column tranche
+		dataType: int64
+		isHidden
+		lineageTag: 23ec7d2c-1f36-5f02-8dfe-81fc3e00d4fd
+		summarizeBy: none
+		sourceColumn: tranche
+
+	column n
+		dataType: int64
+		isHidden
+		lineageTag: 06f124b3-57cd-5b59-b4d3-e0adba6a3e18
+		summarizeBy: none
+		sourceColumn: n
+
+	column taux
+		dataType: double
+		isHidden
+		lineageTag: 2c06e0c7-ec36-56c1-b3d9-7fa43c079b90
+		summarizeBy: none
+		sourceColumn: taux
+
+	column cible
+		dataType: double
+		isHidden
+		lineageTag: 4e5c74ac-1684-5b77-b765-8e407039f04b
+		summarizeBy: none
+		sourceColumn: cible
+
+	column taux_mini
+		dataType: double
+		isHidden
+		lineageTag: 6f5297e5-00db-534b-802e-51afb28d7bf9
+		summarizeBy: none
+		sourceColumn: taux_mini
+
+	column taux_maxi
+		dataType: double
+		isHidden
+		lineageTag: ff8244a4-9950-57b7-9287-4e821842f838
+		summarizeBy: none
+		sourceColumn: taux_maxi
+
+	partition fait_validation = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_validation.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"mois", "mois_libelle", "premier_coup", "apres_correction", "tranche", "n", "taux", "cible", "taux_mini", "taux_maxi"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"mois", type text}, {"mois_libelle", type text}, {"premier_coup", Int64.Type}, {"apres_correction", Int64.Type}, {"tranche", Int64.Type}, {"n", Int64.Type}, {"taux", type number}, {"cible", type number}, {"taux_mini", type number}, {"taux_maxi", type number}})
+				in
+				    Types

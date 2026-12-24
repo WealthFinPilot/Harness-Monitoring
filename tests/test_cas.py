@@ -5,12 +5,11 @@ Les valeurs attendues sont écrites en dur, calculées à la main depuis le jeu 
 Fenêtre active S48 à S51, précédente S44 à S47."""
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
 
-from tests.commun import CAS, copier, lancer, mart_lignes, reecrire, revue, une
+from tests.commun import CAS, copier, csv_lignes, lancer, mart_lignes, reecrire, revue, une
 
 
 def approx(x):
@@ -68,9 +67,9 @@ def test_mesure_du_mois(marts_cas, m, mesure, valeur, effectif):
     assert (ligne["valeur"] is None) if valeur is None else (ligne["valeur"] == approx(valeur))
 
 
-def test_mois_en_cours_partiel_et_mesures_lues(marts_cas):
+def test_drapeau_partiel_et_mesures_lues(marts_cas):
     decembre = mois(marts_cas, "2026-12")
-    assert decembre["total"]["partiel"] and decembre["total"]["mois_libelle"] == "Décembre (partiel)"
+    assert decembre["total"]["partiel"] and decembre["total"]["mois_libelle"] == "Décembre"
     assert not mois(marts_cas, "2026-11")["total"]["partiel"]
     assert decembre["premier_passage"]["valeur"] == approx(5 / 9)
     assert decembre["decisions_en_attente"]["valeur"] == 2
@@ -132,11 +131,12 @@ def test_page_dans_les_postes_et_la_trajectoire(marts_cas):
     assert (s51["jalons"], s51["pages"], s51["usd"]) == (3, 2, approx(24 + 12 + 29))
 
 
-def test_page_hors_du_cout_par_jalon_du_premier_passage_et_du_controle(marts_cas):
+def test_page_hors_du_cout_par_jalon_et_de_la_validation(marts_cas):
     page = contrat(marts_cas, "P02-C06")
     assert (page["issue"], page["usd_par_critere"], page["nb_passages"]) == (None, None, 0)
     assert une(marts_cas, "fait_cout_jalon", "semaine_courte = 'S51'")["jalons"] == 3
-    assert sum(l["jalons"] for l in mart_lignes(marts_cas, "fait_issues")) == 11
+    lignes = mart_lignes(marts_cas, "fait_validation")
+    assert sum(l["n"] + l["sans_verification"] for l in lignes) == 11
 
 
 def test_jalon_ouvert_hors_du_cout_par_jalon(marts_cas):
@@ -185,22 +185,32 @@ def test_pareto_des_trois_axes(marts_cas):
     assert "evaluateur-jalon" not in texte
 
 
-# ── Feux, décisions et textes ───────────────────────────────────────────────────────────────────
+# ── Validation, cartes et textes ────────────────────────────────────────────────────────────────
 
-def test_refus_et_issues(marts_cas):
-    refus = carte(marts_cas, "controle", 2)
-    assert (refus["valeur"], refus["couleur"]) == ("3 sur 4", "vert")
+def test_validation_par_mois(marts_cas):
+    """Premier coup, après correction, tranchés, sans vérification ; bornes contre 75 %."""
+    lignes = mart_lignes(marts_cas, "fait_validation", ordre="mois")
+    assert [(l["mois_libelle"], l["premier_coup"], l["apres_correction"], l["tranche"], l["sans_verification"])
+            for l in lignes] == [("Octobre", 1, 1, 0, 1), ("Novembre", 3, 1, 1, 1), ("Décembre", 1, 1, 0, 0)]
+    assert [(l["k"], l["n"], l["mini"], l["maxi"], l["feu"]) for l in lignes] == [
+        (2, 2, 0, 2, "vert"), (4, 5, 2, 5, "vert"), (2, 2, 0, 2, "vert")]
 
 
-def test_trois_decisions_affichees_et_le_nombre_en_attente(marts_cas):
-    """Cinq décisions en décembre : trois lignes, deux en attente ; novembre n'en a pas."""
-    decisions = mart_lignes(marts_cas, "fait_decisions", "affichee", ordre="rang")
-    assert [(d["mois"], d["rang"]) for d in decisions] == [("2026-12", 1), ("2026-12", 2), ("2026-12", 3)]
-    assert all("proposée" in d["entete"] for d in decisions)
-    assert titre(marts_cas, "synthese")["titre"] == "Novembre, dernier mois clos\xa0: rien à changer."
-    panneau = titre(marts_cas, "synthese_decisions")
-    assert panneau["titre"] == "Décembre, partiel\xa0: 3 décisions en vue"
-    assert panneau["sous_titre"] == "En attente, hors des 3\xa0: 2."
+def test_cartes_de_la_synthese(marts_cas):
+    """Décembre face à novembre : 4 livrables dont 2 pages contre 6, 4,5 exigences contre 3."""
+    c = {rang: carte(marts_cas, "synthese", rang) for rang in (1, 2, 3, 4)}
+    assert [c[r]["valeur"] for r in c] == ["4", "4,5", "100\xa0%", "3\xa0%"]
+    assert c[1]["detail"] == "dont 2 pages du site"
+    assert c[1]["badge"] == "−33\xa0% par rapport à novembre"
+    assert c[2]["badge"] == "+50\xa0% par rapport à novembre"
+    assert c[3]["detail_2"] == "+20\xa0points par rapport à novembre"
+    assert (c[3]["badge"], c[3]["couleur"]) == ("Objectif tenu", "vert")
+    assert c[4]["badge"] == "−27\xa0points par rapport à novembre"
+
+
+def test_titre_de_la_synthese_et_recommandations(marts_cas):
+    assert titre(marts_cas, "synthese")["titre"] == "Ce que coûtent et livrent mes assistants IA\xa0: Décembre"
+    assert [l["rang"] for l in mart_lignes(marts_cas, "fait_recommandations", ordre="rang")] == [1, 2, 3, 4]
 
 
 def test_barrieres(marts_cas):
@@ -216,58 +226,35 @@ def test_barrieres(marts_cas):
 # ── Variantes du jeu ────────────────────────────────────────────────────────────────────────────
 
 @pytest.fixture(scope="module")
-def marts_sans_decision(tmp_path_factory) -> Path:
-    """Aucune décision ; 10 premiers passages réussis sur 20 ; douze skills de plus dans la fenêtre."""
-    dossier = tmp_path_factory.mktemp("sans_decision")
+def marts_variante(tmp_path_factory) -> Path:
+    """Aucune décision ; douze skills de plus dans la fenêtre ; en décembre, les deux livrables
+    vérifiés finissent refusés."""
+    dossier = tmp_path_factory.mktemp("variante")
     export = copier(CAS, dossier / "export")
     reecrire(export, "decisions", lambda l: [])
     revue(export, "2026-12", "decisions_en_attente", valeur=0)
-    revue(export, "2026-12", "premier_passage", valeur=0.5, effectif=20)
     reecrire(export, "skills", lambda l: l + [
         {"session": l[0]["session"], "skill": f"skill-{n:02d}", "appels": "1"} for n in range(12)])
+    clos = {l["contrat"] for l in csv_lignes(export, "contrats") if l["clos"].startswith("2026-12")}
+    reecrire(export, "evaluations", lambda l: [
+        {**x, "verdict": "REFUSÉ"} if x["contrat"] in clos else x for x in l])
     return lancer(export, dossier)
 
 
-def test_vocabulaire_pose_sur_les_decisions(marts_cas):
-    """Les mots de l'export deviennent ceux du rapport ; les colonnes brutes et les nombres restent."""
-    for d in mart_lignes(marts_cas, "fait_decisions"):
-        montre = " ".join((d["titre"], d["texte_preuve"], d["texte_effet"]))
-        assert "jalon" not in montre and "journaliser" not in montre
-        assert re.findall(r"\d+", d["texte_preuve"]) == re.findall(r"\d+", d["preuve"])
-        assert d["en_clair"]
-    titres = [d["titre"] for d in mart_lignes(marts_cas, "fait_decisions")]
-    assert any(t.endswith("Masquer à Claude 2 modes d'emploi inutilisés") for t in titres)
-    assert any(t.endswith("Supprimer un fichier : noter sans demander") for t in titres)
+def test_mois_sans_decision(marts_variante):
+    """Sans décision, la construction passe et aucun garde-fou ne porte de proposition."""
+    assert {l["proposition"] for l in mart_lignes(marts_variante, "fait_barrieres_hooks")} == {"—"}
 
 
-def test_mois_sans_decision(marts_sans_decision):
-    assert mart_lignes(marts_sans_decision, "fait_decisions") == []
-    assert titre(marts_sans_decision, "synthese")["sous_titre"] .endswith(
-        "Décembre est en cours\xa0: aucune décision ne s'annonce.")
-    panneau = titre(marts_sans_decision, "synthese_decisions")
-    assert panneau["titre"] == "Décembre, partiel\xa0: aucune décision en vue" and panneau["sous_titre"] is None
+def test_sous_l_objectif_dans_les_bornes(marts_variante):
+    """0 sur 2 : sous 75 %, mais deux livrables ne permettent pas de conclure (min 0)."""
+    c = carte(marts_variante, "synthese", 3)
+    assert (c["valeur"], c["badge"], c["couleur"]) == ("0\xa0%", "Sous l'objectif, dans les bornes", "gris")
 
 
-def test_premier_passage_10_sur_20(marts_sans_decision):
-    """Sous l'objectif (feu orange), sans alerte : 10 n'est pas sous 10."""
-    c = carte(marts_sans_decision, "controle", 1)
-    assert (c["valeur"], c["couleur"], c["badge"]) == ("10 sur 20", "orange", "Sous l'objectif, sans alerte")
-    assert "orange à 10 ou moins et à 19 ou plus" in c["detail"]
-
-
-def test_pareto_regroupe_le_reste(marts_sans_decision):
+def test_pareto_regroupe_le_reste(marts_variante):
     """Quinze skills : dix barres, puis « Autres (5) », qui ferme la courbe à 100 %."""
-    skills = mart_lignes(marts_sans_decision, "fait_pareto", "axe = 'Skills'", ordre="rang")
+    skills = mart_lignes(marts_variante, "fait_pareto", "axe = 'Skills'", ordre="rang")
     assert len(skills) == 11
     assert skills[-1]["element"] == "Autres (5)" and skills[-1]["part_cumulee"] == approx(1)
     assert sum(l["valeur"] for l in skills) == 7 + 12
-
-
-def test_premier_passage_8_sur_20(tmp_path):
-    """Rouge, et sous le seuil d'alerte : 8 est sous 10 sur 20 jalons."""
-    export = copier(CAS, tmp_path / "export")
-    revue(export, "2026-12", "premier_passage", valeur=0.4, effectif=20)
-    mart = lancer(export, tmp_path)
-    c = carte(mart, "controle", 1)
-    assert (c["couleur"], c["badge"]) == ("rouge", "Sous l'objectif et sous l'alerte")
-    assert titre(mart, "controle")["titre"] == "Validés du premier coup\xa0: sous l'objectif de 75\xa0% et sous le seuil d'alerte."

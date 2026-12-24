@@ -412,3 +412,6 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   notion (« livrable », « exigence », « garde-fou »), lexique sur la Synthèse, outillage dit comme un investissement au
   retour à mesurer, graphiques de la Vue d'ensemble côte à côte. Vocabulaire posé en dbt (macro `vocabulaire`, deux seeds de
   libellés), textes bruts de l'export gardés ; `controle_rapport.py` refuse tout mot interne dans un texte lisible.
+- 2026-12-24 — Jalon 7, troisième retour : rapport concis en cinq pages, Contrôle fondue dans la Synthèse. Indicateur suivi :
+  part validée par l'agent de revue sans l'auteur, premier coup et après correction, objectif 75 %, bornes binomiales min et
+  max. « Partiel », décisions du script et défauts après validation retirés de l'affichage ; recommandations de l'auteur ajoutées.

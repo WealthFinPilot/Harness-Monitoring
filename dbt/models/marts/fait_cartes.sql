@@ -1,25 +1,21 @@
 -- Les cartes du rapport, une ligne par page et rang : titre, grand chiffre, deux lignes de détail,
--- badge et sa couleur (vert | orange | rouge | gris). Tout texte et tout chiffre est composé ici,
--- depuis les mesures et les seuils : le rapport ne fait que dessiner.
+-- badge (facultatif) et sa couleur (vert | orange | rouge | gris). Tout texte et tout chiffre est
+-- composé ici, depuis les mesures et les seuils : le rapport ne fait que dessiner.
 with c as (
-    select * from {{ ref('int_controle') }}
+    select * from {{ ref('int_mois') }}
 ),
 
 r as (
     select * from {{ ref('dim_regles') }}
 ),
 
-p as (
-    select * from {{ ref('int_premier_passage') }}
-),
-
-refus as (
+v as (
     select
-        c.corriges,
-        c.tranches,
-        {{ feu_inferieur('c.corriges', '(c.corriges + c.tranches)', 'r.refus_part_corrigee',
-                         'r.alerte_orange', 'r.alerte_rouge') }} as feu
-    from c cross join r
+        x.*,
+        a.taux as taux_avant
+    from c
+    left join {{ ref('fait_validation') }} as x on x.mois = c.mois_courant
+    left join {{ ref('fait_validation') }} as a on a.mois = c.mois_clos
 ),
 
 vue as (
@@ -39,56 +35,66 @@ vue as (
 ),
 
 cartes as (
-    -- ── Synthèse (mois en cours) ────────────────────────────────────────────────────────────
+    -- ── Synthèse (mois en cours face au précédent) ──────────────────────────────────────────
     select 'synthese' as page, 1 as rang,
-        'Validés du premier coup, ' || c.mois_courant_court as titre,
-        p.resultat as valeur,
-        'derniers livrables sans correction ; objectif de l''auteur' || chr(160) || ': ' || {{ pct('p.cible') }} as detail,
-        'Seuil d''alerte, distinct' || chr(160) || ': sous ' || p.reussites_minimum as detail_2,
-        p.verdict as badge,
-        coalesce(p.feu, 'gris') as couleur
-    from c cross join p
+        'Livrables terminés' as titre,
+        {{ fr('c.livrables') }} as valeur,
+        case when c.pages > 0 then 'dont ' || {{ pluriel('c.pages', 'page') }} || ' du site' end as detail,
+        cast(null as varchar) as detail_2,
+        coalesce({{ evolution('c.livrables', 'c.livrables_avant') }} || ' par rapport à ' || c.mois_clos_nom,
+                 'Pas de comparaison') as badge,
+        'gris' as couleur
+    from c
 
     union all
 
+    -- Une médiane d'entiers tombe juste ou à la moitié : la décimale n'est écrite que si elle existe.
     select 'synthese', 2,
-        'Défauts après validation, ' || c.mois_courant_court,
-        coalesce({{ fr('c.defauts') }}, '—'),
-        'découvert sur un livrable déjà validé ; ' || c.suivis || ' livrables suivis sur ' || coalesce({{ fr('c.clos') }}, '0'),
-        null, c.defauts_verdict, 'gris'
+        'Exigences par livrable',
+        coalesce(replace({{ fr('c.exigences', 1) }}, ',0', ''), '—'),
+        'médiane', null,
+        coalesce({{ evolution('c.exigences', 'c.exigences_avant') }} || ' par rapport à ' || c.mois_clos_nom,
+                 'Pas de comparaison'),
+        'gris'
     from c
 
     union all
 
     select 'synthese', 3,
-        'Investissement outillage, ' || c.mois_courant_court,
-        {{ pct('c.outillage') }},
-        'du coût du mois, pour servir ensuite à tous les projets ; repère à ' || {{ pct('r.plafond_outillage') }},
-        'Retour à mesurer sur les prochains mois',
-        case when c.outillage is null then 'Pas encore jugé'
-             when c.outillage > r.plafond_outillage then 'Au-dessus du repère, non bloquant'
-             else 'Sous le repère' end,
-        case when c.outillage is null then 'gris'
-             when c.outillage > r.plafond_outillage then 'orange' else 'vert' end
-    from c cross join r
+        'Validés sans mon arbitrage',
+        {{ pct('v.taux') }},
+        'objectif ' || {{ pct('r.cible_sans_arbitrage') }}
+            || coalesce(' · ' || v.k || ' livrables sur ' || v.n || ' vérifiés', ''),
+        {{ evolution_points('v.taux', 'v.taux_avant') }} || ' par rapport à ' || c.mois_clos_nom,
+        -- Sous l'objectif mais dans les bornes : l'écart peut n'être que du hasard à cet effectif.
+        case when v.feu is null then 'Pas encore jugé'
+             when v.k >= v.cible * v.n then 'Objectif tenu'
+             when v.feu = 'vert' then 'Sous l''objectif, dans les bornes'
+             else 'Sous l''objectif' end,
+        case when v.feu is null then 'gris'
+             when v.k >= v.cible * v.n then 'vert'
+             when v.feu = 'vert' then 'gris'
+             else v.feu end
+    from c cross join r cross join v
 
     union all
 
-    -- Le retour attendu de l'outillage se lit sur ce coût : les deux cartes se font face.
-    select 'synthese', 4, 'Coût médian d''un livrable', {{ usd('v.mediane', 2) }},
-        case when v.mediane is null
-             then 'moins de ' || r.jalons_indice_minimum || ' livrables clos sur la fenêtre'
-             else 'sur ' || c.fenetre_semaines || ' semaines closes ; ' || {{ usd('v.mediane_avant', 2) }}
-                  || ' les ' || c.fenetre_semaines || ' précédentes' end,
-        'L''effet de l''outillage devra se lire ici', 'Suivi, sans objectif', 'gris'
-    from vue as v cross join r cross join c
+    select 'synthese', 4,
+        'Investissement outillage',
+        {{ pct('c.outillage') }},
+        'du coût du mois, pour le futur',
+        'objectif' || chr(160) || ': ' || {{ pct('r.plafond_entretien') }} || ' de maintenance par mois',
+        coalesce({{ evolution_points('c.outillage', 'c.outillage_avant') }} || ' par rapport à ' || c.mois_clos_nom,
+                 'Pas de comparaison'),
+        'gris'
+    from c cross join r
 
     union all
 
     -- ── Vue d'ensemble (fenêtres de semaines closes) ────────────────────────────────────────
     select 'vue', 1, 'Dépense par semaine', {{ usd('v.usd') }},
         {{ usd('v.usd_avant') }} || ' les ' || c.fenetre_semaines || ' semaines précédentes',
-        null, 'Sans repère', 'gris'
+        null, null, 'gris'
     from vue as v cross join c
 
     union all
@@ -98,8 +104,7 @@ cartes as (
         'sans les pages du site' || chr(160) || ': ' || {{ pct('v.sans_pages', 1) }},
         case when v.jalons is null then 'Pas encore jugé'
              else 'Plancher de ' || {{ pct('r.plancher_jalons') }}
-                  || case when v.jalons >= r.plancher_jalons then ' tenu' else ' non tenu' end
-                  || ' · objectif de l''auteur' end,
+                  || case when v.jalons >= r.plancher_jalons then ' tenu' else ' non tenu' end end,
         case when v.jalons is null then 'gris'
              when v.jalons >= r.plancher_jalons then 'vert' else 'orange' end
     from vue as v cross join r
@@ -117,54 +122,9 @@ cartes as (
         case when v.mediane is null
              then 'moins de ' || r.jalons_indice_minimum || ' livrables clos sur la fenêtre'
              else {{ usd('v.mediane_avant', 2) }} || ' auparavant' end,
-        coalesce(v.n, 0) || ' livrables contre ' || coalesce(v.n_avant, 0),
-        'Sans repère · pages du site exclues', 'gris'
+        coalesce(v.n, 0) || ' livrables contre ' || coalesce(v.n_avant, 0) || ', pages du site exclues',
+        null, 'gris'
     from vue as v cross join r
-
-    union all
-
-    -- ── Contrôle ────────────────────────────────────────────────────────────────────────────
-    select 'controle', 1,
-        'Validés du premier coup',
-        p.resultat,
-        'derniers livrables ; objectif de l''auteur ' || {{ pct('p.cible') }} || chr(160) || ': '
-            || case
-                   when p.borne_basse is not null and p.borne_haute is not null
-                       then 'orange à ' || p.borne_basse || ' ou moins et à ' || p.borne_haute || ' ou plus'
-                   when p.borne_basse is not null then 'orange à ' || p.borne_basse || ' ou moins'
-                   else 'aucun seuil à cet effectif' end,
-        'Seuil d''alerte, distinct' || chr(160) || ': sous ' || p.reussites_minimum,
-        p.verdict,
-        coalesce(p.feu, 'gris')
-    from p
-
-    union all
-
-    select 'controle', 2, 'Refus corrigés',
-        x.corriges || ' sur ' || (x.corriges + x.tranches),
-        'refusés par le vérificateur, corrigés puis validés ; ' || x.tranches || ' tranchés par l''auteur',
-        null,
-        case x.feu when 'vert' then 'Rien d''anormal' when 'orange' then 'À surveiller'
-                   when 'rouge' then 'Trop d''arbitrages' else 'Aucun refus' end,
-        coalesce(x.feu, 'gris')
-    from refus as x
-
-    union all
-
-    select 'controle', 3, 'Défauts après validation, ' || c.mois_courant_nom,
-        coalesce({{ fr('c.defauts') }}, '—'),
-        'découvert sur un livrable déjà validé ; ' || c.suivis || ' livrables suivis',
-        null, c.defauts_verdict, 'gris'
-    from c
-
-    union all
-
-    select 'controle', 4, 'Mes interventions par livrable',
-        coalesce({{ fr('c.interventions') }}, '—'),
-        'médiane en ' || c.mois_courant_nom || ' ; ' || c.mois_clos_nom || ' '
-            || coalesce({{ fr('c.interventions_clos') }}, '—'),
-        null, 'Suivi, sans seuil', 'gris'
-    from c
 )
 
 select * from cartes

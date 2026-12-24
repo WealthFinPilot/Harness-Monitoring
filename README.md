@@ -4,15 +4,14 @@ Un système de management de la qualité mesure ses processus : indicateurs, seu
 projet applique la même démarche à mon outil de travail, le *harness* Claude Code (la
 configuration de skills, sous-agents et hooks qui encadre mes sessions de développement).
 
-Une question commande le rapport : **faut-il changer quelque chose à cet outil, quoi, et sur quelle
-preuve ?** Six pages y répondent :
+Une question commande le rapport : **que coûtent et que livrent mes assistants IA, et où porter l'effort ?**
+Cinq pages y répondent :
 
 | Page | Ce qu'elle dit |
 |---|---|
-| Synthèse | la réponse du dernier mois clos : décisions proposées, preuve de chacune, date de contrôle ; les mots du rapport |
+| Synthèse | le mois face au précédent : livrables, exigences, part validée sans l'auteur, investissement ; trois graphiques ; les recommandations de l'auteur |
 | Vue d'ensemble | où va la dépense (livrables de projet, outillage, autres travaux) et ce qu'elle livre |
 | Consommation | si les échanges avec l'IA s'alourdissent, et ce qui pèse (projets, sous-agents, skills) |
-| Contrôle | comment les livrables sont validés : du premier coup, après correction, défauts trouvés ensuite |
 | Garde-fous | quand l'IA est arrêtée ou doit demander l'accord de l'auteur, et ce qu'il répond |
 | Détail | un projet, par clic droit puis « Extraire » |
 
@@ -23,16 +22,15 @@ notion, et cette page garde ceux des données :
 |---|---|
 | livrable | jalon de travail encadré par un contrat, ou page du site livrée sans contrat |
 | exigence | critère d'acceptation du contrat |
-| validé du premier coup | accepté au premier passage de l'évaluateur, un sous-agent qui n'a pas produit le travail |
-| défaut après validation | défaut échappé : un critère jugé satisfait se révèle faux |
+| validé sans mon arbitrage | accepté par l'évaluateur (un sous-agent qui n'a pas produit le travail), au premier passage ou après correction |
 | garde-fou | hook qui bloque, avertit ou demande une confirmation (barrière) |
 | texte lu au démarrage | préfixe envoyé au premier appel d'une session |
 | requête | appel à l'API |
 | réflexion poussée | niveau d'effort supérieur à `high` |
 
-Le harness calcule la statistique et propose les décisions ; ce projet recalcule les mesures depuis les
-données de base, les recoupe avec celles du harness, et les donne à lire. Une décision affichée est une
-**proposition** : c'est l'auteur qui tranche.
+Le harness calcule la statistique ; ce projet recalcule les mesures depuis les données de base, les recoupe
+avec celles du harness, et les donne à lire. Les recommandations sont celles de l'auteur
+(`dbt/seeds/recommandations.csv`) ; le chiffre qui accompagne chacune est calculé.
 
 ## Chaîne
 
@@ -41,7 +39,7 @@ export public pseudonymisé (16 CSV + export.json)
   → Python : ingestion rejouable dans DuckDB (pipeline/)
   → dbt : staging typé, mesures, feux et textes du rapport (dbt/)
   → Parquet (donnees/mart/)
-  → Power BI : modèle TMDL et six pages PBIR (powerbi/)
+  → Power BI : modèle TMDL et cinq pages PBIR (powerbi/)
 ```
 
 Tout s'exécute en local, sans service cloud. Pile : Python 3.14, DuckDB 2.0, dbt-core 1.12 avec
@@ -91,13 +89,13 @@ ou une autre variante.
   de l'API, pas une facture** : il sert à comparer, dans le temps et entre projets.
 - **Rien n'est mesuré avant le 2026-10-17** (purge des transcripts à 120 jours) : une semaine
   absente n'est pas un coût nul, et le calendrier commence à cette date.
-- **Mois partiel** : le mois en cours est toujours marqué ; la réponse de la Synthèse porte sur le dernier
-  mois clos.
+- **Mois en cours** : la Synthèse porte sur lui et le compare au mois précédent, entier. La date d'arrêt des
+  données, en haut de chaque page, dit où il s'arrête.
 - **Coût d'un jalon** : chaque session est répartie entre les contrats qu'elle a fait avancer
   (`sessions_contrats.csv`) ; le reste est « sans contrat ». Le coût par critère divise celui d'un jalon
   accepté par le nombre de critères de son contrat.
 - **Pages V3 du site** : comptées comme jalons dans les volumes et les coûts, à la demande de l'auteur, mais
-  exclues du premier passage et des coûts par jalon et par critère : elles n'ont pas eu de contrat. La part
+  exclues de la validation et des coûts par jalon et par critère : elles n'ont pas eu de contrat. La part
   des jalons de projet est toujours donnée avec et sans elles.
 - **Ordre des passages** : le rang `passage` est calculé par l'exporteur sur l'horodatage exact,
   avant l'arrondi au jour ; c'est la seule source de l'ordre, plusieurs passages d'un contrat
@@ -107,8 +105,10 @@ ou une autre variante.
   jamais filtré ; `modifications` est un compte approximatif.
 - **Tout taux est affiché avec son effectif**.
 - Une donnée absente est un champ vide, lu comme NULL, jamais comme zéro.
-- **Deux jugements séparés** : le feu du premier passage compare les derniers jalons à l'objectif de l'auteur
-  (loi binomiale exacte) ; l'alerte du script a son propre seuil. L'un ne vaut pas l'autre.
+- **Validation** : part des livrables vérifiés que l'évaluateur accepte, du premier coup ou après correction,
+  sans arbitrage de l'auteur ; objectif 75 %. Les livrables clos sans vérification sont hors du calcul et
+  écrits à côté. Min et max sont les limites entre lesquelles le taux varie normalement autour de l'objectif,
+  à cet effectif (loi binomiale exacte).
 - **Barrières** : chaque hook n'est mesuré qu'à partir de son début de journalisation (le 2026-11-26 au plus
   tôt). La catégorie dit quelle règle a déclenché, pas si le déclenchement était fondé. Une demande toujours
   acceptée n'est pas forcément inutile.
@@ -212,11 +212,11 @@ rapport ne fait que les dessiner.
 
 - Le coût par critère compare des jalons dont les critères n'ont pas tous le même poids : il se lit en
   médiane, avec son intervalle, jamais jalon par jalon.
-- Le premier passage porte sur les 20 derniers jalons évalués : une série de refus y pèse plusieurs semaines.
-- Les défauts échappés dépendent de ce que l'auteur déclare, sur les seuls jalons suivis : zéro veut dire
-  « aucun déclaré », pas « aucun ».
+- La part validée ne dit rien des livrables clos sans vérification. En décembre, les compter comme non validés
+  la ferait passer sous l'objectif.
+- « Sans arbitrage » ne veut pas dire « sans intervention » : l'auteur échange avec l'IA pendant le travail.
 - L'outillage est un investissement récent : son coût se lit déjà, son effet pas encore. Il se jugera sur le coût
-  médian d'un livrable et sur la part validée du premier coup, dans les prochains mois.
+  médian d'un livrable et sur la part validée sans son arbitrage, dans les prochains mois.
 - Le coût d'un skill n'existe pas dans l'export : les skills se comparent en appels.
 - L'entretien du harness (plafond de 2 % du coût mensuel) se juge sur un mois clos : pas encore jugé.
 - Une seule source (Claude Code) : la dimension `agent_code` existe dès le staging, mais aucune comparaison
