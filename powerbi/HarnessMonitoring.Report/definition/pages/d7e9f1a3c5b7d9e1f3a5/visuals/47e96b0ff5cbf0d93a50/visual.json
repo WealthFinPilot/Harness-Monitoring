@@ -153,7 +153,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Fond du tableau des jalons'"
+                  "Value": "'Fond du tableau des livrables'"
                 }
               }
             }

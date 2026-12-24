@@ -20,43 +20,43 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Contrats"
+                      "Entity": "Livrables"
                     }
                   },
-                  "Property": "Contrat"
+                  "Property": "Livrable"
                 }
               },
-              "queryRef": "Contrats.Contrat",
-              "nativeQueryRef": "Contrat",
-              "displayName": "Contrat"
+              "queryRef": "Livrables.Livrable",
+              "nativeQueryRef": "Livrable",
+              "displayName": "Livrable"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Contrats"
+                      "Entity": "Livrables"
                     }
                   },
-                  "Property": "Clos"
+                  "Property": "Clos le"
                 }
               },
-              "queryRef": "Contrats.Clos",
-              "nativeQueryRef": "Clos",
-              "displayName": "Clos"
+              "queryRef": "Livrables.Clos le",
+              "nativeQueryRef": "Clos le",
+              "displayName": "Clos le"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Contrats"
+                      "Entity": "Livrables"
                     }
                   },
                   "Property": "Statut"
                 }
               },
-              "queryRef": "Contrats.Statut",
+              "queryRef": "Livrables.Statut",
               "nativeQueryRef": "Statut",
               "displayName": "Statut"
             },
@@ -65,45 +65,45 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Contrats"
+                      "Entity": "Livrables"
                     }
                   },
-                  "Property": "Critères"
+                  "Property": "Exigences"
                 }
               },
-              "queryRef": "Contrats.Critères",
-              "nativeQueryRef": "Critères",
-              "displayName": "Critères"
+              "queryRef": "Livrables.Exigences",
+              "nativeQueryRef": "Exigences",
+              "displayName": "Exigences"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Contrats"
+                      "Entity": "Livrables"
                     }
                   },
-                  "Property": "Coût réparti"
+                  "Property": "Coût"
                 }
               },
-              "queryRef": "Contrats.Coût réparti",
-              "nativeQueryRef": "Coût réparti",
-              "displayName": "Coût réparti"
+              "queryRef": "Livrables.Coût",
+              "nativeQueryRef": "Coût",
+              "displayName": "Coût"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Contrats"
+                      "Entity": "Livrables"
                     }
                   },
-                  "Property": "Coût par critère"
+                  "Property": "Coût par exigence"
                 }
               },
-              "queryRef": "Contrats.Coût par critère",
-              "nativeQueryRef": "Coût par critère",
-              "displayName": "Coût par critère"
+              "queryRef": "Livrables.Coût par exigence",
+              "nativeQueryRef": "Coût par exigence",
+              "displayName": "Coût par exigence"
             }
           ]
         }
@@ -115,10 +115,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Contrats"
+                    "Entity": "Livrables"
                   }
                 },
-                "Property": "Clos"
+                "Property": "Clos le"
               }
             },
             "direction": "Descending"
@@ -128,10 +128,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Contrats"
+                    "Entity": "Livrables"
                   }
                 },
-                "Property": "Contrat"
+                "Property": "Livrable"
               }
             },
             "direction": "Descending"
@@ -349,7 +349,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Contrat"
+            "metadata": "Livrables.Livrable"
           }
         },
         {
@@ -363,7 +363,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Clos"
+            "metadata": "Livrables.Clos le"
           }
         },
         {
@@ -377,7 +377,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Statut"
+            "metadata": "Livrables.Statut"
           }
         },
         {
@@ -391,7 +391,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Critères"
+            "metadata": "Livrables.Exigences"
           }
         },
         {
@@ -405,7 +405,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Coût réparti"
+            "metadata": "Livrables.Coût"
           }
         },
         {
@@ -419,7 +419,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Coût par critère"
+            "metadata": "Livrables.Coût par exigence"
           }
         }
       ],
@@ -442,7 +442,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Contrat"
+            "metadata": "Livrables.Livrable"
           }
         },
         {
@@ -463,7 +463,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Clos"
+            "metadata": "Livrables.Clos le"
           }
         },
         {
@@ -484,7 +484,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Statut"
+            "metadata": "Livrables.Statut"
           }
         },
         {
@@ -505,7 +505,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Critères"
+            "metadata": "Livrables.Exigences"
           }
         },
         {
@@ -526,7 +526,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Coût réparti"
+            "metadata": "Livrables.Coût"
           }
         },
         {
@@ -547,7 +547,7 @@
             }
           },
           "selector": {
-            "metadata": "Contrats.Coût par critère"
+            "metadata": "Livrables.Coût par exigence"
           }
         }
       ]
@@ -632,7 +632,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Jalons du projet extrait'"
+                  "Value": "'Livrables du projet choisi'"
                 }
               }
             }

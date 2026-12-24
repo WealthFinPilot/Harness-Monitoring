@@ -408,3 +408,7 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   textes et chiffres composés en dbt, tableaux à badge et cartes dessinés en image par une mesure ; Pareto à axe
   hiérarchique natif pour écrire deux lignes sous une barre. `controle_rapport.py` réécrit : il croise PBIR, TMDL, SQL et
   données, et refuse quinze défauts plantés. Requête DAX du jalon 1, locale et devenue fausse, déplacée dans `jalons/archives/`.
+- 2026-12-24 — Jalon 7, C5 non satisfait à l'écran : le rapport s'adresse d'abord à un lecteur extérieur. Un seul mot par
+  notion (« livrable », « exigence », « garde-fou »), lexique sur la Synthèse, outillage dit comme un investissement au
+  retour à mesurer, graphiques de la Vue d'ensemble côte à côte. Vocabulaire posé en dbt (macro `vocabulaire`, deux seeds de
+  libellés), textes bruts de l'export gardés ; `controle_rapport.py` refuse tout mot interne dans un texte lisible.

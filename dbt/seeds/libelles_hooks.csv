@@ -1,0 +1,7 @@
+hook,libelle
+confirmer-push,Publier en ligne
+barriere-suppression,Supprimer un fichier
+protect-secrets,Mots de passe et clés d'accès
+protect-files,Fichiers protégés
+protect-transcripts,Historique des conversations
+check-python,Erreurs dans le code Python

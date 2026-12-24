@@ -1,5 +1,5 @@
 -- Page Détail : montant d'un projet (nom actuel) par mois et part dans le mois. Un mois sans
--- session de ce projet garde sa ligne (« aucune session »), jamais un zéro muet.
+-- session de ce projet garde sa ligne (« aucune activité »), jamais un zéro muet.
 with mois as (
     select distinct mois, partiel, mois_libelle from {{ ref('fait_mois') }}
 ),
@@ -26,7 +26,7 @@ select
     x.usd,
     x.usd / nullif(t.usd, 0) as part_du_mois,
     {{ usd('x.usd') }} as usd_texte,
-    case when x.usd is null then 'aucune session'
+    case when x.usd is null then 'aucune activité'
          else {{ pct('x.usd / nullif(t.usd, 0)', 1) }} || ' du coût du mois' end as detail_texte
 from projets as p
 cross join mois as m

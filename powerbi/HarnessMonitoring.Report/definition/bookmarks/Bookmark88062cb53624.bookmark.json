@@ -1,16 +1,16 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
-  "displayName": "Coût par jalon",
-  "name": "Bookmark1454c03028d1",
+  "displayName": "Coût par livrable",
+  "name": "Bookmark88062cb53624",
   "options": {
     "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "27d34b6a34b565487fea",
       "441ff03ed21f6a9cf459",
-      "d6a778934cd6fcb6c69c",
-      "7cd45ffdef9b1a0db84b",
-      "4b2a126834f8e0095d51",
-      "910718b91a5718d7a777",
+      "7294c5ca72ed0f739168",
+      "47a58de2c5177ef6bdc6",
+      "b78fcc8798a2235fd099",
+      "9df5e51cb05ddfe5a75a",
       "5a14bf04f0249700a7bb",
       "8cbc2ad7ed229c84556c",
       "63637bc03730a98ff386",
@@ -38,20 +38,20 @@
               }
             }
           },
-          "d6a778934cd6fcb6c69c": {
+          "7294c5ca72ed0f739168": {
             "singleVisual": {
               "display": {
                 "mode": "hidden"
               }
             }
           },
-          "7cd45ffdef9b1a0db84b": {
+          "47a58de2c5177ef6bdc6": {
             "singleVisual": {}
           },
-          "4b2a126834f8e0095d51": {
+          "b78fcc8798a2235fd099": {
             "singleVisual": {}
           },
-          "910718b91a5718d7a777": {
+          "9df5e51cb05ddfe5a75a": {
             "singleVisual": {
               "display": {
                 "mode": "hidden"

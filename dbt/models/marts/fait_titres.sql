@@ -35,9 +35,9 @@ derives as (
         list(x.article order by x.ordre) as articles
     from {{ ref('fait_mois') }} as f
     join m on f.mois = m.mois_courant
-    join (values ('prefixe', 'le préfixe', 1), ('contexte', 'le contexte', 2),
-                 ('cout_appel', 'le coût par appel', 3),
-                 ('effort_fort', 'la part au-dessus de high', 4)) as x (mesure, article, ordre)
+    join (values ('prefixe', 'le texte lu au démarrage', 1), ('contexte', 'le texte relu à chaque requête', 2),
+                 ('cout_appel', 'le coût d''une requête', 3),
+                 ('effort_fort', 'la part de réflexion poussée', 4)) as x (mesure, article, ordre)
         on x.mesure = f.mesure
     where f.changement
 ),
@@ -72,7 +72,7 @@ barrieres as (
         sum(connues) as connues,
         sum(refusees) as refusees,
         count(*) filter (where demande and connues > 0 and refusees = 0) as jamais_contredites,
-        count(*) filter (where proposition like 'journaliser%') as a_journaliser
+        count(*) filter (where proposition <> '—') as a_noter
     from {{ ref('fait_barrieres_hooks') }}
 ),
 
@@ -89,27 +89,45 @@ titres as (
         c.mois_clos_titre || ', dernier mois clos' || chr(160) || ': '
             || case when c.decisions_closes = 0 then 'rien à changer.'
                     else {{ pluriel('c.decisions_closes', 'décision') }} || ' à trancher.' end as titre,
-        c.mois_courant_titre || ' est en cours' || chr(160) || ': '
+        'Ce que coûte et livre un assistant IA (Claude Code) sur mes projets personnels. '
+            || c.mois_courant_titre || ' est en cours' || chr(160) || ': '
             || case c.decisions_courantes
                    when 0 then 'aucune décision ne s''annonce.'
                    when 1 then '1 décision s''annonce, à trancher une fois le mois clos.'
                    else c.decisions_courantes
                         || ' décisions s''annoncent, à trancher une fois le mois clos.' end as sous_titre,
         {{ mention_api() }} || ' Seule une baisse de l''ordre de ' || {{ pct('r.baisse_detectable') }}
-            || ' du coût par critère se détecte' || chr(160)
-            || ': l''indice alerte, il ne prouve pas un gain.' as pied
+            || ' du coût d''une exigence se détecte' || chr(160)
+            || ': un écart plus petit ne prouve pas un gain.' as pied
     from c cross join r
 
     union all
 
-    select 'synthese_indice', 'Coût par critère accepté',
-        'Médiane des jalons clos dans le mois et intervalle à ' || {{ pct('r.niveau_intervalle') }}
-            || ' · ' || coalesce({{ fr('c.indice_n_clos') }}, '0') || ' jalons en ' || c.mois_clos_nom
+    -- Le trait est l'intervalle de la médiane publié par le script : une incertitude, pas une
+    -- distribution. La phrase le dit, sans quoi il se lit comme l'étendue des coûts.
+    select 'synthese_indice', 'Combien coûte une exigence validée' || chr(160) || '?',
+        'Point' || chr(160) || ': le livrable médian du mois. Trait' || chr(160)
+            || ': la marge d''incertitude à ' || {{ pct('r.niveau_intervalle') }}
+            || ' sur cette médiane, pas l''étendue des coûts. Plus le trait est long, moins la mesure est sûre · '
+            || coalesce({{ fr('c.indice_n_clos') }}, '0') || ' livrables en ' || c.mois_clos_nom
             || ', ' || coalesce({{ fr('c.indice_n') }}, '0') || ' en ' || c.mois_courant_nom
             || case when c.mention_partiel <> '' then ' (partiel)' else '' end
             || ' · ' || coalesce('changement annoncé en ' || i.mois, 'aucun changement annoncé'),
         null
     from c cross join r cross join indice_change as i
+
+    union all
+
+    -- Lexique de la Synthèse, une définition par ligne (« terme : définition »).
+    select 'lexique', 'Les mots du rapport',
+        array_to_string([
+            'Livrable' || chr(160) || ': un résultat fini, une page, un outil, une analyse, défini avant de commencer.',
+            'Exigence' || chr(160) || ': une condition écrite d''avance, à prouver pour valider le livrable.',
+            'Du premier coup' || chr(160) || ': validé sans correction par un second agent IA, étranger au travail. '
+                || 'Dépenser moins ne doit pas faire baisser ce taux.',
+            'Outillage' || chr(160) || ': les règles, contrôles et agents bâtis autour de l''IA, réutilisés par tous les projets.'
+        ], chr(10)),
+        null
 
     union all
 
@@ -134,39 +152,39 @@ titres as (
 
     select 'vue',
         case when k.part_jalons is null then 'Pas encore assez de semaines closes pour comparer.'
-             else 'Les jalons de projet portent ' || {{ pct('k.part_jalons') }} || ' de la dépense.' end,
+             else 'Les livrables de projet portent ' || {{ pct('k.part_jalons') }} || ' de la dépense.' end,
         c.fenetre_semaines || ' semaines closes (' || k.semaine_debut || ' à ' || k.semaine_fin
             || ') face aux ' || c.fenetre_semaines || ' précédentes.'
-            || coalesce(' Sans les pages V3 du site, cette part serait de '
+            || coalesce(' Sans les pages du site, livrées sans vérification, cette part serait de '
                         || case when k.part_jalons_sans_pages is not null
                                 then {{ pct('k.part_jalons_sans_pages') }} end
                         || case when k.part_jalons_sans_pages < r.plancher_jalons
                                 then ', sous le plancher.' else '.' end, ''),
-        {{ mention_api() }} || ' Semaines ISO closes ; S'
-            || strftime(cast('{{ var("debut_vues") }}' as date) - interval 7 day, '%V')
-            || ' et avant hors comparaison.'
+        {{ mention_api() }} || ' Semaines numérotées selon le calendrier (S' || strftime(cast('{{ var("debut_vues") }}' as date), '%V')
+            || ' = semaine ' || strftime(cast('{{ var("debut_vues") }}' as date), '%V') || ' de l''année), closes ; avant S'
+            || strftime(cast('{{ var("debut_vues") }}' as date), '%V') || ', hors comparaison.'
     from c cross join r cross join kpi as k
 
     union all
 
     select 'vue_cumul', 'Consommation cumulée',
-        'Toute la consommation en dollars, par poste. Dit l''ampleur, pas le rendement.', null
+        'Toute la dépense, semaine après semaine, par poste. Montre l''ampleur, pas le rendement.', null
 
     union all
 
-    select 'vue_trajectoire', 'Trajectoire des jalons',
-        'Jalons de projet terminés depuis S' || strftime(cast('{{ var("debut_vues") }}' as date), '%V')
-            || ', ' || cast(v.n as bigint) || ' pages V3 comprises. Courbe qui s''aplatit' || chr(160)
-            || ': chaque jalon coûte plus cher.',
+    select 'vue_trajectoire', 'Trajectoire des livrables',
+        'Livrables de projet terminés depuis S' || strftime(cast('{{ var("debut_vues") }}' as date), '%V')
+            || ', dont ' || cast(v.n as bigint) || ' pages du site, selon leur coût cumulé. Si la courbe s''aplatit, '
+            || 'chaque livrable coûte plus cher.',
         null
     from pages_v3 as v
 
     union all
 
-    select 'vue_cout_jalon', 'Coût par jalon',
-        'Médiane d''un jalon de projet sous contrat, ' || c.fenetre_semaines
-            || ' semaines glissantes (nombre de jalons). Pages V3 exclues' || chr(160)
-            || ': elles n''ont pas de contrat.',
+    select 'vue_cout_jalon', 'Coût par livrable',
+        'Coût médian d''un livrable de projet sur ' || c.fenetre_semaines
+            || ' semaines glissantes ; entre parenthèses, le nombre de livrables. Les pages du site, livrées sans '
+            || 'vérification, sont exclues.',
         null
     from c
 
@@ -174,7 +192,7 @@ titres as (
 
     select 'consommation',
         case d.n
-            when 0 then 'Aucune dérive de conduite annoncée en ' || c.mois_courant_nom || '.'
+            when 0 then 'Les échanges avec l''IA ne se sont pas alourdis nettement en ' || c.mois_courant_nom || '.'
             when 1 then {{ majuscule('d.articles[1]') }} || ' a changé en ' || c.mois_courant_nom || '.'
             -- list_aggregate joint tous les articles sauf le dernier par des virgules.
             else {{ majuscule("array_to_string(d.articles[1:d.n - 1], ', ')") }} || ' et ' || d.articles[d.n]
@@ -182,89 +200,98 @@ titres as (
         end,
         c.mois_clos_titre || ', mois clos' || chr(160) || ': ' || {{ usd('c.total_clos') }} || '. '
             || c.mois_courant_titre || c.mention_partiel || chr(160) || ': ' || {{ usd('c.total') }} || '.',
-        {{ mention_api() }} || ' Le test suppose les sessions échangeables' || chr(160)
-            || ': un mois consacré à un autre projet peut déplacer une mesure.'
+        {{ mention_api() }} || ' Une évolution est annoncée par un test statistique ; changer de type de projet '
+            || 'd''un mois à l''autre peut suffire à la provoquer.'
     from c cross join derives as d
 
     union all
 
+    select 'conduite', 'Les échanges avec l''IA deviennent-ils plus lourds' || chr(160) || '?',
+        'Requête' || chr(160) || ': un aller-retour avec le modèle. Une seule question peut en déclencher des dizaines, et '
+            || 'chacune relit la conversation. Jeton' || chr(160) || ': le morceau de mot qui sert d''unité de facturation.',
+        null
+
+    union all
+
     select 'pareto',
-        'Où part la dépense · Pareto des ' || c.fenetre_semaines || ' dernières semaines closes ('
+        'Où part la dépense, du plus lourd au plus léger · ' || c.fenetre_semaines || ' semaines closes ('
             || f.semaines || ')',
         null, null
     from c cross join fenetre as f
 
     union all
 
-    select 'pareto_projets', 'Projets', 'Outillage (harness, wiki) en orange ; au-delà des '
-        || {{ pct('r.pareto_repere') }} || ', estompé.', null
+    select 'pareto_projets', 'Projets',
+        'Projets sous pseudonyme. En orange, l''outillage' || chr(160) || ': harness (règles et contrôles de l''IA) et wiki '
+            || '(base de connaissances). La ligne cumule les parts ; au-delà de ' || {{ pct('r.pareto_repere') }}
+            || ', les barres sont estompées.', null
     from r
 
     union all
 
     select 'pareto_sous_agents', 'Sous-agents',
-        'Parts de la dépense des sous-agents, qui pèsent ' || {{ pct('a.total_agents / a.total', 1) }}
-            || ' du total. Au-dessus de ' || {{ pct('r.materialite') }} || ' du total à eux seuls'
-            || chr(160) || ': ' || coalesce(a.forts, 'aucun') || '.',
+        'Agents secondaires à qui l''IA principale confie une tâche' || chr(160) || ': '
+            || {{ pct('a.total_agents / a.total', 1) }} || ' de la dépense. Au-dessus de ' || {{ pct('r.materialite') }}
+            || ' du total à eux seuls' || chr(160) || ': ' || coalesce(a.forts, 'aucun') || '.',
         null
     from agents as a cross join r
 
     union all
 
-    select 'pareto_skills', 'Skills', 'En appels' || chr(160) || ': l''export ne porte pas le coût d''un skill.', null
+    select 'pareto_skills', 'Skills', 'Modes d''emploi que l''IA ouvre pour une tâche précise, en nombre d''utilisations'
+        || chr(160) || ': leur coût n''est pas mesuré.', null
 
     union all
 
     select 'controle',
         case
-            when p.feu is null then 'Pas assez de premiers passages pour juger.'
-            when p.feu = 'vert' then 'Premier passage compatible avec l''objectif de ' || {{ pct('p.cible') }}
-            when p.k < p.cible * p.n then 'Sous l''objectif de ' || {{ pct('p.cible') }}
-            else 'Au-dessus de l''objectif de ' || {{ pct('p.cible') }}
+            when p.feu is null then 'Pas assez de livrables vérifiés pour juger.'
+            when p.feu = 'vert' then 'Validés du premier coup' || chr(160) || ': compatible avec l''objectif de ' || {{ pct('p.cible') }}
+            when p.k < p.cible * p.n then 'Validés du premier coup' || chr(160) || ': sous l''objectif de ' || {{ pct('p.cible') }}
+            else 'Validés du premier coup' || chr(160) || ': au-dessus de l''objectif de ' || {{ pct('p.cible') }}
         end || case when p.feu is null then ''
-                    when p.alerte then ', et sous le seuil d''alerte du script.'
-                    when not p.alerte then ', sans alerte du script.'
+                    when p.alerte then ' et sous le seuil d''alerte.'
+                    when not p.alerte then ', sans alerte.'
                     else '.' end,
-        c.mois_courant_titre || ' est ' || case when c.mention_partiel <> '' then 'partiel' else 'clos' end
-            || '. Le feu juge l''objectif de l''auteur ; le seuil d''alerte du script, plus bas, '
+        'Un second agent IA, étranger au travail, vérifie les livrables. '
+            || c.mois_courant_titre || ' est ' || case when c.mention_partiel <> '' then 'partiel' else 'clos' end
+            || '. Le feu juge l''objectif de l''auteur ; le seuil d''alerte, distinct et plus bas, '
             || case when p.alerte then 'est franchi.'
                     when not p.alerte then 'ne l''est pas.'
-                    else 'se juge à partir de ' || p.jalons_premier_passage || ' jalons.' end,
-        'Les pages V3 du site, non évaluées, ne figurent pas sur cette page. Les passages faits sous un '
-            || 'ancien nom de projet sont rattachés au contrat qui l''a repris.'
+                    else 'se juge à partir de ' || p.jalons_premier_passage || ' livrables.' end,
+        'Les pages du site, livrées sans vérification, ne figurent pas ici. Projets sous pseudonyme ; harness et wiki sont '
+            || 'l''outillage. Un projet renommé est compté sous son nom actuel.'
     from c cross join p
 
     union all
 
     select 'barrieres',
-        case when b.connues is null or b.connues = 0 then 'Aucune réponse connue aux demandes.'
-             when b.refusees = 0 then 'Aucun refus sur ' || cast(b.connues as bigint) || ' réponses connues.'
-             else cast(b.refusees as bigint) || ' refus sur ' || cast(b.connues as bigint) || ' réponses connues.'
+        case when b.connues is null or b.connues = 0 then 'Aucune demande d''accord suivie jusqu''à sa réponse.'
+             when b.refusees = 0 then cast(b.connues as bigint) || ' demandes d''accord suivies, aucun refus.'
+             else cast(b.connues as bigint) || ' demandes d''accord suivies, ' || {{ pluriel('cast(b.refusees as bigint)', 'refus', '') }} || '.'
         end,
-        case b.jamais_contredites
-            when 0 then 'Chaque barrière qui demande a déjà été contredite, ou n''a pas de réponse connue.'
-            when 1 then '1 barrière demande sans jamais être contredite'
-            else b.jamais_contredites || ' barrières demandent sans jamais être contredites' end
-        || case when b.jamais_contredites = 0 then ''
-                when b.a_journaliser = 0 then '.'
-                else chr(160) || ': le script propose d''en faire journaliser ' || b.a_journaliser || '.' end,
-        'Collecte depuis le ' || strftime(m.barrieres_depuis, '%Y-%m-%d') || '. Les '
-            || r.demandes_sans_refus
-            || ' dernières demandes n''apparaissent que dans la preuve écrite par le script.'
+        'Un garde-fou arrête l''IA avant une action risquée, ou l''oblige à demander mon accord. '
+        || case when b.jamais_contredites = 0
+                then 'Chaque demande a déjà été refusée au moins une fois, ou n''a pas de réponse connue.'
+                else {{ pluriel('b.jamais_contredites', 'type') }} || ' de demande n''' || case when b.jamais_contredites > 1 then 'ont' else 'a' end
+                     || ' reçu que des accords' || case when b.a_noter = 0 then '.'
+                          else chr(160) || '; l''outil propose de noter '
+                               || case when b.a_noter = b.jamais_contredites then 'ces actions' else b.a_noter || ' de ces actions' end || ' sans demander.' end end,
+        'Suivi depuis le ' || strftime(m.barrieres_depuis, '%Y-%m-%d') || '. La proposition se fonde sur les '
+            || r.demandes_sans_refus || ' dernières demandes de chaque garde-fou.'
     from barrieres as b cross join m cross join r
 
     union all
 
     select 'barrieres_note', 'Note',
-        'Une proposition ne vaut pas accord' || chr(160)
-            || ': confirmer-push est imposée par une règle écrite. Une demande toujours acceptée n''est '
-            || 'pas forcément inutile.',
+        'Une proposition n''est pas une décision' || chr(160)
+            || ': relire avant de publier est une règle que je me suis fixée. Un accord toujours donné n''est pas '
+            || 'forcément inutile.',
         null
 
     union all
 
-    select 'detail', 'Projet', 'Page d''extraction' || chr(160)
-        || ': elle s''ouvre par un clic droit sur un projet, jamais directement.',
+    select 'detail', 'Projet', 'Ce que ce projet a coûté et livré. Page ouverte par un clic droit sur un projet, puis « Extraire ».',
         {{ mention_api() }}
 )
 

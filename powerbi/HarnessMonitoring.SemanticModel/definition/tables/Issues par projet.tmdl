@@ -1,27 +1,27 @@
-/// Issue des jalons acceptés par projet, depuis le début.
+/// Issue des livrables validés par projet, depuis le début.
 table 'Issues par projet'
 	lineageTag: 68319f78-e730-5849-9b15-d56002906b76
 
-	/// Jalons acceptés du projet depuis le début.
-	measure 'Jalons acceptés' =
+	/// Livrables validés du projet depuis le début.
+	measure 'Livrables validés' =
 			SUM ( 'Issues par projet'[jalons] )
 		formatString: 0
 		displayFolder: Mesures
-		lineageTag: 68e59b38-75c0-5226-a34e-b1e19111b84a
+		lineageTag: 11ad88bb-1ffa-57ae-a18a-8b0df251dfaf
 
-	/// Dont acceptés du premier coup.
-	measure 'Acceptés du premier coup' =
+	/// Dont validés du premier coup.
+	measure 'Validés du premier coup' =
 			SUM ( 'Issues par projet'[premier_coup] )
 		formatString: 0
 		displayFolder: Mesures
-		lineageTag: 1a6c763c-242d-5b54-aab1-1258a2d8e7fd
+		lineageTag: 38b0f0eb-4bbb-5cc5-b36c-eeaa5f834792
 
-	/// Dont acceptés après correction.
-	measure 'Acceptés après correction' =
+	/// Dont validés après correction.
+	measure 'Validés après correction' =
 			SUM ( 'Issues par projet'[apres_correction] )
 		formatString: 0
 		displayFolder: Mesures
-		lineageTag: ead6dfc9-1505-5e3c-9ec5-c195fcd973d3
+		lineageTag: f9de8481-2586-5437-a747-0a05166f9dfc
 
 	/// Dont tranchés par l'auteur.
 	measure 'Tranchés par l''auteur' =
@@ -30,12 +30,12 @@ table 'Issues par projet'
 		displayFolder: Mesures
 		lineageTag: 6638aa67-235f-5707-9871-b116878c79bc
 
-	/// Dont clos sans évaluateur.
-	measure 'Clos sans évaluateur' =
+	/// Dont clos sans vérification.
+	measure 'Clos sans vérification' =
 			SUM ( 'Issues par projet'[sans_evaluateur] )
 		formatString: 0
 		displayFolder: Mesures
-		lineageTag: 9437e083-663b-5cd2-ab87-c61a4df17ab7
+		lineageTag: a2f38e26-ee6e-583b-90c9-4d93ca6f006a
 
 	column rang
 		dataType: int64

@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "910718b91a5718d7a777",
+  "name": "d7ec8b494e805dbef7d6",
   "position": {
-    "x": 325,
-    "y": 469,
-    "z": 1700,
-    "height": 40,
-    "width": 219,
-    "tabOrder": 1700
+    "x": 595,
+    "y": 66,
+    "z": 800,
+    "height": 30,
+    "width": 101,
+    "tabOrder": 800
   },
   "visual": {
     "visualType": "actionButton",
@@ -29,7 +29,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trajectoire des jalons'"
+                  "Value": "'Garde-fous'"
                 }
               }
             },
@@ -45,7 +45,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FAF9F5'"
+                      "Value": "'#9C9A92'"
                     }
                   }
                 }
@@ -68,7 +68,7 @@
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'center'"
+                  "Value": "'left'"
                 }
               }
             },
@@ -117,7 +117,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trajectoire des jalons'"
+                  "Value": "'Garde-fous'"
                 }
               }
             },
@@ -133,7 +133,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FAF9F5'"
+                      "Value": "'#9C9A92'"
                     }
                   }
                 }
@@ -156,7 +156,7 @@
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'center'"
+                  "Value": "'left'"
                 }
               }
             },
@@ -198,6 +198,24 @@
           },
           "selector": {
             "id": "disabled"
+          }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FAF9F5'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "hover"
           }
         }
       ],
@@ -233,74 +251,10 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
-          }
-        },
-        {
-          "properties": {
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D97757'"
-                    }
-                  }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        },
-        {
-          "properties": {
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D97757'"
-                    }
-                  }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "disabled"
           }
         }
       ],
@@ -408,7 +362,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Vue affichée : Trajectoire des jalons'"
+                  "Value": "'Aller à la page Garde-fous'"
                 }
               }
             }
@@ -460,7 +414,21 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'PageNavigation'"
+                }
+              }
+            },
+            "navigationSection": {
+              "expr": {
+                "Literal": {
+                  "Value": "'1ab9b92d23583153e756'"
                 }
               }
             }
@@ -468,6 +436,5 @@
         }
       ]
     }
-  },
-  "isHidden": true
+  }
 }

@@ -81,7 +81,7 @@ select
     case when c.axe = 'Projets' and p.projet is not null then c.element end as projet,
     c.valeur,
     case c.axe when 'Skills' then 'appels' else '$' end as unite,
-    case when c.axe = 'Skills' then {{ fr('c.valeur') }} || ' appel' || case when c.valeur > 1 then 's' else '' end
+    case when c.axe = 'Skills' then {{ fr('c.valeur') }} || chr(160) || 'fois'
          else {{ usd('c.valeur') }} end as valeur_texte,
     c.part,
     c.part_cumulee,

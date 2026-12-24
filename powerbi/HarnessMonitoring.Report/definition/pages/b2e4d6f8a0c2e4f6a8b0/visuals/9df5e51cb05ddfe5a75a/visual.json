@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "d6a778934cd6fcb6c69c",
+  "name": "9df5e51cb05ddfe5a75a",
   "position": {
-    "x": 552,
+    "x": 325,
     "y": 469,
-    "z": 2000,
+    "z": 1700,
     "height": 40,
-    "width": 158,
-    "tabOrder": 2000
+    "width": 236,
+    "tabOrder": 1700
   },
   "visual": {
     "visualType": "actionButton",
@@ -29,7 +29,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coût par jalon'"
+                  "Value": "'Trajectoire des livrables'"
                 }
               }
             },
@@ -45,7 +45,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#C2C0B6'"
+                      "Value": "'#FAF9F5'"
                     }
                   }
                 }
@@ -117,7 +117,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coût par jalon'"
+                  "Value": "'Trajectoire des livrables'"
                 }
               }
             },
@@ -133,7 +133,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#C2C0B6'"
+                      "Value": "'#FAF9F5'"
                     }
                   }
                 }
@@ -199,24 +199,6 @@
           "selector": {
             "id": "disabled"
           }
-        },
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FAF9F5'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "hover"
-          }
         }
       ],
       "icon": [
@@ -264,7 +246,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#3D3D3A'"
+                      "Value": "'#D97757'"
                     }
                   }
                 }
@@ -296,7 +278,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#3D3D3A'"
+                      "Value": "'#D97757'"
                     }
                   }
                 }
@@ -426,7 +408,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Afficher la vue Coût par jalon'"
+                  "Value": "'Vue affichée : Trajectoire des livrables'"
                 }
               }
             }
@@ -478,21 +460,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "type": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Bookmark'"
-                }
-              }
-            },
-            "bookmark": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Bookmark1454c03028d1'"
+                  "Value": "false"
                 }
               }
             }

@@ -62,7 +62,7 @@ select
     m.fenetre_semaines,
     x.* exclude (partiel),
     s.n as suivis,
-    case when s.n = 0 then 'Aucun jalon suivi' when s.n < x.clos then 'Trop peu de recul'
+    case when s.n = 0 then 'Aucun livrable suivi' when s.n < x.clos then 'Trop peu de recul'
          else 'Déclaré, sans seuil' end as defauts_verdict,
     i.corriges,
     i.tranches,

@@ -50,6 +50,8 @@ select
     c.est_outillage,
     c.ouvert,
     c.statut,
+    -- Statut écrit dans le rapport, dans le vocabulaire des livrables.
+    case c.statut when 'accepté' then 'validé' when 'ouvert' then 'en cours' else c.statut end as statut_libelle,
     c.clos,
     strftime(c.clos, '%Y-%m') as mois_clos,
     strftime(c.clos, '%G-W%V') as semaine_clos,

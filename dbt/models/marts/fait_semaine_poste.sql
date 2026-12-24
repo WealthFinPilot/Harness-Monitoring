@@ -31,9 +31,9 @@ semaines as (
 ),
 
 postes (poste, poste_libelle, ordre_poste) as (
-    values ('jalons', 'Jalons de projet', 1),
-           ('outillage', 'Outillage (harness, wiki)', 2),
-           ('sans', 'Sans contrat', 3)
+    values ('jalons', 'Livrables de projet', 1),
+           ('outillage', 'Outillage', 2),
+           ('sans', 'Autres travaux', 3)
 ),
 
 grille as (

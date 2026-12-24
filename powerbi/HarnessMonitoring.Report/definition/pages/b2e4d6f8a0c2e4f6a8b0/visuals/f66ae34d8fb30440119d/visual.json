@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "f66ae34d8fb30440119d",
   "position": {
-    "x": 60,
-    "y": 817,
+    "x": 985,
+    "y": 518,
     "z": 2900,
-    "height": 194,
-    "width": 1800,
+    "height": 492,
+    "width": 875,
     "tabOrder": 2900
   },
   "visual": {
@@ -268,7 +268,7 @@
             "position": {
               "expr": {
                 "Literal": {
-                  "Value": "'TopRight'"
+                  "Value": "'Top'"
                 }
               }
             },
@@ -353,7 +353,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Jalons de projet'"
+                        "Value": "'Livrables de projet'"
                       }
                     }
                   }
@@ -394,7 +394,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Outillage (harness, wiki)'"
+                        "Value": "'Outillage'"
                       }
                     }
                   }
@@ -435,7 +435,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Sans contrat'"
+                        "Value": "'Autres travaux'"
                       }
                     }
                   }

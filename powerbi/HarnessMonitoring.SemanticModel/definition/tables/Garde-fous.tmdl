@@ -1,0 +1,140 @@
+/// Garde-fous de l'IA, une ligne par hook : demandes, réponses, déclenchements, proposition du script.
+table 'Garde-fous'
+	lineageTag: c4cb51c2-3e5d-5a4c-93d6-d6457cb7c425
+
+	/// Garde-fous qui demandent un accord : réponses, et proposition écrite par le script.
+	measure 'Image des demandes' =
+			VAR nom_mois = LOWER ( MAXX ( TOPN ( 1, ALL ( Mois ), Mois[mois], DESC ), Mois[mois_libelle] ) )
+			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>Quand l'IA doit demander mon accord</div><table style='width:100%;border-collapse:collapse;margin-top:6px'><tr>"
+				& "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:30%'>" & "Avant de…" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:9%'>" & "Demandes" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:12%'>" & "Réponses connues" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:9%'>" & "Accords" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:8%'>" & "Refus" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:14%'>" & "Sans réponse connue" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px'>" & "Proposé en " & nom_mois & "</td>" & "</tr>"
+				& CONCATENATEX ( FILTER ( 'Garde-fous', 'Garde-fous'[demande] ), "<tr>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:48px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Garde-fous'[libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "<span style='color:#9C9A92;font-size:17px'> · " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Garde-fous'[hook], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:48px'>" & FORMAT ( 'Garde-fous'[demandes], "0" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:48px'>" & FORMAT ( 'Garde-fous'[connues], "0" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:48px'>" & FORMAT ( 'Garde-fous'[acceptees], "0" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:48px'>" & FORMAT ( 'Garde-fous'[refusees], "0" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:48px'>" & FORMAT ( 'Garde-fous'[inconnues], "0" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:48px'>" & IF ( 'Garde-fous'[proposition] = "—", "—", "<span style='display:inline-block;box-sizing:border-box;height:30px;line-height:28px;padding:0 12px;font-size:17px;font-weight:600;color:" & "#E0A63A" & ";border:1px solid " & "#E0A63A" & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Garde-fous'[proposition], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" ) & "</td>" & "</tr>", "", 'Garde-fous'[hook], ASC )
+				& "</table>"
+				& "<div style='margin-top:12px;color:#9C9A92;font-size:17px;line-height:24px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "barrieres_note" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+				& "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='254' viewBox='0 0 1832 254'>"
+					& "<foreignObject width='1832' height='254'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:254px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 4748daa5-bd79-57ea-9b8b-f8f1218d26bc
+		dataCategory: ImageUrl
+
+	/// Garde-fous qui arrêtent ou avertissent sans demander.
+	measure 'Image des blocages' =
+			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>Quand l'IA est arrêtée ou avertie sans me demander</div><table style='width:100%;border-collapse:collapse;margin-top:6px'><tr>"
+				& "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:39%'>" & "Ce qui est protégé" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:18%'>" & "Effet" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:14%'>" & "Déclenchements" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px'>" & "Suivi depuis" & "</td>" & "</tr>"
+				& CONCATENATEX ( FILTER ( 'Garde-fous', NOT 'Garde-fous'[demande] ), "<tr>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:45px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Garde-fous'[libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "<span style='color:#9C9A92;font-size:17px'> · " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Garde-fous'[hook], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:45px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Garde-fous'[effet], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:45px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Garde-fous'[declenchements_texte], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:45px'>" & FORMAT ( 'Garde-fous'[journalise_depuis], "yyyy-mm-dd" ) & "</td>" & "</tr>", "", 'Garde-fous'[hook], ASC )
+				& "</table>"
+				& "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='302' viewBox='0 0 1832 302'>"
+					& "<foreignObject width='1832' height='302'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:302px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: d47cb285-e453-5d4f-9933-0142aad2e749
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement des deux tableaux de garde-fous.
+	measure 'Texte des garde-fous' =
+			CONCATENATEX ( 'Garde-fous', 'Garde-fous'[libelle] & " (" & 'Garde-fous'[effet] & ") : " & 'Garde-fous'[declenchements_texte] & IF ( 'Garde-fous'[demande], ", " & FORMAT ( 'Garde-fous'[connues], "0" ) & " réponses connues, " & FORMAT ( 'Garde-fous'[refusees], "0" ) & " refus, proposition : " & 'Garde-fous'[proposition] ), " ; ", 'Garde-fous'[hook], ASC )
+		displayFolder: Textes
+		lineageTag: 3c66ea77-b367-54f5-a84d-f81c4d72964b
+
+	column hook
+		dataType: string
+		isHidden
+		lineageTag: 451d0ef3-43e2-52c5-b455-b08dd1cdbea5
+		summarizeBy: none
+		sourceColumn: hook
+
+	column libelle
+		dataType: string
+		isHidden
+		lineageTag: 0e66f0a4-cedc-540d-84d2-8b3beec244f2
+		summarizeBy: none
+		sourceColumn: libelle
+
+	column demande
+		dataType: boolean
+		isHidden
+		lineageTag: 1a8c0419-7218-518c-bd7f-e8764bb15d2c
+		summarizeBy: none
+		sourceColumn: demande
+
+	column effet
+		dataType: string
+		isHidden
+		lineageTag: 603e5e7d-cabb-5391-92ce-0235ee5f5a0a
+		summarizeBy: none
+		sourceColumn: effet
+
+	column demandes
+		dataType: int64
+		isHidden
+		lineageTag: 572a3ebc-b72c-5531-8a72-9b57ac9ff9c9
+		summarizeBy: none
+		sourceColumn: demandes
+
+	column connues
+		dataType: int64
+		isHidden
+		lineageTag: bc7a7927-28f6-5c58-8807-7abad303dc44
+		summarizeBy: none
+		sourceColumn: connues
+
+	column acceptees
+		dataType: int64
+		isHidden
+		lineageTag: 676d9a04-e636-50d1-b58a-56d20ea47792
+		summarizeBy: none
+		sourceColumn: acceptees
+
+	column refusees
+		dataType: int64
+		isHidden
+		lineageTag: 56583f39-e7f2-5d87-ba1e-8d21ce736d76
+		summarizeBy: none
+		sourceColumn: refusees
+
+	column inconnues
+		dataType: int64
+		isHidden
+		lineageTag: 9efb6139-961f-59fe-90b8-704b735f7bb6
+		summarizeBy: none
+		sourceColumn: inconnues
+
+	column declenchements_texte
+		dataType: string
+		isHidden
+		lineageTag: 697c60f2-6a6c-5e44-914c-0379408400c3
+		summarizeBy: none
+		sourceColumn: declenchements_texte
+
+	column journalise_depuis
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: aa451735-bed3-59d8-bdd5-87ffdbd2a592
+		summarizeBy: none
+		sourceColumn: journalise_depuis
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column proposition
+		dataType: string
+		isHidden
+		lineageTag: 8c7e2c30-4973-5bcd-8e01-fae4115af5f7
+		summarizeBy: none
+		sourceColumn: proposition
+
+	partition fait_barrieres_hooks = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_barrieres_hooks.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"hook", "libelle", "demande", "effet", "demandes", "connues", "acceptees", "refusees", "inconnues", "declenchements_texte", "journalise_depuis", "proposition"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"hook", type text}, {"libelle", type text}, {"demande", type logical}, {"effet", type text}, {"demandes", Int64.Type}, {"connues", Int64.Type}, {"acceptees", Int64.Type}, {"refusees", Int64.Type}, {"inconnues", Int64.Type}, {"declenchements_texte", type text}, {"journalise_depuis", type date}, {"proposition", type text}})
+				in
+				    Types

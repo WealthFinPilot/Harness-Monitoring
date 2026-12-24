@@ -1,26 +1,26 @@
-/// Jalons de projet terminés et effort cumulé, par semaine close.
+/// Livrables de projet terminés et coût cumulé, par semaine close.
 table Trajectoire
 	lineageTag: 4ddb98ae-1362-573e-9995-03ca6d591b6e
 
-	/// Jalons de projet terminés depuis la première semaine comparée, pages V3 comprises.
-	measure 'Jalons cumulés' =
+	/// Livrables de projet terminés depuis la première semaine comparée, pages du site comprises.
+	measure 'Livrables cumulés' =
 			SUM ( Trajectoire[jalons_cumules] )
 		formatString: 0
 		displayFolder: Mesures
-		lineageTag: 66ad16a1-d514-57e4-9ee9-74b70d24ccd4
+		lineageTag: 5d308b1e-06f9-555a-87f0-d8eb45664d4d
 
-	/// Semaine et nombre de jalons terminés, à côté du point.
+	/// Semaine et nombre de livrables terminés, à côté du point.
 	measure 'Étiquette du point' =
-			SELECTEDVALUE ( Trajectoire[Semaine] ) & " : " & FORMAT ( [Jalons cumulés], "0" )
+			SELECTEDVALUE ( Trajectoire[Semaine] ) & " : " & FORMAT ( [Livrables cumulés], "0" )
 		displayFolder: Textes
 		lineageTag: a5f6aac3-3b0e-5a85-9b13-b6c72b960f14
 
 	/// Borne haute de l'axe : de la place pour l'étiquette du dernier point.
-	measure 'Haut de l''axe des jalons' =
+	measure 'Haut de l''axe des livrables' =
 			ROUNDUP ( 1.2 * MAXX ( ALL ( Trajectoire ), Trajectoire[jalons_cumules] ), -1 )
 		formatString: 0
 		displayFolder: Mesures
-		lineageTag: 3967e22e-9660-5be7-aa7c-938b7b7e4590
+		lineageTag: 9e48c360-1865-59f8-bff9-f4adbe4488ee
 
 	/// Semaine ISO, forme courte.
 	column Semaine
@@ -30,8 +30,8 @@ table Trajectoire
 		sourceColumn: semaine_courte
 		sortByColumn: debut_semaine
 
-	/// Effort cumulé des jalons terminés.
-	column 'Effort cumulé'
+	/// Coût cumulé des livrables terminés.
+	column 'Coût cumulé'
 		dataType: double
 		formatString: #,0" $"
 		lineageTag: 98bc1afe-a7c2-5fbe-89a4-8dd093d74216

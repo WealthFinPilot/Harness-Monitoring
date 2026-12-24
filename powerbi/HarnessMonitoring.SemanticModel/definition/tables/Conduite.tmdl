@@ -1,20 +1,21 @@
-/// Mesures de conduite, une ligne par mesure et par colonne du tableau.
+/// Poids des échanges avec l'IA, une ligne par mesure et par colonne du tableau.
 table Conduite
 	lineageTag: 8a789918-50bb-5551-8899-2cb2f8fb1597
 
-	/// Mesures de conduite du dernier mois clos et du mois en cours ; « changement » vient de l'export seul.
+	/// Poids des échanges avec l'IA, dernier mois clos et mois en cours ; « changement » vient de l'export seul.
 	measure 'Image de la conduite' =
 			VAR entete_1 = CALCULATE ( SELECTEDVALUE ( Conduite[colonne] ), ALL ( Conduite ), Conduite[ordre_colonne] = 1 )
 			VAR entete_2 = CALCULATE ( SELECTEDVALUE ( Conduite[colonne] ), ALL ( Conduite ), Conduite[ordre_colonne] = 2 )
 			VAR entete_3 = CALCULATE ( SELECTEDVALUE ( Conduite[colonne] ), ALL ( Conduite ), Conduite[ordre_colonne] = 3 )
-			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>La conduite dérive-t-elle ?</div><table style='width:100%;border-collapse:collapse;margin-top:6px'><tr>"
-				& "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:24%'>" & "Mesure" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:30%'>" & entete_1 & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:24%'>" & entete_2 & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px'>" & entete_3 & "</td>" & "</tr>"
-				& CONCATENATEX ( FILTER ( Conduite, Conduite[ordre_colonne] = 3 ), VAR m = Conduite[mesure] RETURN "<tr>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:32px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Conduite[libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:32px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( CALCULATE ( SELECTEDVALUE ( Conduite[texte] ), ALL ( Conduite ), Conduite[mesure] = m, Conduite[ordre_colonne] = 1 ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:32px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( CALCULATE ( SELECTEDVALUE ( Conduite[texte] ), ALL ( Conduite ), Conduite[mesure] = m, Conduite[ordre_colonne] = 2 ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:32px'>" & IF ( Conduite[changement], "<span style='display:inline-block;box-sizing:border-box;height:30px;line-height:28px;padding:0 12px;font-size:17px;font-weight:600;color:" & "#E0A63A" & ";border:1px solid " & "#E0A63A" & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Conduite[texte], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>", "<span style='color:#9C9A92'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Conduite[texte], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" ) & "</td>" & "</tr>", "", Conduite[ordre], ASC )
+			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "conduite" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><table style='width:100%;border-collapse:collapse;margin-top:6px'><tr>"
+				& "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:50%'>" & "" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:16%'>" & entete_1 & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;color:#9C9A92;font-size:17px;font-weight:400;height:36px;width:16%'>" & entete_2 & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;color:#9C9A92;font-size:17px;font-weight:400;height:36px'>" & entete_3 & "</td>" & "</tr>"
+				& CONCATENATEX ( FILTER ( Conduite, Conduite[ordre_colonne] = 3 ), VAR m = Conduite[mesure] RETURN "<tr>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:33px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Conduite[libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "<span style='color:#9C9A92;font-size:17px'> · " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Conduite[explication], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:33px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( CALCULATE ( SELECTEDVALUE ( Conduite[texte] ), ALL ( Conduite ), Conduite[mesure] = m, Conduite[ordre_colonne] = 1 ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:right;height:33px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( CALCULATE ( SELECTEDVALUE ( Conduite[texte] ), ALL ( Conduite ), Conduite[mesure] = m, Conduite[ordre_colonne] = 2 ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</td>" & "<td style='padding:0 10px;border-bottom:1px solid #3D3D3A;text-align:left;height:33px'>" & IF ( Conduite[changement], "<span style='display:inline-block;box-sizing:border-box;height:30px;line-height:28px;padding:0 12px;font-size:17px;font-weight:600;color:" & "#E0A63A" & ";border:1px solid " & "#E0A63A" & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Conduite[texte], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>", "<span style='color:#9C9A92'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Conduite[texte], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" ) & "</td>" & "</tr>", "", Conduite[ordre], ASC )
 				& "</table>"
+				& "<div style='margin-top:12px;color:#9C9A92;font-size:17px;line-height:24px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "conduite" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
 				& "</div>"
 			VAR svg =
-				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='244' viewBox='0 0 1832 244'>"
-					& "<foreignObject width='1832' height='244'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:244px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='284' viewBox='0 0 1832 284'>"
+					& "<foreignObject width='1832' height='284'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:284px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
 					& corps & "</div></foreignObject></svg>"
 			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
 		displayFolder: Images
@@ -40,6 +41,13 @@ table Conduite
 		lineageTag: 24f14785-1874-5105-b65b-52869656a982
 		summarizeBy: none
 		sourceColumn: libelle
+
+	column explication
+		dataType: string
+		isHidden
+		lineageTag: 69cbe2b1-4ff9-5907-a614-92e58e410516
+		summarizeBy: none
+		sourceColumn: explication
 
 	column ordre
 		dataType: int64
@@ -81,7 +89,7 @@ table Conduite
 		source =
 				let
 				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_conduite.parquet")),
-				    Colonnes = Table.SelectColumns(Source, {"mesure", "libelle", "ordre", "ordre_colonne", "colonne", "texte", "changement"}),
-				    Types = Table.TransformColumnTypes(Colonnes, {{"mesure", type text}, {"libelle", type text}, {"ordre", Int64.Type}, {"ordre_colonne", Int64.Type}, {"colonne", type text}, {"texte", type text}, {"changement", type logical}})
+				    Colonnes = Table.SelectColumns(Source, {"mesure", "libelle", "explication", "ordre", "ordre_colonne", "colonne", "texte", "changement"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"mesure", type text}, {"libelle", type text}, {"explication", type text}, {"ordre", Int64.Type}, {"ordre_colonne", Int64.Type}, {"colonne", type text}, {"texte", type text}, {"changement", type logical}})
 				in
 				    Types

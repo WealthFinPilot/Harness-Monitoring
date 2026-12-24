@@ -3,10 +3,10 @@
   "name": "916802bfd3fe5c14a7bf",
   "position": {
     "x": 60,
-    "y": 560,
+    "y": 580,
     "z": 2500,
-    "height": 220,
-    "width": 1800,
+    "height": 430,
+    "width": 875,
     "tabOrder": 2500
   },
   "visual": {
@@ -23,11 +23,11 @@
                       "Entity": "Trajectoire"
                     }
                   },
-                  "Property": "Effort cumulé"
+                  "Property": "Coût cumulé"
                 }
               },
-              "queryRef": "Trajectoire.Effort cumulé",
-              "nativeQueryRef": "Effort cumulé"
+              "queryRef": "Trajectoire.Coût cumulé",
+              "nativeQueryRef": "Coût cumulé"
             }
           ]
         },
@@ -41,11 +41,11 @@
                       "Entity": "Trajectoire"
                     }
                   },
-                  "Property": "Jalons cumulés"
+                  "Property": "Livrables cumulés"
                 }
               },
-              "queryRef": "Trajectoire.Jalons cumulés",
-              "nativeQueryRef": "Jalons cumulés"
+              "queryRef": "Trajectoire.Livrables cumulés",
+              "nativeQueryRef": "Livrables cumulés"
             }
           ]
         }
@@ -60,7 +60,7 @@
                     "Entity": "Trajectoire"
                   }
                 },
-                "Property": "Effort cumulé"
+                "Property": "Coût cumulé"
               }
             },
             "direction": "Ascending"
@@ -129,7 +129,7 @@
             "titleText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Effort cumulé des jalons terminés'"
+                  "Value": "'Coût cumulé des livrables terminés'"
                 }
               }
             },
@@ -250,7 +250,7 @@
                       "Entity": "Trajectoire"
                     }
                   },
-                  "Property": "Haut de l'axe des jalons"
+                  "Property": "Haut de l'axe des livrables"
                 }
               }
             }
@@ -508,7 +508,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Jalons de projet terminés selon l''effort cumulé'"
+                  "Value": "'Livrables de projet terminés selon leur coût cumulé'"
                 }
               }
             }

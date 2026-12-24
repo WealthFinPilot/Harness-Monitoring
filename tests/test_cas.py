@@ -5,6 +5,7 @@ Les valeurs attendues sont écrites en dur, calculées à la main depuis le jeu 
 Fenêtre active S48 à S51, précédente S44 à S47."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -206,10 +207,10 @@ def test_barrieres(marts_cas):
     hooks = {l["hook"]: l for l in mart_lignes(marts_cas, "fait_barrieres_hooks")}
     push = hooks["confirmer-push"]
     assert (push["demandes"], push["connues"], push["acceptees"], push["refusees"], push["inconnues"]) == (5, 4, 3, 1, 1)
-    assert hooks["barriere-suppression"]["proposition"] == "journaliser (R5)"
+    assert hooks["barriere-suppression"]["proposition"] == "noter sans demander"
     assert push["proposition"] == "—"
-    assert hooks["check-python"]["declenchements_texte"] == "jamais déclenchée"
-    assert titre(marts_cas, "barrieres")["titre"] == "1 refus sur 6 réponses connues."
+    assert hooks["check-python"]["declenchements_texte"] == "jamais déclenché"
+    assert titre(marts_cas, "barrieres")["titre"] == "6 demandes d'accord suivies, 1 refus."
 
 
 # ── Variantes du jeu ────────────────────────────────────────────────────────────────────────────
@@ -227,10 +228,22 @@ def marts_sans_decision(tmp_path_factory) -> Path:
     return lancer(export, dossier)
 
 
+def test_vocabulaire_pose_sur_les_decisions(marts_cas):
+    """Les mots de l'export deviennent ceux du rapport ; les colonnes brutes et les nombres restent."""
+    for d in mart_lignes(marts_cas, "fait_decisions"):
+        montre = " ".join((d["titre"], d["texte_preuve"], d["texte_effet"]))
+        assert "jalon" not in montre and "journaliser" not in montre
+        assert re.findall(r"\d+", d["texte_preuve"]) == re.findall(r"\d+", d["preuve"])
+        assert d["en_clair"]
+    titres = [d["titre"] for d in mart_lignes(marts_cas, "fait_decisions")]
+    assert any(t.endswith("Masquer à Claude 2 modes d'emploi inutilisés") for t in titres)
+    assert any(t.endswith("Supprimer un fichier : noter sans demander") for t in titres)
+
+
 def test_mois_sans_decision(marts_sans_decision):
     assert mart_lignes(marts_sans_decision, "fait_decisions") == []
-    assert titre(marts_sans_decision, "synthese")["sous_titre"] == \
-        "Décembre est en cours\xa0: aucune décision ne s'annonce."
+    assert titre(marts_sans_decision, "synthese")["sous_titre"] .endswith(
+        "Décembre est en cours\xa0: aucune décision ne s'annonce.")
     panneau = titre(marts_sans_decision, "synthese_decisions")
     assert panneau["titre"] == "Décembre, partiel\xa0: aucune décision en vue" and panneau["sous_titre"] is None
 
@@ -251,10 +264,10 @@ def test_pareto_regroupe_le_reste(marts_sans_decision):
 
 
 def test_premier_passage_8_sur_20(tmp_path):
-    """Rouge, et sous le seuil du script : 8 est sous 10 sur 20 jalons."""
+    """Rouge, et sous le seuil d'alerte : 8 est sous 10 sur 20 jalons."""
     export = copier(CAS, tmp_path / "export")
     revue(export, "2026-12", "premier_passage", valeur=0.4, effectif=20)
     mart = lancer(export, tmp_path)
     c = carte(mart, "controle", 1)
-    assert (c["couleur"], c["badge"]) == ("rouge", "Sous l'objectif, sous le seuil du script")
-    assert titre(mart, "controle")["titre"] == "Sous l'objectif de 75\xa0%, et sous le seuil d'alerte du script."
+    assert (c["couleur"], c["badge"]) == ("rouge", "Sous l'objectif et sous l'alerte")
+    assert titre(mart, "controle")["titre"] == "Validés du premier coup\xa0: sous l'objectif de 75\xa0% et sous le seuil d'alerte."

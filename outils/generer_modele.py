@@ -141,6 +141,8 @@ M_TITRES = [
            image(*dim("titre_bloc"), une_ligne("SELECTEDVALUE ( Titres[titre] )", STYLE_TITRE)), img=True),
     Mesure("Image du sous-titre", "Phrase de lecture d'un graphique (filtrer sur cle).",
            image(*dim("sous_titre"), une_ligne("SELECTEDVALUE ( Titres[sous_titre] )", f"color:{SECONDAIRE}")), img=True),
+    Mesure("Image du sous-titre étroit", "Phrase de lecture d'un graphique en demi-largeur, sur deux lignes (filtrer sur cle).",
+           image(*dim("sous_titre_etroit"), f"\"<div style='color:{SECONDAIRE};font-size:18px;line-height:25px'>\" & {esc('SELECTEDVALUE ( Titres[sous_titre] )')} & \"</div>\""), img=True),
     Mesure("Texte du bloc", "Texte de remplacement des images de texte : ce qu'elles écrivent, pour un lecteur d'écran.",
            'CONCATENATEX ( { SELECTEDVALUE ( Titres[titre] ), SELECTEDVALUE ( Titres[sous_titre] ), SELECTEDVALUE ( Titres[pied] ) }, [Value], " " )'),
 ]
@@ -163,10 +165,10 @@ M_CARTES = [
                  "\t\tVAR ton = " + couleur_badge("Cartes[couleur]") + "\n"
                  "\t\tVAR fort = CONTAINSSTRING ( Cartes[detail_2], \"sans les pages\" )\n"
                  "\t\tRETURN\n"
-                 f"\t\t\t\"<div style='{STYLE_CARTE}'><div style='{STYLE_TITRE};white-space:nowrap'>\" & {esc('Cartes[titre]')}\n"
-                 "\t\t\t\t& \"</div><div style='font-size:44px;font-weight:600;line-height:54px;margin-top:12px'>\" & " + esc("Cartes[valeur]") + "\n"
+                 f"\t\t\t\"<div style='{STYLE_CARTE};padding:16px 24px;font-size:18px;line-height:25px'><div style='{STYLE_TITRE};white-space:nowrap'>\" & {esc('Cartes[titre]')}\n"
+                 "\t\t\t\t& \"</div><div style='font-size:40px;font-weight:600;line-height:48px;margin-top:6px'>\" & " + esc("Cartes[valeur]") + "\n"
                  f"\t\t\t\t& \"</div><div style='color:{SECONDAIRE}'>\" & " + esc("Cartes[detail]") + "\n"
-                 "\t\t\t\t& IF ( NOT ISBLANK ( Cartes[detail_2] ), IF ( page = \"vue\", \" · \", \"<br/>\" ) & IF ( fort, \"<b>\" ) & "
+                 "\t\t\t\t& IF ( NOT ISBLANK ( Cartes[detail_2] ), \"<br/>\" & IF ( fort, \"<b>\" ) & "
                  + esc("Cartes[detail_2]") + " & IF ( fort, \"</b>\" ) )\n"
                  "\t\t\t\t& \"</div><div style='margin-top:10px'>\" & " + badge("Cartes[badge]", "ton") + " & \"</div></div>\",\n"
                  "\t\t\"\", Cartes[rang], ASC )\n\t& \"</div>\"",
@@ -176,63 +178,70 @@ M_CARTES = [
            'CONCATENATEX ( Cartes, Cartes[titre] & " : " & Cartes[valeur] & ", " & Cartes[detail] & " " & Cartes[detail_2] & " (" & Cartes[badge] & ")", ". ", Cartes[rang], ASC )'),
 ]
 
+_dec = lambda c: f"'Décisions'[{c}]"
+# Une définition par bande, séparée d'un filet ; les bandes se partagent la hauteur disponible.
+_TERME = f"<div style='flex:1;display:flex;align-items:center;border-top:1px solid {TRAIT}'><div><b style='color:{TEXTE}'>"
 M_DECISIONS = [
-    Mesure("Image des décisions", "Décisions proposées par la revue du mois à trancher, titre compris ; toutes viennent de l'export.",
+    Mesure("Image des décisions", "Décisions proposées par la revue du mois à trancher (toutes viennent de l'export), puis le lexique, "
+           "qui occupe la place restante : une ou trois décisions, la colonne reste pleine.",
            image(*dim("decisions"),
-                 f"\"<div style='{STYLE_TITRE};margin:2px 0 18px'>\" & {esc(titre_de('synthese_decisions', 'titre'))} & \"</div>\"\n"
+                 f"\"<div style='display:flex;flex-direction:column;gap:14px;height:100%;font-size:18px;line-height:25px'><div style='{STYLE_TITRE};margin:2px 0'>\" & {esc(titre_de('synthese_decisions', 'titre'))} & \"</div>\"\n"
                  "\t& CONCATENATEX ( FILTER ( 'Décisions', 'Décisions'[affichee] ),\n"
-                 f"\t\t\"<div style='{STYLE_CARTE};margin-bottom:18px'><div style='color:{DISCRET};font-size:17px;line-height:22px'>\" & {esc(chr(39) + 'Décisions' + chr(39) + '[entete]')}\n"
-                 f"\t\t\t& \"</div><div style='{STYLE_TITRE};margin:4px 0 6px'>\" & {esc(chr(39) + 'Décisions' + chr(39) + '[titre]')}\n"
-                 f"\t\t\t& \"</div><div style='color:{SECONDAIRE}'>\" & {esc(chr(39) + 'Décisions' + chr(39) + '[texte_preuve]')}\n"
-                 f"\t\t\t& \"</div><div style='color:{SECONDAIRE}'>\" & {esc(chr(39) + 'Décisions' + chr(39) + '[texte_effet]')} & \"</div></div>\",\n"
-                 "\t\t\"\", 'Décisions'[rang], ASC )"), img=True),
+                 f"\t\t\"<div style='{STYLE_CARTE};padding:14px 24px'><div style='color:{DISCRET};font-size:17px;line-height:22px'>\" & {esc(_dec('entete'))}\n"
+                 f"\t\t\t& \"</div><div style='{STYLE_TITRE};margin:2px 0'>\" & {esc(_dec('titre'))}\n"
+                 f"\t\t\t& \"</div><div>\" & {esc(_dec('en_clair'))}\n"
+                 f"\t\t\t& \"</div><div style='color:{SECONDAIRE}'>\" & {esc(_dec('texte_preuve'))}\n"
+                 f"\t\t\t& \"</div><div style='color:{SECONDAIRE}'>\" & {esc(_dec('texte_effet'))} & \"</div></div>\",\n"
+                 "\t\t\"\", 'Décisions'[rang], ASC )\n"
+                 f"\t& \"<div style='{STYLE_CARTE};padding:14px 24px;flex:1;display:flex;flex-direction:column;font-size:20px;line-height:28px;color:{SECONDAIRE}'><div style='{STYLE_TITRE};color:{TEXTE};padding-bottom:4px'>\" & {esc(titre_de('lexique', 'titre'))}\n"
+                 f"\t& \"</div>{_TERME}\" & SUBSTITUTE ( SUBSTITUTE ( {esc(titre_de('lexique', 'sous_titre'))}, UNICHAR ( 160 ) & \":\", \"</b>\" & UNICHAR ( 160 ) & \":\" ), UNICHAR ( 10 ), \"</div></div>{_TERME}\" ) & \"</div></div></div></div>\""), img=True),
     Mesure("Texte des décisions", "Texte de remplacement des décisions.",
            titre_de("synthese_decisions", "titre") + " & \". \" & CONCATENATEX ( FILTER ( 'Décisions', 'Décisions'[affichee] ), "
-           "'Décisions'[entete] & \". \" & 'Décisions'[titre] & \". \" & 'Décisions'[texte_preuve] & \". \" & 'Décisions'[texte_effet], \" \", 'Décisions'[rang], ASC )"),
+           "'Décisions'[entete] & \". \" & 'Décisions'[titre] & \". \" & 'Décisions'[en_clair] & \" \" & 'Décisions'[texte_preuve] & \". \" & 'Décisions'[texte_effet], \" \", 'Décisions'[rang], ASC ) & \" \" & " + titre_de("lexique", "titre") + " & \". \" & " + titre_de("lexique", "sous_titre")),
 ]
 
 _usd = lambda expr, motif="0.00": f'FORMAT ( {expr}, "{motif}", "fr-FR" ) & UNICHAR ( 160 ) & "$"'
 _X = lambda v: xy(f"175 + DIVIDE ( {v}, fin ) * 560")
 M_MOIS = [
-    Mesure("Image du coût par critère", "Médiane (point) et intervalle (trait) du coût par critère accepté, six derniers mois mesurés. "
+    Mesure("Image du coût par exigence", "Médiane (point) et intervalle (trait) du coût par exigence validée, six derniers mois mesurés. "
            "Bornes lues dans l'export, axe calé sur la plus haute.",
-           image(*dim("cout_critere"),
+           image(*dim("cout_exigence"),
                  f"\"<div style='{STYLE_CARTE};height:100%'><div style='{STYLE_TITRE}'>\" & {esc(titre_de('synthese_indice', 'titre'))}\n"
-                 "\t& \"</div><svg xmlns='http://www.w3.org/2000/svg' width='760' height='215' viewBox='0 0 760 215' style='display:block;margin-top:8px'>\"\n"
+                 "\t& \"</div><svg xmlns='http://www.w3.org/2000/svg' width='859' height='180' viewBox='0 0 859 180' style='display:block;margin-top:8px'>\"\n"
                  "\t& CONCATENATEX ( GENERATESERIES ( 0, fin, pas ),\n"
-                 f"\t\t\"<line x1='\" & {_X('[Value]')} & \"' x2='\" & {_X('[Value]')} & \"' y1='5' y2='180' stroke='{TRAIT}'/><text x='\" & {_X('[Value]')}\n"
-                 f"\t\t\t& \"' y='206' fill='{DISCRET}' font-size='17' text-anchor='middle'>\" & {_usd('[Value]', '0')} & \"</text>\", \"\" )\n"
+                 f"\t\t\"<line x1='\" & {_X('[Value]')} & \"' x2='\" & {_X('[Value]')} & \"' y1='5' y2='148' stroke='{TRAIT}'/><text x='\" & {_X('[Value]')}\n"
+                 f"\t\t\t& \"' y='172' fill='{DISCRET}' font-size='17' text-anchor='middle'>\" & {_usd('[Value]', '0')} & \"</text>\", \"\" )\n"
                  "\t& CONCATENATEX ( lignes,\n"
-                 "\t\tVAR y = 5 + ( RANKX ( lignes, Mois[mois], , ASC ) - 0.53 ) * haut_ligne\n"
+                 "\t\tVAR y = 5 + ( RANKX ( lignes, Mois[mois], , ASC ) - 0.4 ) * haut_ligne\n"
                  "\t\tRETURN\n"
                  f"\t\t\t\"<text x='0' y='\" & {xy('y + 6')} & \"' fill='{TEXTE}' font-size='19'>\" & {esc('Mois[mois_libelle]')} & \"</text>\"\n"
                  "\t\t\t\t& IF ( NOT ISBLANK ( Mois[bas] ) && NOT ISBLANK ( Mois[haut] ),\n"
                  f"\t\t\t\t\t\"<line x1='\" & {_X('Mois[bas]')} & \"' x2='\" & {_X('Mois[haut]')} & \"' y1='\" & {xy('y')} & \"' y2='\" & {xy('y')} & \"' stroke='{CIEL}' stroke-width='2'/>\" )\n"
                  f"\t\t\t\t& \"<circle cx='\" & {_X('Mois[valeur]')} & \"' cy='\" & {xy('y')} & \"' r='8' fill='{CIEL}' stroke='{CARTE}' stroke-width='2'/>\"\n"
-                 f"\t\t\t\t& \"<text x='\" & {_X('Mois[valeur]')} & \"' y='\" & {xy('y - 14')} & \"' fill='{TEXTE}' font-size='18' text-anchor='middle'>\" & {_usd('Mois[valeur]')} & \"</text>\",\n"
+                 f"\t\t\t\t& \"<text x='\" & {_X('Mois[valeur]')} & \"' y='\" & {xy('y - 13')} & \"' fill='{TEXTE}' font-size='18' text-anchor='middle'>\" & {_usd('Mois[valeur]')} & \"</text>\",\n"
                  "\t\t\"\" )\n"
                  f"\t& \"</svg><div style='color:{DISCRET};font-size:17px;line-height:23px;margin-top:4px'>\" & {esc(titre_de('synthese_indice', 'sous_titre'))} & \"</div></div>\"",
                  "VAR lignes = TOPN ( 6, FILTER ( Mois, Mois[mesure] = \"indice\" && NOT ISBLANK ( Mois[valeur] ) ), Mois[mois], DESC )\n"
                  "VAR sommet = MAXX ( lignes, MAX ( Mois[haut], Mois[valeur] ) )\n"
                  "VAR pas = MAX ( 1, ROUNDUP ( sommet / 6, 0 ) )\n"
                  "VAR fin = MAX ( pas, CEILING ( sommet, pas ) )\n"
-                 "VAR haut_ligne = DIVIDE ( 174, COUNTROWS ( lignes ) )"), img=True),
-    Mesure("Texte du coût par critère", "Texte de remplacement du graphique du coût par critère.",
+                 "VAR haut_ligne = DIVIDE ( 142, COUNTROWS ( lignes ) )"), img=True),
+    Mesure("Texte du coût par exigence", "Texte de remplacement du graphique du coût par exigence.",
            titre_de("synthese_indice", "titre") + " & \". \" & CONCATENATEX ( FILTER ( Mois, Mois[mesure] = \"indice\" ), Mois[mois_libelle] & \" : \" & "
            + _usd("Mois[valeur]") + " & \", de \" & " + _usd("Mois[bas]") + " & \" à \" & " + _usd("Mois[haut]") + ", \" ; \", Mois[mois], ASC )"),
 ]
 
 M_CONDUITE = [
-    Mesure("Image de la conduite", "Mesures de conduite du dernier mois clos et du mois en cours ; « changement » vient de l'export seul.",
+    Mesure("Image de la conduite", "Poids des échanges avec l'IA, dernier mois clos et mois en cours ; « changement » vient de l'export seul.",
            image(*dim("conduite"),
-                 tableau("La conduite dérive-t-elle\u00a0?",
-                         [('"Mesure"', False, "24%"), ("entete_1", True, "30%"), ("entete_2", True, "24%"), ("entete_3", False, "")],
-                         [cellule(esc("Conduite[libelle]")),
+                 tableau(f"\" & {esc(titre_de('conduite', 'titre'))} & \"",
+                         [('""', False, "50%"), ("entete_1", True, "16%"), ("entete_2", True, "16%"), ("entete_3", False, "")],
+                         [cellule(esc("Conduite[libelle]") + f" & \"<span style='color:{DISCRET};font-size:17px'> · \" & " + esc("Conduite[explication]") + " & \"</span>\""),
                           cellule(esc("CALCULATE ( SELECTEDVALUE ( Conduite[texte] ), ALL ( Conduite ), Conduite[mesure] = m, Conduite[ordre_colonne] = 1 )"), True),
                           cellule(esc("CALCULATE ( SELECTEDVALUE ( Conduite[texte] ), ALL ( Conduite ), Conduite[mesure] = m, Conduite[ordre_colonne] = 2 )"), True),
                           cellule("IF ( Conduite[changement], " + badge("Conduite[texte]", f'"{BADGES["orange"]}"')
                                   + f", \"<span style='color:{DISCRET}'>\" & " + esc("Conduite[texte]") + " & \"</span>\" )")],
-                         "FILTER ( Conduite, Conduite[ordre_colonne] = 3 )", "Conduite[ordre], ASC", 32)
+                         "FILTER ( Conduite, Conduite[ordre_colonne] = 3 )", "Conduite[ordre], ASC", 33, titre_de("conduite", "sous_titre"))
                  .replace(', "<tr>" & ', ', VAR m = Conduite[mesure] RETURN "<tr>" & '),
                  "\n".join(f"VAR entete_{i} = CALCULATE ( SELECTEDVALUE ( Conduite[colonne] ), ALL ( Conduite ), Conduite[ordre_colonne] = {i} )"
                            for i in (1, 2, 3))), img=True),
@@ -240,28 +249,30 @@ M_CONDUITE = [
            'CONCATENATEX ( Conduite, Conduite[libelle] & ", " & Conduite[colonne] & " : " & Conduite[texte], " ; ", Conduite[ordre], ASC, Conduite[ordre_colonne], ASC )'),
 ]
 
-_B = "'Barrières'"
+_B = "'Garde-fous'"
 _nb = lambda c: f'FORMAT ( {_B}[{c}], "0" )'
+# Libellé clair, puis le nom technique du hook en petit : le lecteur lit le premier, l'auteur retrouve le second.
+NOM_GARDE_FOU = esc(f"{_B}[libelle]") + f" & \"<span style='color:{DISCRET};font-size:17px'> · \" & " + esc(f"{_B}[hook]") + " & \"</span>\""
 M_BARRIERES = [
-    Mesure("Image des demandes", "Barrières qui demandent une confirmation : réponses, et proposition écrite par le script.",
+    Mesure("Image des demandes", "Garde-fous qui demandent un accord : réponses, et proposition écrite par le script.",
            image(*dim("demandes"),
-                 tableau("Barrières qui demandent une confirmation",
-                         [('"Barrière"', False, "20%"), ('"Demandes"', True, "11%"), ('"Réponses connues"', True, "16%"), ('"Acceptées"', True, "10%"),
-                          ('"Refusées"', True, "9%"), ('"Inconnues"', True, "10%"), ('"Proposé en " & nom_mois', False, "")],
-                         [cellule(esc(f"{_B}[hook]"))] + [cellule(_nb(c), True) for c in ("demandes", "connues", "acceptees", "refusees", "inconnues")]
+                 tableau("Quand l'IA doit demander mon accord",
+                         [('"Avant de…"', False, "30%"), ('"Demandes"', True, "9%"), ('"Réponses connues"', True, "12%"), ('"Accords"', True, "9%"),
+                          ('"Refus"', True, "8%"), ('"Sans réponse connue"', True, "14%"), ('"Proposé en " & nom_mois', False, "")],
+                         [cellule(NOM_GARDE_FOU)] + [cellule(_nb(c), True) for c in ("demandes", "connues", "acceptees", "refusees", "inconnues")]
                          + [cellule(f"IF ( {_B}[proposition] = \"—\", \"—\", " + badge(f"{_B}[proposition]", f'"{BADGES["orange"]}"') + " )")],
                          f"FILTER ( {_B}, {_B}[demande] )", f"{_B}[hook], ASC", 48, titre_de("barrieres_note", "sous_titre")),
                  "VAR nom_mois = LOWER ( MAXX ( TOPN ( 1, ALL ( Mois ), Mois[mois], DESC ), Mois[mois_libelle] ) )"), img=True),
-    Mesure("Image des blocages", "Barrières qui bloquent ou signalent sans demander.",
+    Mesure("Image des blocages", "Garde-fous qui arrêtent ou avertissent sans demander.",
            image(*dim("blocages"),
-                 tableau("Barrières qui bloquent ou signalent sans demander",
-                         [('"Barrière"', False, "30%"), ('"Effet"', False, "30%"), ('"Déclenchements"', True, "14%"), ('"Journalisée depuis"', False, "")],
-                         [cellule(esc(f"{_B}[hook]")), cellule(esc(f"{_B}[effet]")), cellule(esc(f"{_B}[declenchements_texte]"), True),
+                 tableau("Quand l'IA est arrêtée ou avertie sans me demander",
+                         [('"Ce qui est protégé"', False, "39%"), ('"Effet"', False, "18%"), ('"Déclenchements"', True, "14%"), ('"Suivi depuis"', False, "")],
+                         [cellule(NOM_GARDE_FOU), cellule(esc(f"{_B}[effet]")), cellule(esc(f"{_B}[declenchements_texte]"), True),
                           cellule(f'FORMAT ( {_B}[journalise_depuis], "yyyy-mm-dd" )')],
                          f"FILTER ( {_B}, NOT {_B}[demande] )", f"{_B}[hook], ASC", 45)), img=True),
-    Mesure("Texte des barrières", "Texte de remplacement des deux tableaux de barrières.",
-           f'CONCATENATEX ( {_B}, {_B}[hook] & " (" & {_B}[effet] & ") : " & {_B}[declenchements_texte] & IF ( {_B}[demande], ", " & {_nb("connues")} '
-           f'& " réponses connues, " & {_nb("refusees")} & " refusées, proposition : " & {_B}[proposition] ), " ; ", {_B}[hook], ASC )'),
+    Mesure("Texte des garde-fous", "Texte de remplacement des deux tableaux de garde-fous.",
+           f'CONCATENATEX ( {_B}, {_B}[libelle] & " (" & {_B}[effet] & ") : " & {_B}[declenchements_texte] & IF ( {_B}[demande], ", " & {_nb("connues")} '
+           f'& " réponses connues, " & {_nb("refusees")} & " refus, proposition : " & {_B}[proposition] ), " ; ", {_B}[hook], ASC )'),
 ]
 
 _P = "'Projet par mois'"
@@ -292,31 +303,31 @@ M_DEPENSE = [
     Mesure("Dépense cumulée", "Dépense cumulée depuis le début de la mesure, semaines closes.", f"SUM ( {_D}[usd_cumule] )", DOLLAR_0),
     Mesure("Image de la légende du cumul", "Légende des aires : cumul de chaque poste à la dernière semaine close, et leur total.",
            image(*dim("legende_cumul"),
-                 f"CONCATENATEX ( derniere, \"<div style='line-height:34px;white-space:nowrap'><span style='display:inline-block;width:13px;height:13px;margin-right:9px;background:\"\n"
+                 f"\"<div style='background:{CARTE};height:100%;font-size:18px'>\" & CONCATENATEX ( derniere, \"<div style='line-height:31px;white-space:nowrap'><span style='display:inline-block;width:13px;height:13px;margin-right:9px;background:\"\n"
                  f"\t\t& SWITCH ( {_D}[poste_code], \"jalons\", \"{CIEL}\", \"outillage\", \"{ARGILE}\", \"{NEUTRE}\" ) & \"'></span>\" & {_usd(_D + '[usd_cumule]', '#,0')} & \" · \" & {esc(_D + '[Poste]')} & \"</div>\", \"\", {_D}[ordre_poste], DESC )\n"
-                 f"\t& \"<div style='color:{SECONDAIRE};margin-top:6px'>Semaines closes\u00a0: \" & {_usd('SUMX ( derniere, ' + _D + '[usd_cumule] )', '#,0')} & \"</div>\"",
+                 f"\t& \"<div style='color:{SECONDAIRE};margin-top:4px'>Total\u00a0: \" & {_usd('SUMX ( derniere, ' + _D + '[usd_cumule] )', '#,0')} & \"</div></div>\"",
                  f"VAR fin = MAX ( {_D}[debut_semaine] )\nVAR derniere = FILTER ( {_D}, {_D}[debut_semaine] = fin )"), img=True),
     Mesure("Texte de la légende du cumul", "Texte de remplacement de la légende des aires.",
            f"VAR fin = MAX ( {_D}[debut_semaine] )\nRETURN CONCATENATEX ( FILTER ( {_D}, {_D}[debut_semaine] = fin ), {_D}[Poste] & \" : \" & {_usd(_D + '[usd_cumule]', '#,0')}, \" ; \", {_D}[ordre_poste], ASC )"),
 ]
 M_TRAJ = [
-    Mesure("Jalons cumulés", "Jalons de projet terminés depuis la première semaine comparée, pages V3 comprises.", "SUM ( Trajectoire[jalons_cumules] )", "0"),
-    Mesure("Étiquette du point", "Semaine et nombre de jalons terminés, à côté du point.",
-           'SELECTEDVALUE ( Trajectoire[Semaine] ) & " : " & FORMAT ( [Jalons cumulés], "0" )'),
-    Mesure("Haut de l'axe des jalons", "Borne haute de l'axe : de la place pour l'étiquette du dernier point.",
+    Mesure("Livrables cumulés", "Livrables de projet terminés depuis la première semaine comparée, pages du site comprises.", "SUM ( Trajectoire[jalons_cumules] )", "0"),
+    Mesure("Étiquette du point", "Semaine et nombre de livrables terminés, à côté du point.",
+           'SELECTEDVALUE ( Trajectoire[Semaine] ) & " : " & FORMAT ( [Livrables cumulés], "0" )'),
+    Mesure("Haut de l'axe des livrables", "Borne haute de l'axe : de la place pour l'étiquette du dernier point.",
            "ROUNDUP ( 1.2 * MAXX ( ALL ( Trajectoire ), Trajectoire[jalons_cumules] ), -1 )", "0"),
 ]
-M_COUTJ = [Mesure("Coût médian", "Coût médian d'un jalon de projet sous contrat, fenêtre glissante calculée en dbt.",
-                  "SUM ( 'Coût par jalon'[mediane] )", DOLLAR_2),
+M_COUTJ = [Mesure("Coût médian", "Coût médian d'un livrable de projet, fenêtre glissante calculée en dbt.",
+                  "SUM ( 'Coût par livrable'[mediane] )", DOLLAR_2),
            Mesure("Haut de l'axe du coût", "Borne haute de l'axe : de la place pour l'étiquette du plus haut point.",
-                  "ROUNDUP ( 1.2 * MAXX ( ALL ( 'Coût par jalon' ), 'Coût par jalon'[mediane] ), -1 )", DOLLAR_0)]
-M_ISSUES = [Mesure("Jalons clos", "Jalons acceptés dans le mois, par issue.", "SUM ( 'Issues par mois'[jalons] )", "0")]
+                  "ROUNDUP ( 1.2 * MAXX ( ALL ( 'Coût par livrable' ), 'Coût par livrable'[mediane] ), -1 )", DOLLAR_0)]
+M_ISSUES = [Mesure("Livrables clos", "Livrables validés dans le mois, par issue.", "SUM ( 'Issues par mois'[jalons] )", "0")]
 M_ISSUES_P = [Mesure(nom, desc, f"SUM ( 'Issues par projet'[{c}] )", "0") for nom, desc, c in [
-    ("Jalons acceptés", "Jalons acceptés du projet depuis le début.", "jalons"),
-    ("Acceptés du premier coup", "Dont acceptés du premier coup.", "premier_coup"),
-    ("Acceptés après correction", "Dont acceptés après correction.", "apres_correction"),
+    ("Livrables validés", "Livrables validés du projet depuis le début.", "jalons"),
+    ("Validés du premier coup", "Dont validés du premier coup.", "premier_coup"),
+    ("Validés après correction", "Dont validés après correction.", "apres_correction"),
     ("Tranchés par l'auteur", "Dont tranchés par l'auteur.", "tranche"),
-    ("Clos sans évaluateur", "Dont clos sans évaluateur.", "sans_evaluateur")]]
+    ("Clos sans vérification", "Dont clos sans vérification.", "sans_evaluateur")]]
 M_PARETO = [
     Mesure("Part", "Part de l'élément dans son axe.", "SUM ( Pareto[part_element] )", "0 %;-0 %;0 %"),
     Mesure("Cumul", "Part cumulée, du plus lourd au plus léger.", "SUM ( Pareto[part_cumulee] )", "0 %"),
@@ -360,46 +371,46 @@ TABLES: dict[str, Table] = {
     "Mois": Table("fait_mois", "Revue mensuelle de l'export, une ligne par mois et par mesure : valeur, intervalle, changement annoncé par le script.",
                   M_MOIS, techniques=["mois", "mois_libelle", "partiel", "mesure", "valeur", "effectif", "bas", "haut", "changement"]),
     "Décisions": Table("fait_decisions", "Décisions proposées par la revue mensuelle ; affichee désigne celles du mois à trancher.",
-                       M_DECISIONS, techniques=["mois", "rang", "entete", "titre", "texte_preuve", "texte_effet", "affichee"]),
-    "Conduite": Table("fait_conduite", "Mesures de conduite, une ligne par mesure et par colonne du tableau.",
-                      M_CONDUITE, techniques=["mesure", "libelle", "ordre", "ordre_colonne", "colonne", "texte", "changement"]),
-    "Pareto": Table("fait_pareto", "Pareto des quatre dernières semaines closes : projets, sous-agents (dollars) et skills (appels), rang et cumul calculés en dbt.",
+                       M_DECISIONS, techniques=["mois", "rang", "entete", "titre", "en_clair", "texte_preuve", "texte_effet", "affichee"]),
+    "Conduite": Table("fait_conduite", "Poids des échanges avec l'IA, une ligne par mesure et par colonne du tableau.",
+                      M_CONDUITE, techniques=["mesure", "libelle", "explication", "ordre", "ordre_colonne", "colonne", "texte", "changement"]),
+    "Pareto": Table("fait_pareto", "Pareto des quatre dernières semaines closes : projets, sous-agents (dollars) et skills (utilisations), rang et cumul calculés en dbt.",
                     M_PARETO, {"axe": ("Axe", "Projets, Sous-agents ou Skills.", None, None),
-                               "valeur_texte": ("valeur_texte", "Montant ou nombre d'appels, avec son unité.", None, None)},
+                               "valeur_texte": ("valeur_texte", "Montant ou nombre d'utilisations, avec son unité.", None, None)},
                     ["rang", "libelle", "projet", "part", "part_cumulee", "dans_80", "est_outillage", "repere"],
                     [("Élément", "Nom écrit sous la barre.", ELEMENT, "rang"),
                      ("Montant et part", "Seconde ligne sous la barre : montant et part de l'axe.", MONTANT, "rang")], {"part": "part_element"}),
     "Dépense par semaine": Table("fait_semaine_poste", "Dépense par semaine ISO close et par poste ; dans_vues écarte les semaines hors comparaison.",
                                  M_DEPENSE, {**SEMAINE, "poste_libelle": ("Poste", "Poste de dépense.", None, "ordre_poste")},
                                  ["debut_semaine", "poste", "ordre_poste", "usd", "usd_cumule", "dans_vues"], renommees={"poste": "poste_code"}),
-    "Trajectoire": Table("fait_trajectoire", "Jalons de projet terminés et effort cumulé, par semaine close.",
-                         M_TRAJ, {**SEMAINE, "usd_cumule": ("Effort cumulé", "Effort cumulé des jalons terminés.", DOLLAR_0, None)}, ["debut_semaine", "jalons_cumules"]),
-    "Coût par jalon": Table("fait_cout_jalon", "Coût médian d'un jalon de projet sous contrat, quatre semaines glissantes.",
+    "Trajectoire": Table("fait_trajectoire", "Livrables de projet terminés et coût cumulé, par semaine close.",
+                         M_TRAJ, {**SEMAINE, "usd_cumule": ("Coût cumulé", "Coût cumulé des livrables terminés.", DOLLAR_0, None)}, ["debut_semaine", "jalons_cumules"]),
+    "Coût par livrable": Table("fait_cout_jalon", "Coût médian d'un livrable de projet, quatre semaines glissantes.",
                             M_COUTJ, SEMAINE, ["debut_semaine", "jalons", "mediane"],
-                            [("Semaine et effectif", "Semaine et nombre de jalons de la fenêtre.",
-                              "'Coût par jalon'[Semaine] & UNICHAR ( 160 ) & \"(\" & 'Coût par jalon'[jalons] & UNICHAR ( 160 ) & \"j.)\"", "debut_semaine")]),
-    "Issues par mois": Table("fait_issues", "Issue des jalons acceptés, par mois de clôture.",
+                            [("Semaine et effectif", "Semaine et nombre de livrables de la fenêtre.",
+                              "'Coût par livrable'[Semaine] & UNICHAR ( 160 ) & \"(\" & 'Coût par livrable'[jalons] & \")\"", "debut_semaine")]),
+    "Issues par mois": Table("fait_issues", "Issue des livrables validés, par mois de clôture.",
                              M_ISSUES, {"mois_libelle": ("Mois", "Mois de clôture.", None, "mois"), "issue_libelle": ("Issue", "Issue du contrôle.", None, "ordre_issue")},
                              ["mois", "ordre_issue", "jalons"], renommees={"mois": "mois_iso"}),
-    "Issues par projet": Table("fait_issues_projet", "Issue des jalons acceptés par projet, depuis le début.",
+    "Issues par projet": Table("fait_issues_projet", "Issue des livrables validés par projet, depuis le début.",
                                M_ISSUES_P, techniques=["rang", "projet", "jalons", "premier_coup", "apres_correction", "tranche", "sans_evaluateur"]),
-    "Barrières": Table("fait_barrieres_hooks", "Barrières du harness, une ligne par hook : demandes, réponses, déclenchements, proposition du script.",
-                       M_BARRIERES, techniques=["hook", "demande", "effet", "demandes", "connues", "acceptees", "refusees", "inconnues", "declenchements_texte",
+    "Garde-fous": Table("fait_barrieres_hooks", "Garde-fous de l'IA, une ligne par hook : demandes, réponses, déclenchements, proposition du script.",
+                       M_BARRIERES, techniques=["hook", "libelle", "demande", "effet", "demandes", "connues", "acceptees", "refusees", "inconnues", "declenchements_texte",
                                                 "journalise_depuis", "proposition"]),
     "Projet par mois": Table("fait_projet_mois", "Coût d'un projet par mois et sa part du mois.",
                              M_PROJET_MOIS, techniques=["projet_actuel", "mois", "mois_libelle", "usd_texte", "detail_texte"]),
-    "Contrats": Table("fait_contrats", "Un contrat de jalon par ligne ; coût réparti en dbt entre les jalons d'une même session.",
-                      visibles={"contrat": ("Contrat", "Identifiant pseudonymisé du contrat.", None, None),
-                                "clos": ("Clos", "Date de clôture ; vide si le contrat est ouvert.", "yyyy-mm-dd", None),
-                                "statut": ("Statut", "Statut du contrat.", None, None),
-                                "criteres": ("Critères", "Nombre de critères d'acceptation.", "0", None),
-                                "usd_reparti": ("Coût réparti", "Coût du jalon, réparti au prorata.", DOLLAR_1, None),
-                                "usd_par_critere": ("Coût par critère", "Coût réparti divisé par le nombre de critères.", DOLLAR_2, None)},
+    "Livrables": Table("fait_contrats", "Un livrable par ligne ; coût réparti en dbt entre les livrables d'une même session.",
+                      visibles={"contrat": ("Livrable", "Identifiant pseudonymisé du livrable.", None, None),
+                                "clos": ("Clos le", "Date de clôture ; vide si le livrable est en cours.", "yyyy-mm-dd", None),
+                                "statut_libelle": ("Statut", "Validé, en cours ou abandonné.", None, None),
+                                "criteres": ("Exigences", "Nombre d'exigences à prouver.", "0", None),
+                                "usd_reparti": ("Coût", "Coût du livrable, réparti au prorata.", DOLLAR_1, None),
+                                "usd_par_critere": ("Coût par exigence", "Coût divisé par le nombre d'exigences.", DOLLAR_2, None)},
                       techniques=["projet_actuel", "successeur"]),
 }
 # (table, colonne, filtrage dans les deux sens) -> Projet[Projet]. Le Pareto filtre aussi Projet :
 # c'est ce qui permet d'extraire la page Détail depuis une barre, étiquetée par sa propre colonne.
-RELATIONS = [("Contrats", "projet_actuel", False), ("Projet par mois", "projet_actuel", False),
+RELATIONS = [("Livrables", "projet_actuel", False), ("Projet par mois", "projet_actuel", False),
              ("Issues par projet", "projet", False), ("Pareto", "projet", True)]
 
 

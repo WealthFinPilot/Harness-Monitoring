@@ -1,4 +1,4 @@
-/// Pareto des quatre dernières semaines closes : projets, sous-agents (dollars) et skills (appels), rang et cumul calculés en dbt.
+/// Pareto des quatre dernières semaines closes : projets, sous-agents (dollars) et skills (utilisations), rang et cumul calculés en dbt.
 table Pareto
 	lineageTag: 7115354b-6a6a-5b6f-81f3-f6a3393ba430
 
@@ -37,7 +37,7 @@ table Pareto
 		summarizeBy: none
 		sourceColumn: axe
 
-	/// Montant ou nombre d'appels, avec son unité.
+	/// Montant ou nombre d'utilisations, avec son unité.
 	column valeur_texte
 		dataType: string
 		lineageTag: 0a30a5b5-f3c0-5ade-9ec2-80154146a339

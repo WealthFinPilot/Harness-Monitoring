@@ -5,7 +5,7 @@
     "x": 988,
     "y": 540,
     "z": 1900,
-    "height": 420,
+    "height": 472,
     "width": 870,
     "tabOrder": 1900
   },
@@ -38,12 +38,12 @@
                       "Entity": "Issues par projet"
                     }
                   },
-                  "Property": "Jalons acceptés"
+                  "Property": "Livrables validés"
                 }
               },
-              "queryRef": "Issues par projet.Jalons acceptés",
-              "nativeQueryRef": "Jalons acceptés",
-              "displayName": "Jalons"
+              "queryRef": "Issues par projet.Livrables validés",
+              "nativeQueryRef": "Livrables validés",
+              "displayName": "Livrables"
             },
             {
               "field": {
@@ -53,11 +53,11 @@
                       "Entity": "Issues par projet"
                     }
                   },
-                  "Property": "Acceptés du premier coup"
+                  "Property": "Validés du premier coup"
                 }
               },
-              "queryRef": "Issues par projet.Acceptés du premier coup",
-              "nativeQueryRef": "Acceptés du premier coup",
+              "queryRef": "Issues par projet.Validés du premier coup",
+              "nativeQueryRef": "Validés du premier coup",
               "displayName": "Premier coup"
             },
             {
@@ -68,11 +68,11 @@
                       "Entity": "Issues par projet"
                     }
                   },
-                  "Property": "Acceptés après correction"
+                  "Property": "Validés après correction"
                 }
               },
-              "queryRef": "Issues par projet.Acceptés après correction",
-              "nativeQueryRef": "Acceptés après correction",
+              "queryRef": "Issues par projet.Validés après correction",
+              "nativeQueryRef": "Validés après correction",
               "displayName": "Après corr."
             },
             {
@@ -98,12 +98,12 @@
                       "Entity": "Issues par projet"
                     }
                   },
-                  "Property": "Clos sans évaluateur"
+                  "Property": "Clos sans vérification"
                 }
               },
-              "queryRef": "Issues par projet.Clos sans évaluateur",
-              "nativeQueryRef": "Clos sans évaluateur",
-              "displayName": "Sans éval."
+              "queryRef": "Issues par projet.Clos sans vérification",
+              "nativeQueryRef": "Clos sans vérification",
+              "displayName": "Sans vérif."
             }
           ]
         }
@@ -118,7 +118,7 @@
                     "Entity": "Issues par projet"
                   }
                 },
-                "Property": "Jalons acceptés"
+                "Property": "Livrables validés"
               }
             },
             "direction": "Descending"
@@ -363,7 +363,7 @@
             }
           },
           "selector": {
-            "metadata": "Issues par projet.Jalons acceptés"
+            "metadata": "Issues par projet.Livrables validés"
           }
         },
         {
@@ -377,7 +377,7 @@
             }
           },
           "selector": {
-            "metadata": "Issues par projet.Acceptés du premier coup"
+            "metadata": "Issues par projet.Validés du premier coup"
           }
         },
         {
@@ -391,7 +391,7 @@
             }
           },
           "selector": {
-            "metadata": "Issues par projet.Acceptés après correction"
+            "metadata": "Issues par projet.Validés après correction"
           }
         },
         {
@@ -419,7 +419,7 @@
             }
           },
           "selector": {
-            "metadata": "Issues par projet.Clos sans évaluateur"
+            "metadata": "Issues par projet.Clos sans vérification"
           }
         }
       ],
@@ -463,7 +463,7 @@
             }
           },
           "selector": {
-            "metadata": "Issues par projet.Jalons acceptés"
+            "metadata": "Issues par projet.Livrables validés"
           }
         },
         {
@@ -484,7 +484,7 @@
             }
           },
           "selector": {
-            "metadata": "Issues par projet.Acceptés du premier coup"
+            "metadata": "Issues par projet.Validés du premier coup"
           }
         },
         {
@@ -505,7 +505,7 @@
             }
           },
           "selector": {
-            "metadata": "Issues par projet.Acceptés après correction"
+            "metadata": "Issues par projet.Validés après correction"
           }
         },
         {
@@ -547,7 +547,7 @@
             }
           },
           "selector": {
-            "metadata": "Issues par projet.Clos sans évaluateur"
+            "metadata": "Issues par projet.Clos sans vérification"
           }
         }
       ]
@@ -632,7 +632,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Issue des jalons acceptés par projet, depuis le début'"
+                  "Value": "'Comment les livrables ont été validés, par projet, depuis le début'"
                 }
               }
             }

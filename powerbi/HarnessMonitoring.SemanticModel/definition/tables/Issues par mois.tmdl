@@ -1,13 +1,13 @@
-/// Issue des jalons acceptés, par mois de clôture.
+/// Issue des livrables validés, par mois de clôture.
 table 'Issues par mois'
 	lineageTag: e681572c-ca89-59e5-b3f9-b435b126a830
 
-	/// Jalons acceptés dans le mois, par issue.
-	measure 'Jalons clos' =
+	/// Livrables validés dans le mois, par issue.
+	measure 'Livrables clos' =
 			SUM ( 'Issues par mois'[jalons] )
 		formatString: 0
 		displayFolder: Mesures
-		lineageTag: 374dcf85-76a9-53f9-9aab-894f3d1497c9
+		lineageTag: 80ecf186-501a-5740-b02d-5502ecc71fa0
 
 	/// Mois de clôture.
 	column Mois

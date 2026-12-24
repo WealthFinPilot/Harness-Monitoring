@@ -50,6 +50,18 @@ table Titres
 		lineageTag: d57ca341-fb4a-5326-aae1-b8602f549c4f
 		dataCategory: ImageUrl
 
+	/// Phrase de lecture d'un graphique en demi-largeur, sur deux lignes (filtrer sur cle).
+	measure 'Image du sous-titre étroit' =
+			VAR corps = "<div style='color:#C2C0B6;font-size:18px;line-height:25px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Titres[sous_titre] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='859' height='52' viewBox='0 0 859 52'>"
+					& "<foreignObject width='859' height='52'><div xmlns='http://www.w3.org/1999/xhtml' style='width:859px;height:52px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 4a3afc24-dc53-5236-9b62-6a51ac7d6270
+		dataCategory: ImageUrl
+
 	/// Texte de remplacement des images de texte : ce qu'elles écrivent, pour un lecteur d'écran.
 	measure 'Texte du bloc' =
 			CONCATENATEX ( { SELECTEDVALUE ( Titres[titre] ), SELECTEDVALUE ( Titres[sous_titre] ), SELECTEDVALUE ( Titres[pied] ) }, [Value], " " )

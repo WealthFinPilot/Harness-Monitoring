@@ -2,18 +2,21 @@
 table Décisions
 	lineageTag: 5e453da0-e228-5282-9b59-17344877a75e
 
-	/// Décisions proposées par la revue du mois à trancher, titre compris ; toutes viennent de l'export.
+	/// Décisions proposées par la revue du mois à trancher (toutes viennent de l'export), puis le lexique, qui occupe la place restante : une ou trois décisions, la colonne reste pleine.
 	measure 'Image des décisions' =
-			VAR corps = "<div style='font-size:21px;font-weight:600;line-height:28px;margin:2px 0 18px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_decisions" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+			VAR corps = "<div style='display:flex;flex-direction:column;gap:14px;height:100%;font-size:18px;line-height:25px'><div style='font-size:21px;font-weight:600;line-height:28px;margin:2px 0'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_decisions" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
 				& CONCATENATEX ( FILTER ( 'Décisions', 'Décisions'[affichee] ),
-					"<div style='background:#262624;box-sizing:border-box;padding:20px 24px;margin-bottom:18px'><div style='color:#9C9A92;font-size:17px;line-height:22px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[entete], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
-						& "</div><div style='font-size:21px;font-weight:600;line-height:28px;margin:4px 0 6px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[titre], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+					"<div style='background:#262624;box-sizing:border-box;padding:20px 24px;padding:14px 24px'><div style='color:#9C9A92;font-size:17px;line-height:22px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[entete], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+						& "</div><div style='font-size:21px;font-weight:600;line-height:28px;margin:2px 0'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[titre], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+						& "</div><div>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[en_clair], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 						& "</div><div style='color:#C2C0B6'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[texte_preuve], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 						& "</div><div style='color:#C2C0B6'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[texte_effet], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div></div>",
 					"", 'Décisions'[rang], ASC )
+				& "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;padding:14px 24px;flex:1;display:flex;flex-direction:column;font-size:20px;line-height:28px;color:#C2C0B6'><div style='font-size:21px;font-weight:600;line-height:28px;color:#FAF9F5;padding-bottom:4px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "lexique" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+				& "</div><div style='flex:1;display:flex;align-items:center;border-top:1px solid #3D3D3A'><div><b style='color:#FAF9F5'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "lexique" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), UNICHAR ( 160 ) & ":", "</b>" & UNICHAR ( 160 ) & ":" ), UNICHAR ( 10 ), "</div></div><div style='flex:1;display:flex;align-items:center;border-top:1px solid #3D3D3A'><div><b style='color:#FAF9F5'>" ) & "</div></div></div></div>"
 			VAR svg =
-				"<svg xmlns='http://www.w3.org/2000/svg' width='907' height='813' viewBox='0 0 907 813'>"
-					& "<foreignObject width='907' height='813'><div xmlns='http://www.w3.org/1999/xhtml' style='width:907px;height:813px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+				"<svg xmlns='http://www.w3.org/2000/svg' width='907' height='824' viewBox='0 0 907 824'>"
+					& "<foreignObject width='907' height='824'><div xmlns='http://www.w3.org/1999/xhtml' style='width:907px;height:824px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
 					& corps & "</div></foreignObject></svg>"
 			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
 		displayFolder: Images
@@ -22,7 +25,7 @@ table Décisions
 
 	/// Texte de remplacement des décisions.
 	measure 'Texte des décisions' =
-			LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_decisions" ) & ". " & CONCATENATEX ( FILTER ( 'Décisions', 'Décisions'[affichee] ), 'Décisions'[entete] & ". " & 'Décisions'[titre] & ". " & 'Décisions'[texte_preuve] & ". " & 'Décisions'[texte_effet], " ", 'Décisions'[rang], ASC )
+			LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_decisions" ) & ". " & CONCATENATEX ( FILTER ( 'Décisions', 'Décisions'[affichee] ), 'Décisions'[entete] & ". " & 'Décisions'[titre] & ". " & 'Décisions'[en_clair] & " " & 'Décisions'[texte_preuve] & ". " & 'Décisions'[texte_effet], " ", 'Décisions'[rang], ASC ) & " " & LOOKUPVALUE ( Titres[titre], Titres[cle], "lexique" ) & ". " & LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "lexique" )
 		displayFolder: Textes
 		lineageTag: a0302880-1c66-5834-9ac4-75145b645096
 
@@ -54,6 +57,13 @@ table Décisions
 		summarizeBy: none
 		sourceColumn: titre
 
+	column en_clair
+		dataType: string
+		isHidden
+		lineageTag: b0bb254e-5c7c-59a7-a6f6-d26b9acfe0ef
+		summarizeBy: none
+		sourceColumn: en_clair
+
 	column texte_preuve
 		dataType: string
 		isHidden
@@ -80,7 +90,7 @@ table Décisions
 		source =
 				let
 				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_decisions.parquet")),
-				    Colonnes = Table.SelectColumns(Source, {"mois", "rang", "entete", "titre", "texte_preuve", "texte_effet", "affichee"}),
-				    Types = Table.TransformColumnTypes(Colonnes, {{"mois", type text}, {"rang", Int64.Type}, {"entete", type text}, {"titre", type text}, {"texte_preuve", type text}, {"texte_effet", type text}, {"affichee", type logical}})
+				    Colonnes = Table.SelectColumns(Source, {"mois", "rang", "entete", "titre", "en_clair", "texte_preuve", "texte_effet", "affichee"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"mois", type text}, {"rang", Int64.Type}, {"entete", type text}, {"titre", type text}, {"en_clair", type text}, {"texte_preuve", type text}, {"texte_effet", type text}, {"affichee", type logical}})
 				in
 				    Types

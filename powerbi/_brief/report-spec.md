@@ -6,8 +6,9 @@ sur le PBIR, le TMDL, le SQL et les données.
 
 ## Identité du rapport
 - Nom : HarnessMonitoring (PBIP : rapport PBIR et modèle sémantique TMDL, import de fichiers Parquet).
-- Public : l'auteur, pour décider s'il faut changer quelque chose à son harness ; recruteurs et lecteurs
-  du portfolio, sur la version pseudonymisée.
+- Public : d'abord un lecteur extérieur du portfolio, qui ne connaît ni Claude Code ni la méthode ; ensuite
+  l'auteur, pour décider s'il faut changer quelque chose à son harness. La lisibilité passe avant la
+  précision technique ; celle-ci reste dans le README et dans les marts.
 - But : depuis la Synthèse seule, en moins de deux minutes, dire s'il faut changer quelque chose, quoi,
   et sur quelle preuve.
 - Livraison : PBIP local ; aucune publication sur le service.
@@ -24,15 +25,36 @@ sur le PBIR, le TMDL, le SQL et les données.
 Conséquence : aucun chiffre, seuil ni verdict n'est écrit dans une zone de texte, une mesure DAX ou un
 générateur. Pour changer une phrase, on change le mart.
 
+## Vocabulaire
+Une notion, un mot, dans tout le rapport. `controle_rapport.py`, point (l), refuse les mots de la colonne de droite.
+
+| Mot du rapport | Mot interne, jamais affiché |
+|---|---|
+| livrable | jalon, contrat |
+| exigence | critère |
+| validé du premier coup | premier passage |
+| défaut après validation | défaut échappé |
+| second agent IA, vérificateur | évaluateur |
+| garde-fou | barrière, hook |
+| texte lu au démarrage ; texte relu à chaque requête | préfixe ; contexte |
+| requête | appel |
+| réflexion poussée | part au-dessus de `high` |
+
+- Les noms propres (skills, sous-agents, hooks) gardent leur orthographe ; un garde-fou porte d'abord ce qu'il
+  protège (`dbt/seeds/libelles_hooks.csv`), une règle ce qu'elle change (`dbt/seeds/libelles_regles.csv`).
+- Une phrase de l'export change de mots, jamais de nombre : macro `vocabulaire`, texte brut gardé dans le mart.
+- L'outillage est présenté comme un investissement dont le retour reste à mesurer, à côté de la mesure où il
+  se lira : le coût médian d'un livrable. Ni gain annoncé, ni dépense laissée sans explication.
+
 ## Règles d'affichage
 - Montants en dollars, avec la mention « équivalent au tarif de l'API, pas une facture » au pied de chaque
-  page qui en porte. Contrôle et Barrières n'en portent pas.
+  page qui en porte. Contrôle et Garde-fous n'en portent pas.
 - Un mois que l'export déclare partiel est dit partiel sur chaque page qui le cite : « (partiel) » dans les axes,
   les tableaux et les cartes de la Synthèse, en toutes lettres dans le sous-titre ailleurs.
 - « changement » ne s'affiche que si `revues.csv` l'annonce ; une décision est « proposée », jamais prise.
 - L'objectif de l'auteur et le seuil d'alerte du script sont deux choses distinctes : ils sont nommés
   séparément partout où le feu du premier passage paraît.
-- La part des jalons de projet est toujours accompagnée de sa valeur sans les pages V3 du site, qui n'ont
+- La part des livrables de projet est toujours accompagnée de sa valeur sans les pages V3 du site, qui n'ont
   ni contrat, ni critère, ni passage de l'évaluateur.
 - Temps : jour UTC, semaine ISO, mois. Toute date vient de la table `Repère`, jamais de la date du jour.
 - Projets pseudonymisés ; le nom réel ne s'affiche que si un fichier privé, hors dépôt, est désigné.
@@ -40,12 +62,12 @@ générateur. Pour changer une phrase, on change le mart.
 ## Pages (1920 × 1080)
 | Page | Question | Contenu | Interactions |
 |---|---|---|---|
-| Synthèse (ouverte en premier) | Faut-il changer quelque chose ? | Titre-réponse du dernier mois clos ; décisions proposées avec leur preuve et leur date de contrôle ; coût par critère accepté et son intervalle ; tableau de conduite ; quatre cartes | onglets |
-| Vue d'ensemble | Où va la dépense, et que livre-t-elle ? | Quatre indicateurs, fenêtre de quatre semaines closes contre la précédente ; un graphique à trois vues ; dépense par semaine et par poste | boutons Consommation cumulée, Trajectoire des jalons, Coût par jalon |
-| Consommation | Qu'est-ce qui pèse, et la conduite des sessions a-t-elle changé ? | Tableau de conduite, mois clos contre mois en cours ; Pareto de la fenêtre avec cumul et repère | boutons Projets, Sous-agents, Skills ; extraction par projet |
-| Contrôle | L'évaluateur de jalon tient-il son rôle ? | Quatre cartes, dont les deux feux ; issues des jalons par mois de clôture et par projet | extraction par projet |
-| Barrières | Les garde-fous servent-ils ? | Demandes et réponses connues par barrière ; déclenchements des autres ; proposition du script | onglets |
-| Détail | Qu'a coûté et livré ce projet ? | Dépense du projet par mois ; ses jalons, leur statut, leurs critères et leur coût | page d'extraction : clic droit sur un projet, « Extraire » |
+| Synthèse (ouverte en premier) | Faut-il changer quelque chose ? | Titre-réponse du dernier mois clos ; décisions proposées, dites en clair, avec leur preuve et leur date de contrôle ; coût d'une exigence validée et sa marge d'incertitude ; quatre cartes ; lexique | onglets |
+| Vue d'ensemble | Où va la dépense, et que livre-t-elle ? | Quatre indicateurs, fenêtre de quatre semaines closes contre la précédente ; côte à côte, un graphique à trois vues et la dépense par semaine et par poste | boutons Consommation cumulée, Trajectoire des livrables, Coût par livrable |
+| Consommation | Qu'est-ce qui pèse, et les échanges avec l'IA s'alourdissent-ils ? | Quatre mesures expliquées en une ligne, mois clos contre mois en cours ; Pareto de la fenêtre avec cumul et repère | boutons Projets, Sous-agents, Skills ; extraction par projet |
+| Contrôle | Les livrables sont-ils bons du premier coup ? | Quatre cartes, dont les deux feux ; façon dont les livrables ont été validés, par mois et par projet | extraction par projet |
+| Garde-fous | Quand l'IA est-elle arrêtée ? | Demandes d'accord et réponses connues ; arrêts et avertissements sans demande ; proposition du script | onglets |
+| Détail | Qu'a coûté et livré ce projet ? | Dépense du projet par mois ; ses livrables, leur statut, leurs exigences et leur coût | page d'extraction : clic droit sur un projet, « Extraire » |
 
 ## Choix techniques
 - **Images calculées.** Titres, cartes et tableaux à badge sont des mesures qui rendent du HTML dans une

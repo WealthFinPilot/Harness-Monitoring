@@ -9,12 +9,26 @@ preuve ?** Six pages y répondent :
 
 | Page | Ce qu'elle dit |
 |---|---|
-| Synthèse | la réponse du dernier mois clos : décisions proposées, preuve de chacune, date de contrôle |
-| Vue d'ensemble | où va la dépense (jalons de projet, outillage, sans contrat) et ce qu'elle livre |
-| Consommation | ce qui pèse (Pareto des projets, sous-agents et skills) et la conduite des sessions |
-| Contrôle | si l'évaluateur de jalon tient son rôle : premiers passages, refus corrigés, défauts échappés |
-| Barrières | si les garde-fous servent : demandes, réponses connues, déclenchements |
+| Synthèse | la réponse du dernier mois clos : décisions proposées, preuve de chacune, date de contrôle ; les mots du rapport |
+| Vue d'ensemble | où va la dépense (livrables de projet, outillage, autres travaux) et ce qu'elle livre |
+| Consommation | si les échanges avec l'IA s'alourdissent, et ce qui pèse (projets, sous-agents, skills) |
+| Contrôle | comment les livrables sont validés : du premier coup, après correction, défauts trouvés ensuite |
+| Garde-fous | quand l'IA est arrêtée ou doit demander l'accord de l'auteur, et ce qu'il répond |
 | Détail | un projet, par clic droit puis « Extraire » |
+
+Le rapport s'adresse à un lecteur qui ne connaît pas l'outil. Il emploie donc ses propres mots, un seul par
+notion, et cette page garde ceux des données :
+
+| Dans le rapport | Dans les données et le code |
+|---|---|
+| livrable | jalon de travail encadré par un contrat, ou page du site livrée sans contrat |
+| exigence | critère d'acceptation du contrat |
+| validé du premier coup | accepté au premier passage de l'évaluateur, un sous-agent qui n'a pas produit le travail |
+| défaut après validation | défaut échappé : un critère jugé satisfait se révèle faux |
+| garde-fou | hook qui bloque, avertit ou demande une confirmation (barrière) |
+| texte lu au démarrage | préfixe envoyé au premier appel d'une session |
+| requête | appel à l'API |
+| réflexion poussée | niveau d'effort supérieur à `high` |
 
 Le harness calcule la statistique et propose les décisions ; ce projet recalcule les mesures depuis les
 données de base, les recoupe avec celles du harness, et les donne à lire. Une décision affichée est une
@@ -201,6 +215,8 @@ rapport ne fait que les dessiner.
 - Le premier passage porte sur les 20 derniers jalons évalués : une série de refus y pèse plusieurs semaines.
 - Les défauts échappés dépendent de ce que l'auteur déclare, sur les seuls jalons suivis : zéro veut dire
   « aucun déclaré », pas « aucun ».
+- L'outillage est un investissement récent : son coût se lit déjà, son effet pas encore. Il se jugera sur le coût
+  médian d'un livrable et sur la part validée du premier coup, dans les prochains mois.
 - Le coût d'un skill n'existe pas dans l'export : les skills se comparent en appels.
 - L'entretien du harness (plafond de 2 % du coût mensuel) se juge sur un mois clos : pas encore jugé.
 - Une seule source (Claude Code) : la dimension `agent_code` existe dès le staging, mais aucune comparaison

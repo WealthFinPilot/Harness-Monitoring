@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "4b2a126834f8e0095d51",
+  "name": "8523b5c052d2c3b0c4ac",
   "position": {
-    "x": 325,
-    "y": 469,
-    "z": 1800,
-    "height": 40,
-    "width": 219,
-    "tabOrder": 1800
+    "x": 600,
+    "y": 66,
+    "z": 900,
+    "height": 30,
+    "width": 101,
+    "tabOrder": 900
   },
   "visual": {
     "visualType": "actionButton",
@@ -29,7 +29,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trajectoire des jalons'"
+                  "Value": "'Garde-fous'"
                 }
               }
             },
@@ -45,7 +45,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#C2C0B6'"
+                      "Value": "'#9C9A92'"
                     }
                   }
                 }
@@ -68,7 +68,7 @@
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'center'"
+                  "Value": "'left'"
                 }
               }
             },
@@ -117,7 +117,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trajectoire des jalons'"
+                  "Value": "'Garde-fous'"
                 }
               }
             },
@@ -133,7 +133,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#C2C0B6'"
+                      "Value": "'#9C9A92'"
                     }
                   }
                 }
@@ -156,7 +156,7 @@
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'center'"
+                  "Value": "'left'"
                 }
               }
             },
@@ -251,74 +251,10 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
-          }
-        },
-        {
-          "properties": {
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#3D3D3A'"
-                    }
-                  }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        },
-        {
-          "properties": {
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#3D3D3A'"
-                    }
-                  }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "disabled"
           }
         }
       ],
@@ -426,7 +362,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Afficher la vue Trajectoire des jalons'"
+                  "Value": "'Aller à la page Garde-fous'"
                 }
               }
             }
@@ -485,14 +421,14 @@
             "type": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bookmark'"
+                  "Value": "'PageNavigation'"
                 }
               }
             },
-            "bookmark": {
+            "navigationSection": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bookmark9225aada0c6d'"
+                  "Value": "'1ab9b92d23583153e756'"
                 }
               }
             }

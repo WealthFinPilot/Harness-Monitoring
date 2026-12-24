@@ -9,7 +9,7 @@ model HarnessMonitoring
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["Repère","Projet","Titres","Cartes","Mois","Décisions","Conduite","Pareto","Dépense par semaine","Trajectoire","Coût par jalon","Issues par mois","Issues par projet","Barrières","Projet par mois","Contrats","Noms réels","Dossier des marts","Fichier des noms réels"]
+annotation PBI_QueryOrder = ["Repère","Projet","Titres","Cartes","Mois","Décisions","Conduite","Pareto","Dépense par semaine","Trajectoire","Coût par livrable","Issues par mois","Issues par projet","Garde-fous","Projet par mois","Livrables","Noms réels","Dossier des marts","Fichier des noms réels"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -23,10 +23,10 @@ ref table Conduite
 ref table Pareto
 ref table 'Dépense par semaine'
 ref table Trajectoire
-ref table 'Coût par jalon'
+ref table 'Coût par livrable'
 ref table 'Issues par mois'
 ref table 'Issues par projet'
-ref table Barrières
+ref table 'Garde-fous'
 ref table 'Projet par mois'
-ref table Contrats
+ref table Livrables
 ref table 'Noms réels'

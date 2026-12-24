@@ -27,7 +27,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Barrières"
+                      "Entity": "Garde-fous"
                     }
                   },
                   "Property": "Image des blocages"
@@ -127,10 +127,10 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Barrières"
+                      "Entity": "Garde-fous"
                     }
                   },
-                  "Property": "Texte des barrières"
+                  "Property": "Texte des garde-fous"
                 }
               }
             }

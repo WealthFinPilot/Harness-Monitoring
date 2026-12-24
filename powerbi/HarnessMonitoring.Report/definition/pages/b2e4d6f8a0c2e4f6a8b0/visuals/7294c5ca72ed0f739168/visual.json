@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "a68e500343b7527c3b67",
+  "name": "7294c5ca72ed0f739168",
   "position": {
-    "x": 603,
-    "y": 66,
-    "z": 900,
-    "height": 30,
-    "width": 83,
-    "tabOrder": 900
+    "x": 569,
+    "y": 469,
+    "z": 2000,
+    "height": 40,
+    "width": 181,
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "actionButton",
@@ -29,7 +29,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Barrières'"
+                  "Value": "'Coût par livrable'"
                 }
               }
             },
@@ -45,7 +45,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#9C9A92'"
+                      "Value": "'#C2C0B6'"
                     }
                   }
                 }
@@ -68,7 +68,7 @@
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'left'"
+                  "Value": "'center'"
                 }
               }
             },
@@ -117,7 +117,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Barrières'"
+                  "Value": "'Coût par livrable'"
                 }
               }
             },
@@ -133,7 +133,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#9C9A92'"
+                      "Value": "'#C2C0B6'"
                     }
                   }
                 }
@@ -156,7 +156,7 @@
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'left'"
+                  "Value": "'center'"
                 }
               }
             },
@@ -251,10 +251,74 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             }
+          }
+        },
+        {
+          "properties": {
+            "lineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#3D3D3A'"
+                    }
+                  }
+                }
+              }
+            },
+            "weight": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "lineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#3D3D3A'"
+                    }
+                  }
+                }
+              }
+            },
+            "weight": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "disabled"
           }
         }
       ],
@@ -362,7 +426,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Aller à la page Barrières'"
+                  "Value": "'Afficher la vue Coût par livrable'"
                 }
               }
             }
@@ -421,14 +485,14 @@
             "type": {
               "expr": {
                 "Literal": {
-                  "Value": "'PageNavigation'"
+                  "Value": "'Bookmark'"
                 }
               }
             },
-            "navigationSection": {
+            "bookmark": {
               "expr": {
                 "Literal": {
-                  "Value": "'1ab9b92d23583153e756'"
+                  "Value": "'Bookmark88062cb53624'"
                 }
               }
             }
@@ -436,5 +500,6 @@
         }
       ]
     }
-  }
+  },
+  "isHidden": true
 }

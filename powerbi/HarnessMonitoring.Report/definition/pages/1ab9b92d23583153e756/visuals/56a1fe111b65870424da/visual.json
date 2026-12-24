@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "52b5aa9bab22b3d0d611",
+  "name": "56a1fe111b65870424da",
   "position": {
-    "x": 600,
+    "x": 595,
     "y": 66,
-    "z": 900,
+    "z": 800,
     "height": 30,
-    "width": 83,
-    "tabOrder": 900
+    "width": 112,
+    "tabOrder": 800
   },
   "visual": {
     "visualType": "actionButton",
@@ -29,7 +29,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Barrières'"
+                  "Value": "'Garde-fous'"
                 }
               }
             },
@@ -45,7 +45,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#9C9A92'"
+                      "Value": "'#D97757'"
                     }
                   }
                 }
@@ -61,7 +61,7 @@
             "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -117,7 +117,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Barrières'"
+                  "Value": "'Garde-fous'"
                 }
               }
             },
@@ -133,7 +133,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#9C9A92'"
+                      "Value": "'#D97757'"
                     }
                   }
                 }
@@ -149,7 +149,7 @@
             "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -198,24 +198,6 @@
           },
           "selector": {
             "id": "disabled"
-          }
-        },
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FAF9F5'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "hover"
           }
         }
       ],
@@ -362,7 +344,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Aller à la page Barrières'"
+                  "Value": "'Page affichée : Garde-fous'"
                 }
               }
             }
@@ -414,21 +396,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "type": {
-              "expr": {
-                "Literal": {
-                  "Value": "'PageNavigation'"
-                }
-              }
-            },
-            "navigationSection": {
-              "expr": {
-                "Literal": {
-                  "Value": "'1ab9b92d23583153e756'"
+                  "Value": "false"
                 }
               }
             }

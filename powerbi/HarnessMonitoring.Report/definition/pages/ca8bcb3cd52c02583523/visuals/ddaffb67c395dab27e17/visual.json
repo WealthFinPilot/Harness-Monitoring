@@ -5,7 +5,7 @@
     "x": 60,
     "y": 542,
     "z": 1600,
-    "height": 230,
+    "height": 330,
     "width": 870,
     "tabOrder": 1600
   },
@@ -59,11 +59,11 @@
                       "Entity": "Issues par mois"
                     }
                   },
-                  "Property": "Jalons clos"
+                  "Property": "Livrables clos"
                 }
               },
-              "queryRef": "Issues par mois.Jalons clos",
-              "nativeQueryRef": "Jalons clos"
+              "queryRef": "Issues par mois.Livrables clos",
+              "nativeQueryRef": "Livrables clos"
             }
           ]
         }
@@ -367,7 +367,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Premier coup'"
+                        "Value": "'Du premier coup'"
                       }
                     }
                   }
@@ -449,7 +449,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Tranché'"
+                        "Value": "'Tranché par l''auteur'"
                       }
                     }
                   }
@@ -490,7 +490,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Sans évaluateur'"
+                        "Value": "'Sans vérification'"
                       }
                     }
                   }
@@ -581,7 +581,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Issue des jalons acceptés, par mois de clôture'"
+                  "Value": "'Comment les livrables ont été validés, par mois'"
                 }
               }
             }

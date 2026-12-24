@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "1d55d610b8ed58b8ab54",
   "position": {
-    "x": 710,
+    "x": 728,
     "y": 66,
     "z": 1000,
     "height": 30,
@@ -435,7 +435,7 @@
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sélectionner d''abord un projet : une barre du Pareto (Consommation) ou une ligne du tableau (Contrôle).'"
+                  "Value": "'Cliquer d''abord sur un projet : une barre du graphique (Consommation) ou une ligne du tableau (Contrôle).'"
                 }
               }
             },

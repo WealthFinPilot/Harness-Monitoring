@@ -1,12 +1,12 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "816bde0660b4262d5ec6",
+  "name": "17b671df55a9e001bbdb",
   "position": {
     "x": 603,
     "y": 66,
     "z": 900,
     "height": 30,
-    "width": 83,
+    "width": 101,
     "tabOrder": 900
   },
   "visual": {
@@ -29,7 +29,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Barrières'"
+                  "Value": "'Garde-fous'"
                 }
               }
             },
@@ -117,7 +117,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Barrières'"
+                  "Value": "'Garde-fous'"
                 }
               }
             },
@@ -362,7 +362,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Aller à la page Barrières'"
+                  "Value": "'Aller à la page Garde-fous'"
                 }
               }
             }

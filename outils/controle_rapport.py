@@ -10,10 +10,11 @@ dbt et les données livrées (Parquet de donnees/mart/ face aux CSV de donnees/e
 (e) « partiel » écrit pour les mois que l'export déclare partiels, et pour eux seuls ;
 (f) « changement » et « proposée » : ce que disent revues.csv et decisions.csv, rien d'autre ;
 (g) date d'arrêt des données sur la Synthèse ;
-(h) part sans les pages V3 à côté de la part des jalons de projet ;
+(h) part sans les pages du site (V3) à côté de la part des livrables de projet ;
 (i) feu du premier passage : objectif de l'auteur nommé, alerte du script dite distincte ;
 (j) aucun chiffre ni seuil en dur dans les textes posés, le DAX et le SQL ; aucune date du jour ;
-(k) aucune formule d'intervalle, de test ou de règle, hors les deux feux de lois_exactes.sql.
+(k) aucune formule d'intervalle, de test ou de règle, hors les deux feux de lois_exactes.sql ;
+(l) une seule nomenclature : aucun texte lisible ne reprend le vocabulaire interne (jalon, critère…).
 
 Fermé par défaut : ce qui est introuvable est un échec. Sortie en code 1 au moindre échec.
 
@@ -38,11 +39,11 @@ RAPPORT = RACINE / "powerbi" / "HarnessMonitoring.Report" / "definition"
 MODELE = RACINE / "powerbi" / "HarnessMonitoring.SemanticModel" / "definition"
 MARTS, EXPORT, DBT = RACINE / "donnees" / "mart", RACINE / "donnees" / "export", RACINE / "dbt"
 
-PAGES = ["Synthèse", "Vue d'ensemble", "Consommation", "Contrôle", "Barrières", "Détail"]
-VUES = {"Vue d'ensemble": ["Consommation cumulée", "Trajectoire des jalons", "Coût par jalon"],
+PAGES = ["Synthèse", "Vue d'ensemble", "Consommation", "Contrôle", "Garde-fous", "Détail"]
+VUES = {"Vue d'ensemble": ["Consommation cumulée", "Trajectoire des livrables", "Coût par livrable"],
         "Consommation": ["Projets", "Sous-agents", "Skills"]}
 MENTION = "équivalent au tarif de l'API, pas une facture"
-MESURES_CONDUITE = {"prefixe": "préfixe", "contexte": "contexte", "cout_appel": "coût par appel", "effort_fort": "part au-dessus de high"}
+MESURES_CONDUITE = {"prefixe": "texte lu au démarrage", "contexte": "texte relu à chaque requête", "cout_appel": "coût d'une requête", "effort_fort": "part de réflexion poussée"}
 
 echecs: list[str] = []
 
@@ -336,8 +337,13 @@ attendues = {(d["regle"], d["action"], d["preuve"], d["effet"], d["controle"]) f
 rendues = {(x["regle"], x["action"], x["preuve"], x["effet"], x["entete"][-10:]) for x in affichees}
 verdict(rendues == attendues and all("proposée" in x["entete"] for x in affichees), "f",
         f"{len(affichees)} décision affichée « proposée », identique à decisions.csv ({mois_affiche})")
+# Le vocabulaire du rapport remplace des mots, jamais un nombre : ceux affichés sont ceux de l'export.
+nombres = lambda t: re.findall(r"\d+(?:[.,]\d+)?", t or "")
+ecarts = [f"{x['mois']}/{x['rang']}" for x in mart("fait_decisions")
+          if nombres(x["titre"])[1:] != nombres(x["action"]) or nombres(x["texte_preuve"]) != nombres(x["preuve"]) or nombres(x["texte_effet"]) != nombres(x["effet"])]
+verdict(not ecarts, "f", f"nombres des décisions identiques à l'export après mise en vocabulaire ; écarts : {ou_rien(ecarts)}")
 journaliser = {d["action"].split(" : ")[0] for d in decisions if d["mois"] == courant and d["regle"] == "R5"}
-verdict({x["hook"] for x in mart("fait_barrieres_hooks") if x["proposition"] != "—"} == journaliser, "f", f"barrières à proposition : {ou_rien(sorted(journaliser))}")
+verdict({x["hook"] for x in mart("fait_barrieres_hooks") if x["proposition"] != "—"} == journaliser, "f", f"garde-fous à proposition : {ou_rien(sorted(journaliser))}")
 porteurs = sorted(f for f, c in chaines_sql.items() if any("proposée" in x for x in c))
 verdict(porteurs == ["models/marts/fait_decisions.sql"], "f", f"« proposée » écrit dans : {ou_rien(porteurs)}")
 
@@ -349,13 +355,13 @@ for nom, p in pages.items():
 verdict("'Repère'[arret_texte]" in formules["Repère", "Image de la mention"], "g", "l'image lit arret_texte")
 
 # ── (h) Pages V3 ──────────────────────────────────────────────────────────────────────────────
-titre("h", "Part sans les pages V3 à côté de la part des jalons de projet")
+titre("h", "Part sans les pages du site (V3) à côté de la part des livrables de projet")
 kpi = next(x for x in mart("fait_kpi") if x["fenetre"] == "apres")
 pct = lambda v, d: f"{100 * v:.{d}f}".replace(".", ",") + " %"
 carte = cartes["vue", 2]
-verdict(carte["valeur"] == pct(kpi["part_jalons"], 1) and carte["detail_2"] == f"sans les pages V3 : {pct(kpi['part_jalons_sans_pages'], 1)}", "h",
+verdict(carte["valeur"] == pct(kpi["part_jalons"], 1) and carte["detail_2"] == f"sans les pages du site : {pct(kpi['part_jalons_sans_pages'], 1)}", "h",
         f"carte « {carte['titre']} » : {carte['valeur']}, {carte['detail_2']}")
-verdict(f"Sans les pages V3 du site, cette part serait de {pct(kpi['part_jalons_sans_pages'], 0)}" in titres["vue"]["sous_titre"], "h",
+verdict(f"Sans les pages du site, livrées sans vérification, cette part serait de {pct(kpi['part_jalons_sans_pages'], 0)}" in titres["vue"]["sous_titre"], "h",
         f"sous-titre sous « {titres['vue']['titre']} »")
 verdict(all(c in formules["Cartes", "Image des cartes"] for c in ("Cartes[valeur]", "Cartes[detail_2]")), "h", "l'image des cartes dessine les deux parts dans la même carte")
 exposees = sorted(k for k, x in cartes.items() if pct(kpi["part_jalons"], 1) in x["valeur"] + x["detail"] and "sans les pages" not in x["detail_2"])
@@ -367,10 +373,10 @@ regles = mart("dim_regles")[0]
 cible = pct(regles["cible_premier_coup"], 0)
 for cle in (("synthese", 1), ("controle", 1)):
     c = cartes[cle]
-    verdict("bjectif de l'auteur" in c["detail"] and cible in c["detail"] and c["detail_2"] == f"Alerte du script, distincte : sous {regles['reussites_minimum']}", "i",
+    verdict("bjectif de l'auteur" in c["detail"] and cible in c["detail"] and c["detail_2"] == f"Seuil d'alerte, distinct : sous {regles['reussites_minimum']}", "i",
             f"carte {cle[0]} : « {c['detail']} » ; « {c['detail_2']} »")
 x = titres["controle"]
-verdict(cible not in x["titre"] or ("Le feu juge l'objectif de l'auteur" in x["sous_titre"] and "seuil d'alerte du script" in x["sous_titre"]), "i",
+verdict(cible not in x["titre"] or ("Le feu juge l'objectif de l'auteur" in x["sous_titre"] and "le seuil d'alerte, distinct" in x["sous_titre"]), "i",
         f"titre de Contrôle, sous-titre : « {x['sous_titre']} »")
 isoles = [f"{k}" for k, c in cartes.items() if cible in c["detail"] + c["valeur"] + c["badge"] and "de l'auteur" not in c["detail"]]
 verdict(not isoles, "i", f"cartes citant {cible} sans nommer l'auteur : {ou_rien(isoles)}")
@@ -427,6 +433,21 @@ citent = sorted(f for f, c in chaines_sql.items() if any(re.fullmatch(r"R\d", x)
 citent_dax = [f"{t}[{n}]" for (t, n), d in formules.items() if re.search(r'"R\d"', d)]
 verdict(citent == ["models/marts/fait_barrieres_hooks.sql"] and "ref('stg_decisions')" in sql[citent[0]] and not citent_dax, "k",
         f"règle nommée dans : {ou_rien(citent + citent_dax)}, pour lire les propositions de decisions.csv")
+
+# ── (l) Nomenclature ─────────────────────────────────────────────────────────────────────────
+titre("l", "Une seule nomenclature, celle du lecteur")
+INTERNE = re.compile(r"\bjalons?\b|\bcritères?\b|\bpréfixe|\bappels?\b|\bbarrières?\b|échappé|évaluateur|premiers? passages?|\bV3\b|\bcontrats?\b|\bhooks?\b|\bcontextes?\b|au-dessus de high", re.I)
+lisibles = [(f"titre {k}", v) for k, x in titres.items() for c, v in x.items() if c != "cle"]
+lisibles += [(f"carte {k[0]} {k[1]}", x[c]) for k, x in cartes.items() for c in ("titre", "valeur", "detail", "detail_2", "badge")]
+lisibles += [("décision", x[c]) for x in affichees for c in ("entete", "titre", "en_clair", "texte_preuve", "texte_effet")]
+lisibles += [("conduite", x[c]) for x in mart("fait_conduite") for c in ("libelle", "explication", "colonne", "texte")]
+lisibles += [("garde-fou", x[c]) for x in mart("fait_barrieres_hooks") for c in ("libelle", "effet", "declenchements_texte", "proposition")]
+lisibles += [("poste", x["poste_libelle"]) for x in mart("fait_semaine_poste")] + [("issue", x["issue_libelle"]) for x in mart("fait_issues")]
+lisibles += [("projet", x["detail_texte"]) for x in mart("fait_projet_mois")] + [("statut", x["statut_libelle"]) for x in mart("fait_contrats")]
+lisibles += [(f"page {n}", t) for n, t in tous] + [(f"champ {t}", n) for _, t, n in cites if (t, n) and n[:1].isupper()]
+lisibles += [(f"{t}[{n}]", re.sub(r"<[^>]*>", " ", x)) for (t, n), dax in formules.items() for x in re.findall(r'"((?:[^"]|"")*)"', RECHERCHE.sub("", dax)) if " " in x]
+trouves = sorted({f"{ou} « {t[:60]} »" for ou, t in lisibles if INTERNE.search(t or "")})
+verdict(len(lisibles) > 200 and not trouves, "l", f"{len(lisibles)} textes lisibles ; vocabulaire interne : {ou_rien(trouves)}")
 
 print()
 if echecs:

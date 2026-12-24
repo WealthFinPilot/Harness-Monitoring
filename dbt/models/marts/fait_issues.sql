@@ -1,10 +1,10 @@
 -- Issue des jalons acceptés (pages exclues), par mois de clôture : une ligne par mois et issue
 -- présente. Les passages faits sous un ancien nom de projet comptent pour le contrat repris.
 with issues (issue, issue_libelle, ordre_issue) as (
-    values ('premier_coup', 'Premier coup', 1),
+    values ('premier_coup', 'Du premier coup', 1),
            ('apres_correction', 'Après correction', 2),
-           ('tranche', 'Tranché', 3),
-           ('sans_evaluateur', 'Sans évaluateur', 4)
+           ('tranche', 'Tranché par l''auteur', 3),
+           ('sans_evaluateur', 'Sans vérification', 4)
 ),
 
 -- « partiel » se lit dans l'export, comme partout ailleurs ; un mois absent de la revue l'est aussi.

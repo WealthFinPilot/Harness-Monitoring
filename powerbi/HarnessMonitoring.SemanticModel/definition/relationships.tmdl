@@ -1,5 +1,5 @@
-relationship 84a44f39-24c6-5003-a782-04c5da20a1d3
-	fromColumn: Contrats.projet_actuel
+relationship c834d80f-581c-58cd-8af4-46374dde857f
+	fromColumn: Livrables.projet_actuel
 	toColumn: Projet.Projet
 
 relationship 28f79ef1-7e95-570b-9620-a3e05fc5f1b3

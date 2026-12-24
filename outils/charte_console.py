@@ -40,9 +40,9 @@ POLICE, POLICE_CONSOLE = "Segoe UI", "Consolas"
 # Une mesure image dessine à ces dimensions et le visuel les reprend : l'échelle reste de 1.
 # Pour les cartes, le troisième nombre est le nombre de colonnes.
 IMAGES = {
-    "titre": (1832, 84), "pied": (1832, 28), "titre_bloc": (860, 30), "sous_titre": (1784, 30), "mention": (900, 26),
-    "cartes_synthese": (907, 452, 2), "cartes_vue": (1832, 231, 4), "cartes_controle": (1832, 259, 4),
-    "cout_critere": (907, 343), "decisions": (907, 813), "conduite": (1832, 244), "demandes": (1832, 254),
+    "titre": (1832, 84), "pied": (1832, 28), "titre_bloc": (860, 30), "sous_titre": (1784, 30), "sous_titre_etroit": (859, 52), "mention": (900, 26),
+    "cartes_synthese": (907, 476, 2), "cartes_vue": (1832, 231, 4), "cartes_controle": (1832, 259, 4),
+    "cout_exigence": (907, 330), "decisions": (907, 824), "conduite": (1832, 284), "demandes": (1832, 254),
     "blocages": (1832, 302), "mois_projet": (1832, 162), "legende_cumul": (330, 150),
 }
 
@@ -56,7 +56,7 @@ PAGE_DETAIL = "d7e9f1a3c5b7d9e1f3a5"
 # Page, nom affiché, largeur de l'onglet au repos puis actif (le gras élargit le texte).
 ONGLETS = [(PAGE_SYNTHESE, "Synthèse", 79, 84), (PAGE_VUE, "Vue d'ensemble", 141, 149),
            (PAGE_CONSOMMATION, "Consommation", 135, 143), (PAGE_CONTROLE, "Contrôle", 76, 81),
-           (PAGE_BARRIERES, "Barrières", 77, 84), (PAGE_DETAIL, "Détail", 50, 55)]
+           (PAGE_BARRIERES, "Garde-fous", 95, 106), (PAGE_DETAIL, "Détail", 50, 55)]
 ORDRE_PAGES = [o[0] for o in ONGLETS]
 
 
@@ -303,7 +303,7 @@ def entete(page: str) -> dict[str, dict]:
             lien, alt = None, f"Page affichée : {libelle}"
         elif cible == PAGE_DETAIL:
             lien = {"type": texte("Drillthrough"), "drillthroughSection": texte(cible),
-                    "disabledTooltip": texte("Sélectionner d'abord un projet : une barre du Pareto (Consommation) ou une ligne du tableau (Contrôle)."),
+                    "disabledTooltip": texte("Cliquer d'abord sur un projet : une barre du graphique (Consommation) ou une ligne du tableau (Contrôle)."),
                     "enabledTooltip": texte("Ouvrir le détail du projet sélectionné")}
             alt = "Ouvrir le détail du projet sélectionné"
         else:

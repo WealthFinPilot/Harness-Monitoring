@@ -1,0 +1,75 @@
+/// Un livrable par ligne ; coût réparti en dbt entre les livrables d'une même session.
+table Livrables
+	lineageTag: 1dce7151-3f41-5868-bec4-e7f1ac92ef47
+
+	/// Identifiant pseudonymisé du livrable.
+	column Livrable
+		dataType: string
+		lineageTag: bb5b3793-017f-5273-9cab-9c398d240727
+		summarizeBy: none
+		sourceColumn: contrat
+
+	/// Date de clôture ; vide si le livrable est en cours.
+	column 'Clos le'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 71e4d081-6005-5232-bf1e-e0aba628dc00
+		summarizeBy: none
+		sourceColumn: clos
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Validé, en cours ou abandonné.
+	column Statut
+		dataType: string
+		lineageTag: 21557d1d-8931-55ce-bd2a-f084ae48758e
+		summarizeBy: none
+		sourceColumn: statut_libelle
+
+	/// Nombre d'exigences à prouver.
+	column Exigences
+		dataType: int64
+		formatString: 0
+		lineageTag: 582e8ec4-d3cb-55e7-8cd5-871b6eac9401
+		summarizeBy: none
+		sourceColumn: criteres
+
+	/// Coût du livrable, réparti au prorata.
+	column Coût
+		dataType: double
+		formatString: #,0.0" $"
+		lineageTag: 074f94db-6966-508a-b21d-c4c1a293b4de
+		summarizeBy: none
+		sourceColumn: usd_reparti
+
+	/// Coût divisé par le nombre d'exigences.
+	column 'Coût par exigence'
+		dataType: double
+		formatString: #,0.00" $"
+		lineageTag: 4a9fa26d-f0cd-5390-a908-5c69466b3e7e
+		summarizeBy: none
+		sourceColumn: usd_par_critere
+
+	column projet_actuel
+		dataType: string
+		isHidden
+		lineageTag: 237a1c0a-e399-5f87-9ce9-fd6db8ae49d1
+		summarizeBy: none
+		sourceColumn: projet_actuel
+
+	column successeur
+		dataType: string
+		isHidden
+		lineageTag: e9b784f0-4de0-58f6-a94e-56a81747e5c6
+		summarizeBy: none
+		sourceColumn: successeur
+
+	partition fait_contrats = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_contrats.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"contrat", "clos", "statut_libelle", "criteres", "usd_reparti", "usd_par_critere", "projet_actuel", "successeur"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"contrat", type text}, {"clos", type date}, {"statut_libelle", type text}, {"criteres", Int64.Type}, {"usd_reparti", type number}, {"usd_par_critere", type number}, {"projet_actuel", type text}, {"successeur", type text}})
+				in
+				    Types

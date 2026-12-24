@@ -125,7 +125,7 @@ models:
                 values: [Projets, Sous-agents, Skills]
 
   - name: fait_conduite
-    description: Tableau de conduite en forme longue (mois clos, mois en cours, annonce).
+    description: Tableau de conduite en forme longue (mois clos, mois en cours, annonce), une explication par mesure.
     data_tests:
       - combinaison_unique:
           arguments:
@@ -145,7 +145,7 @@ models:
         data_tests: [unique, not_null]
 
   - name: fait_barrieres_hooks
-    description: Un hook par ligne, demandes et réponses ou déclenchements.
+    description: Un hook par ligne, nommé par ce qu'il protège (seed `libelles_hooks`), demandes et réponses ou déclenchements.
     columns:
       - name: hook
         data_tests: [unique, not_null]
@@ -158,7 +158,7 @@ models:
             colonnes: [projet_actuel, mois]
 
   - name: fait_decisions
-    description: Décisions proposées ; `affichee` marque celles de la Synthèse.
+    description: Décisions proposées, textes bruts de l'export et textes au vocabulaire du rapport ; `affichee` marque celles de la Synthèse.
     data_tests:
       - combinaison_unique:
           arguments:
@@ -172,7 +172,7 @@ models:
             colonnes: [page, rang]
 
   - name: fait_titres
-    description: Titres, sous-titres et notes du rapport.
+    description: Titres, sous-titres, notes et lexique du rapport, au vocabulaire du lecteur.
     columns:
       - name: cle
         data_tests: [unique, not_null]

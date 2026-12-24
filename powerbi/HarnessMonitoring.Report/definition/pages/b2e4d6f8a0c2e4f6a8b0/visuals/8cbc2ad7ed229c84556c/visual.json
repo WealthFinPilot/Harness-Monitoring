@@ -3,10 +3,10 @@
   "name": "8cbc2ad7ed229c84556c",
   "position": {
     "x": 60,
-    "y": 560,
+    "y": 580,
     "z": 2200,
-    "height": 220,
-    "width": 1460,
+    "height": 430,
+    "width": 875,
     "tabOrder": 2200
   },
   "visual": {
@@ -321,7 +321,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Jalons de projet'"
+                        "Value": "'Livrables de projet'"
                       }
                     }
                   }
@@ -362,7 +362,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Outillage (harness, wiki)'"
+                        "Value": "'Outillage'"
                       }
                     }
                   }
@@ -403,7 +403,7 @@
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Sans contrat'"
+                        "Value": "'Autres travaux'"
                       }
                     }
                   }

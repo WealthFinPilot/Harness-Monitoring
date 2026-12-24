@@ -3,10 +3,10 @@
   "name": "5a14bf04f0249700a7bb",
   "position": {
     "x": 60,
-    "y": 560,
+    "y": 580,
     "z": 2700,
-    "height": 220,
-    "width": 1800,
+    "height": 430,
+    "width": 875,
     "tabOrder": 2700
   },
   "visual": {
@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Coût par jalon"
+                      "Entity": "Coût par livrable"
                     }
                   },
                   "Property": "Semaine et effectif"
                 }
               },
-              "queryRef": "Coût par jalon.Semaine et effectif",
+              "queryRef": "Coût par livrable.Semaine et effectif",
               "nativeQueryRef": "Semaine et effectif"
             }
           ]
@@ -38,13 +38,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Coût par jalon"
+                      "Entity": "Coût par livrable"
                     }
                   },
                   "Property": "Coût médian"
                 }
               },
-              "queryRef": "Coût par jalon.Coût médian",
+              "queryRef": "Coût par livrable.Coût médian",
               "nativeQueryRef": "Coût médian"
             }
           ]
@@ -57,7 +57,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Coût par jalon"
+                    "Entity": "Coût par livrable"
                   }
                 },
                 "Property": "Semaine et effectif"
@@ -208,7 +208,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Coût par jalon"
+                      "Entity": "Coût par livrable"
                     }
                   },
                   "Property": "Haut de l'axe du coût"
@@ -411,7 +411,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coût médian d''un jalon de projet sous contrat, par semaine'"
+                  "Value": "'Coût médian d''un livrable de projet, par semaine'"
                 }
               }
             }
