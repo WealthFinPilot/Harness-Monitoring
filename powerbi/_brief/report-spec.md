@@ -27,7 +27,8 @@ générateur. Pour changer une phrase, on change le mart.
 ## Règles d'affichage
 - Montants en dollars, avec la mention « équivalent au tarif de l'API, pas une facture » au pied de chaque
   page qui en porte. Contrôle et Barrières n'en portent pas.
-- Un mois que l'export déclare partiel s'écrit « (partiel) » partout où son nom paraît.
+- Un mois que l'export déclare partiel est dit partiel sur chaque page qui le cite : « (partiel) » dans les axes,
+  les tableaux et les cartes de la Synthèse, en toutes lettres dans le sous-titre ailleurs.
 - « changement » ne s'affiche que si `revues.csv` l'annonce ; une décision est « proposée », jamais prise.
 - L'objectif de l'auteur et le seuil d'alerte du script sont deux choses distinctes : ils sont nommés
   séparément partout où le feu du premier passage paraît.

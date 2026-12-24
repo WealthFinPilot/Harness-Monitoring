@@ -305,6 +305,13 @@ verdict(("(partiel)" in colonnes_conduite[1], "(partiel)" in colonnes_conduite[2
         f"tableau de conduite : colonnes « {colonnes_conduite[1]} » et « {colonnes_conduite[2]} »")
 en_cours = [cartes["synthese", r]["titre"] for r in (1, 2, 3)]
 verdict(all(("(partiel)" in t) == partiels[courant] for t in en_cours), "e", f"cartes de la Synthèse : {ou_rien(en_cours)}")
+if partiels[courant]:
+    muettes = []
+    for page in ("synthese", "vue", "consommation", "controle", "barrieres"):
+        ecrit = " ".join([titres[page]["titre"], titres[page]["sous_titre"]] + [" ".join((x["titre"], x["detail"], x["detail_2"])) for (p_, _), x in cartes.items() if p_ == page])
+        if re.search(rf"\b{repere['mois_courant_nom']}\b", ecrit, re.I) and not re.search(r"partiel|en cours", ecrit):
+            muettes.append(page)
+    verdict(not muettes, "e", f"pages qui citent {repere['mois_courant_nom']} sans dire qu'il est partiel : {ou_rien(muettes)}")
 MOTS = re.compile(r"partiel|changement|propos[ée]e|a changé", re.I)
 en_dur = [f"{t}[{n}]" for (t, n), dax in formules.items() if any(MOTS.search(x) for x in re.findall(r'"((?:[^"]|"")*)"', dax))]
 poses = [t for p in pages.values() for v in p["visuels"] for t in textes_poses(v["visual"]) if MOTS.search(t)]
