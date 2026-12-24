@@ -1,7 +1,8 @@
 -- Premier passage du mois en cours, tel que le publie le script (k réussis sur n jalons), jugé
 -- contre l'objectif de l'auteur (feu binomial des deux côtés) et comparé au seuil d'alerte du
--- script. L'alerte est une comparaison à un seuil publié, pas la règle R2, qui dépend aussi du
--- réglage d'effort (hors export). NULL : pas assez de jalons pour que le script la juge.
+-- script. `alerte` est une comparaison à un seuil publié, pas la règle R2 : celle-ci dépend aussi
+-- du réglage d'effort (hors export) et peut ne rien proposer sous le seuil. Le texte dit donc
+-- « sous le seuil du script », jamais que le script alerte. NULL : pas assez de jalons.
 with mesure as (
     select
         f.mois,
@@ -38,5 +39,5 @@ select
         when k < cible * n then 'Sous l''objectif'
         else 'Au-dessus de l''objectif'
     end
-    || case alerte when true then ', alerte du script' when false then ', sans alerte' else '' end as verdict
+    || case alerte when true then ', sous le seuil du script' when false then ', sans alerte' else '' end as verdict
 from jugee

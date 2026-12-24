@@ -32,86 +32,86 @@ jour,hook,decision,outil,agent,projet,session,evenement,categorie,reponse
 2026-11-30,confirmer-push,demande,Bash,,harness,b6bff6089b2e,d917a80259fa,push,acceptée
 2026-12-01,barriere-suppression,demande,Bash,,?,addfbb18a0b3,fa117fbe696c,suppression de fichier,acceptée
 2026-12-01,barriere-suppression,demande,Bash,,?,addfbb18a0b3,faebb304cd2a,suppression à cible indéterminée,acceptée
-2026-12-01,barriere-suppression,demande,Bash,,P15,0eda8e85b559,e6459e8eed51,suppression de fichier,acceptée
-2026-12-01,barriere-suppression,demande,Bash,,P15,389262756795,21d9b9283e9d,suppression de fichier,acceptée
-2026-12-01,barriere-suppression,demande,Bash,,P15,e90c9ea791f2,50c378561d17,suppression de fichier,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,05219b7c840a,8676b4ff3631,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,05219b7c840a,9df8e21b1798,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,088aeae5019a,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,1380d2461705,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,1733d995bfc4,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,4d73f4f10d6c,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,56e30486c7ff,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,703e20aeebcc,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,a19f0643593d,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,dae7647b076b,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,0eda8e85b559,f5440a181bfa,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,389262756795,f308b769e103,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,e90c9ea791f2,71602c7f7f75,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,e90c9ea791f2,8e84a0bcdddd,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,e90c9ea791f2,94f385db8735,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,e90c9ea791f2,a6904920cbae,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,e90c9ea791f2,aa6ad7a3155d,push,acceptée
-2026-12-01,confirmer-push,demande,Bash,,P15,e90c9ea791f2,e9c83bf7bf65,push,acceptée
+2026-12-01,barriere-suppression,demande,Bash,,wiki,0eda8e85b559,e6459e8eed51,suppression de fichier,acceptée
+2026-12-01,barriere-suppression,demande,Bash,,wiki,389262756795,21d9b9283e9d,suppression de fichier,acceptée
+2026-12-01,barriere-suppression,demande,Bash,,wiki,e90c9ea791f2,50c378561d17,suppression de fichier,acceptée
 2026-12-01,confirmer-push,demande,Bash,,harness,200fceca3d4f,81874d03edff,push,acceptée
 2026-12-01,confirmer-push,demande,Bash,,harness,200fceca3d4f,8478dd89122b,push,acceptée
 2026-12-01,confirmer-push,demande,Bash,,harness,200fceca3d4f,baa99bb4529a,push,acceptée
 2026-12-01,confirmer-push,demande,Bash,,harness,b6bff6089b2e,22e9fe1c5181,push,acceptée
-2026-12-01,protect-secrets,bloque,Bash,,P15,389262756795,18b9a3652f8a,lecture .env par le shell,
-2026-12-01,protect-secrets,bloque,Bash,,P15,389262756795,2f94f5d91eee,autre,
-2026-12-02,check-python,signale,Edit,,P15,565e42d293d7,cf8706001ee5,syntaxe python,
-2026-12-02,confirmer-push,demande,Bash,,P15,945065a14423,5fa40dfb81d6,push,inconnue
-2026-12-02,protect-secrets,bloque,Bash,,P15,945065a14423,1b12f0b14118,lecture .env par le shell,
-2026-12-02,protect-secrets,bloque,Bash,,P15,945065a14423,232ccee7a6b3,autre,
-2026-12-03,barriere-suppression,demande,Bash,,P15,07da0b0366d2,db834f396dfa,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,124eec12cd57,1fb09b2ad649,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,124eec12cd57,40307e751fdb,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,124eec12cd57,64fd014c7255,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,124eec12cd57,c1441e7d8185,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,124eec12cd57,c3b0a0930b2d,commande git destructrice,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,124eec12cd57,e0208867f8cf,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,124eec12cd57,fab4a6b7c8b1,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,5d2c9be9c816,d0389499fe37,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,,P15,5d2c9be9c816,d7b470f664cd,suppression de fichier,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,05219b7c840a,8676b4ff3631,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,05219b7c840a,9df8e21b1798,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,088aeae5019a,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,1380d2461705,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,1733d995bfc4,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,4d73f4f10d6c,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,56e30486c7ff,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,703e20aeebcc,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,a19f0643593d,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,dae7647b076b,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,0eda8e85b559,f5440a181bfa,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,389262756795,f308b769e103,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,e90c9ea791f2,71602c7f7f75,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,e90c9ea791f2,8e84a0bcdddd,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,e90c9ea791f2,94f385db8735,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,e90c9ea791f2,a6904920cbae,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,e90c9ea791f2,aa6ad7a3155d,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,wiki,e90c9ea791f2,e9c83bf7bf65,push,acceptée
+2026-12-01,protect-secrets,bloque,Bash,,wiki,389262756795,18b9a3652f8a,lecture .env par le shell,
+2026-12-01,protect-secrets,bloque,Bash,,wiki,389262756795,2f94f5d91eee,autre,
+2026-12-02,check-python,signale,Edit,,wiki,565e42d293d7,cf8706001ee5,syntaxe python,
+2026-12-02,confirmer-push,demande,Bash,,wiki,945065a14423,5fa40dfb81d6,push,inconnue
+2026-12-02,protect-secrets,bloque,Bash,,wiki,945065a14423,1b12f0b14118,lecture .env par le shell,
+2026-12-02,protect-secrets,bloque,Bash,,wiki,945065a14423,232ccee7a6b3,autre,
 2026-12-03,barriere-suppression,demande,Bash,,harness,3c09255b2b4a,3d5e69de0f21,suppression à cible indéterminée,acceptée
 2026-12-03,barriere-suppression,demande,Bash,,harness,3c09255b2b4a,c66dc5058e55,suppression à cible indéterminée,acceptée
 2026-12-03,barriere-suppression,demande,Bash,,harness,3c09255b2b4a,f1b04bdf4ce6,suppression à cible indéterminée,acceptée
 2026-12-03,barriere-suppression,demande,Bash,,harness,82edc4aa843c,63da9267190e,suppression à cible indéterminée,acceptée
 2026-12-03,barriere-suppression,demande,Bash,,harness,82edc4aa843c,f95ee18807b6,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,general-purpose,P15,07da0b0366d2,2f8f9a17d4c6,suppression à cible indéterminée,acceptée
-2026-12-03,barriere-suppression,demande,Bash,general-purpose,P15,07da0b0366d2,f6c9de673c45,suppression à cible indéterminée,acceptée
-2026-12-03,confirmer-push,demande,Bash,,P15,07da0b0366d2,7e3154c13a7b,push,acceptée
-2026-12-03,confirmer-push,demande,Bash,,P15,07da0b0366d2,bda5d73fb653,push,acceptée
-2026-12-03,confirmer-push,demande,Bash,,P15,124eec12cd57,86aea4b64953,push,acceptée
-2026-12-03,confirmer-push,demande,Bash,,P15,5d2c9be9c816,57716a8daea5,push,acceptée
-2026-12-03,confirmer-push,demande,Bash,,P15,945065a14423,103dc507cd8f,push,acceptée
-2026-12-03,confirmer-push,demande,Bash,,P15,a5922438496e,86a1e338f4fe,push,acceptée
-2026-12-03,confirmer-push,demande,Bash,,P15,a5922438496e,e9675fdca393,push,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,07da0b0366d2,db834f396dfa,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,124eec12cd57,1fb09b2ad649,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,124eec12cd57,40307e751fdb,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,124eec12cd57,64fd014c7255,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,124eec12cd57,c1441e7d8185,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,124eec12cd57,c3b0a0930b2d,commande git destructrice,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,124eec12cd57,e0208867f8cf,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,124eec12cd57,fab4a6b7c8b1,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,5d2c9be9c816,d0389499fe37,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,,wiki,5d2c9be9c816,d7b470f664cd,suppression de fichier,acceptée
+2026-12-03,barriere-suppression,demande,Bash,general-purpose,wiki,07da0b0366d2,2f8f9a17d4c6,suppression à cible indéterminée,acceptée
+2026-12-03,barriere-suppression,demande,Bash,general-purpose,wiki,07da0b0366d2,f6c9de673c45,suppression à cible indéterminée,acceptée
 2026-12-03,confirmer-push,demande,Bash,,harness,3c09255b2b4a,1d123c8a8cdb,push,acceptée
 2026-12-03,confirmer-push,demande,Bash,,harness,3c09255b2b4a,6340441c84d8,push,acceptée
 2026-12-03,confirmer-push,demande,Bash,,harness,82edc4aa843c,471c294ae0ff,push,acceptée
 2026-12-03,confirmer-push,demande,Bash,,harness,82edc4aa843c,8b59a2a14c68,push,acceptée
-2026-12-03,confirmer-push,demande,Bash,general-purpose,P15,07da0b0366d2,118e345a09d7,push,acceptée
-2026-12-03,confirmer-push,demande,Bash,general-purpose,P15,07da0b0366d2,1eb3d5745a03,push,acceptée
-2026-12-03,protect-secrets,bloque,Bash,,P15,5d2c9be9c816,31a95ad1297a,autre,
-2026-12-03,protect-secrets,bloque,Bash,,P15,5d2c9be9c816,97440fbe575b,lecture .env par le shell,
-2026-12-04,barriere-suppression,demande,Bash,,P15,5d2c9be9c816,1f138ec62e88,suppression à cible indéterminée,acceptée
-2026-12-04,barriere-suppression,demande,Bash,,P15,5d2c9be9c816,1fdc0c4338dc,suppression à cible indéterminée,acceptée
-2026-12-04,barriere-suppression,demande,Bash,,P15,5d2c9be9c816,465181ab9b6d,suppression à cible indéterminée,acceptée
-2026-12-04,barriere-suppression,demande,Bash,,P15,5d2c9be9c816,b685ca2f3db0,suppression de fichier,acceptée
-2026-12-04,barriere-suppression,demande,Bash,,P15,5d2c9be9c816,de70aee7d697,suppression à cible indéterminée,acceptée
+2026-12-03,confirmer-push,demande,Bash,,wiki,07da0b0366d2,7e3154c13a7b,push,acceptée
+2026-12-03,confirmer-push,demande,Bash,,wiki,07da0b0366d2,bda5d73fb653,push,acceptée
+2026-12-03,confirmer-push,demande,Bash,,wiki,124eec12cd57,86aea4b64953,push,acceptée
+2026-12-03,confirmer-push,demande,Bash,,wiki,5d2c9be9c816,57716a8daea5,push,acceptée
+2026-12-03,confirmer-push,demande,Bash,,wiki,945065a14423,103dc507cd8f,push,acceptée
+2026-12-03,confirmer-push,demande,Bash,,wiki,a5922438496e,86a1e338f4fe,push,acceptée
+2026-12-03,confirmer-push,demande,Bash,,wiki,a5922438496e,e9675fdca393,push,acceptée
+2026-12-03,confirmer-push,demande,Bash,general-purpose,wiki,07da0b0366d2,118e345a09d7,push,acceptée
+2026-12-03,confirmer-push,demande,Bash,general-purpose,wiki,07da0b0366d2,1eb3d5745a03,push,acceptée
+2026-12-03,protect-secrets,bloque,Bash,,wiki,5d2c9be9c816,31a95ad1297a,autre,
+2026-12-03,protect-secrets,bloque,Bash,,wiki,5d2c9be9c816,97440fbe575b,lecture .env par le shell,
 2026-12-04,barriere-suppression,demande,Bash,,harness,3c09255b2b4a,71d7f5b1072d,suppression de fichier,acceptée
 2026-12-04,barriere-suppression,demande,Bash,,harness,8d72288efb60,738fa720279c,suppression à cible indéterminée,acceptée
-2026-12-04,confirmer-push,demande,Bash,,P15,5d2c9be9c816,135358549928,push,acceptée
-2026-12-04,confirmer-push,demande,Bash,,P15,5d2c9be9c816,20ac0611b978,push,acceptée
-2026-12-04,confirmer-push,demande,Bash,,P15,5d2c9be9c816,2bd0dd4a9a71,push,acceptée
-2026-12-04,confirmer-push,demande,Bash,,P15,5d2c9be9c816,d2d2c771c4f9,push,acceptée
+2026-12-04,barriere-suppression,demande,Bash,,wiki,5d2c9be9c816,1f138ec62e88,suppression à cible indéterminée,acceptée
+2026-12-04,barriere-suppression,demande,Bash,,wiki,5d2c9be9c816,1fdc0c4338dc,suppression à cible indéterminée,acceptée
+2026-12-04,barriere-suppression,demande,Bash,,wiki,5d2c9be9c816,465181ab9b6d,suppression à cible indéterminée,acceptée
+2026-12-04,barriere-suppression,demande,Bash,,wiki,5d2c9be9c816,b685ca2f3db0,suppression de fichier,acceptée
+2026-12-04,barriere-suppression,demande,Bash,,wiki,5d2c9be9c816,de70aee7d697,suppression à cible indéterminée,acceptée
 2026-12-04,confirmer-push,demande,Bash,,harness,3c09255b2b4a,c9bab7f4b6c8,push,acceptée
 2026-12-04,confirmer-push,demande,Bash,,harness,3c09255b2b4a,f585d9970420,push,acceptée
 2026-12-04,confirmer-push,demande,Bash,,harness,7c03f560d07c,30fa59c08f71,push,acceptée
 2026-12-04,confirmer-push,demande,Bash,,harness,7c03f560d07c,ac00997764a5,push,acceptée
 2026-12-04,confirmer-push,demande,Bash,,harness,8d72288efb60,3ad759e922f0,push,inconnue
 2026-12-04,confirmer-push,demande,Bash,,harness,8d72288efb60,cceb3c80fa5b,push,acceptée
+2026-12-04,confirmer-push,demande,Bash,,wiki,5d2c9be9c816,135358549928,push,acceptée
+2026-12-04,confirmer-push,demande,Bash,,wiki,5d2c9be9c816,20ac0611b978,push,acceptée
+2026-12-04,confirmer-push,demande,Bash,,wiki,5d2c9be9c816,2bd0dd4a9a71,push,acceptée
+2026-12-04,confirmer-push,demande,Bash,,wiki,5d2c9be9c816,d2d2c771c4f9,push,acceptée
 2026-12-04,protect-secrets,bloque,Bash,,harness,8d72288efb60,5deb00f8d86f,lecture .env par le shell,
 2026-12-05,barriere-suppression,demande,Bash,,P13,9bf49e42df7a,7ae7f7dd4df4,suppression à cible indéterminée,acceptée
 2026-12-05,barriere-suppression,demande,Bash,,P13,9bf49e42df7a,b598847283e5,suppression à cible indéterminée,acceptée
@@ -129,10 +129,10 @@ jour,hook,decision,outil,agent,projet,session,evenement,categorie,reponse
 2026-12-05,check-python,signale,Edit,,P13,9bf49e42df7a,f9c3e068f409,syntaxe python,
 2026-12-05,check-python,signale,Write,,P13,9bf49e42df7a,5bb794c7c3ea,syntaxe python,
 2026-12-05,confirmer-push,demande,Bash,,P13,b62b26475ece,e5733cb6354d,push,acceptée
-2026-12-05,confirmer-push,demande,Bash,,P15,04d8c8939de1,e3fe989214da,push,acceptée
 2026-12-05,confirmer-push,demande,Bash,,harness,8d72288efb60,36bde44733c7,push,acceptée
 2026-12-05,confirmer-push,demande,Bash,,harness,8d72288efb60,7cb529e07051,push,acceptée
 2026-12-05,confirmer-push,demande,Bash,,harness,8d72288efb60,faca437afca2,push,acceptée
+2026-12-05,confirmer-push,demande,Bash,,wiki,04d8c8939de1,e3fe989214da,push,acceptée
 2026-12-05,confirmer-push,demande,mcp__github__create_or_update_file,,harness,8d72288efb60,263c1ad5c10c,push,acceptée
 2026-12-05,confirmer-push,demande,mcp__github__create_or_update_file,,harness,8d72288efb60,bd2496974cb5,push,acceptée
 2026-12-05,confirmer-push,demande,mcp__github__push_files,,harness,8d72288efb60,c91646cb81a5,push,inconnue
@@ -241,9 +241,9 @@ jour,hook,decision,outil,agent,projet,session,evenement,categorie,reponse
 2026-12-20,barriere-suppression,demande,Bash,,P14,fe4ba147b683,2ff6acbc900a,suppression de fichier,acceptée
 2026-12-20,barriere-suppression,demande,Bash,,P14,fe4ba147b683,5c8633f2e97a,suppression de fichier,acceptée
 2026-12-20,barriere-suppression,demande,Bash,,P14,fe4ba147b683,712a6c093d9f,suppression à cible indéterminée,acceptée
-2026-12-20,barriere-suppression,demande,Bash,,P15,11b3161a028d,c51fce3de57e,suppression à cible indéterminée,acceptée
-2026-12-20,barriere-suppression,demande,Bash,,P15,11b3161a028d,f56a23f641e8,suppression à cible indéterminée,acceptée
 2026-12-20,barriere-suppression,demande,Bash,,harness,8392aaf5df8e,bb29c0907cfb,suppression à cible indéterminée,acceptée
+2026-12-20,barriere-suppression,demande,Bash,,wiki,11b3161a028d,c51fce3de57e,suppression à cible indéterminée,acceptée
+2026-12-20,barriere-suppression,demande,Bash,,wiki,11b3161a028d,f56a23f641e8,suppression à cible indéterminée,acceptée
 2026-12-20,confirmer-push,demande,Bash,,?,052c8e50741c,a29a6cb108cd,push,acceptée
 2026-12-20,confirmer-push,demande,Bash,,?,490c653c5552,1adba57f7e32,push,acceptée
 2026-12-20,confirmer-push,demande,Bash,,?,490c653c5552,25ad6e25a4de,push,acceptée
@@ -256,12 +256,14 @@ jour,hook,decision,outil,agent,projet,session,evenement,categorie,reponse
 2026-12-20,confirmer-push,demande,Bash,,P07,490c653c5552,75c8ba26bcc2,push,acceptée
 2026-12-20,confirmer-push,demande,Bash,,P13,11b5df23b679,280c62a543ca,push,acceptée
 2026-12-20,confirmer-push,demande,Bash,,P14,fe4ba147b683,1e37a189a40a,push,acceptée
-2026-12-20,confirmer-push,demande,Bash,,P15,11b3161a028d,934ffd09febe,push,acceptée
-2026-12-20,confirmer-push,demande,Bash,,P15,11b3161a028d,faf230986515,push,acceptée
-2026-12-20,confirmer-push,demande,Bash,,P15,7f631dab2e74,8d90c2981f4f,push,acceptée
-2026-12-20,confirmer-push,demande,Bash,,P15,98525299ebce,5dd30821ed4f,push,acceptée
-2026-12-20,confirmer-push,demande,Bash,,P15,98525299ebce,da502bd0f0b2,push,acceptée
 2026-12-20,confirmer-push,demande,Bash,,harness,50a3b715b375,2b11570550c2,push,acceptée
+2026-12-20,confirmer-push,demande,Bash,,wiki,11b3161a028d,934ffd09febe,push,acceptée
+2026-12-20,confirmer-push,demande,Bash,,wiki,11b3161a028d,faf230986515,push,acceptée
+2026-12-20,confirmer-push,demande,Bash,,wiki,7f631dab2e74,8d90c2981f4f,push,acceptée
+2026-12-20,confirmer-push,demande,Bash,,wiki,98525299ebce,5dd30821ed4f,push,acceptée
+2026-12-20,confirmer-push,demande,Bash,,wiki,98525299ebce,da502bd0f0b2,push,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,P13,13e2802cbd32,4d925db25198,suppression à cible indéterminée,acceptée
+2026-12-21,barriere-suppression,demande,Bash,,P13,13e2802cbd32,6aaecaaf3246,suppression à cible indéterminée,acceptée
 2026-12-21,barriere-suppression,demande,Bash,,P13,8065e8a84c08,249d1634376b,suppression SQL,acceptée
 2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,42d0b5335b3b,suppression à cible indéterminée,acceptée
 2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,68584237775f,suppression à cible indéterminée,acceptée
@@ -269,7 +271,39 @@ jour,hook,decision,outil,agent,projet,session,evenement,categorie,reponse
 2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,8ba8eb68071f,suppression à cible indéterminée,acceptée
 2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,9a6ef7cd1717,suppression à cible indéterminée,acceptée
 2026-12-21,barriere-suppression,demande,Bash,,harness,b514467de25a,f0794d801cb7,suppression à cible indéterminée,acceptée
+2026-12-21,confirmer-push,demande,Bash,,P13,8065e8a84c08,e99ce03d3aa0,push,acceptée
 2026-12-21,confirmer-push,demande,Bash,,harness,50a3b715b375,588d2a47a966,push,acceptée
 2026-12-21,confirmer-push,demande,Bash,,harness,50a3b715b375,997a33d2f988,push,acceptée
 2026-12-21,confirmer-push,demande,Bash,,harness,b514467de25a,81379ac731f2,push,acceptée
 2026-12-21,protect-secrets,bloque,Bash,,harness,b514467de25a,32b3d29362d0,lecture .env par le shell,
+2026-12-22,barriere-suppression,demande,Bash,,P13,13e2802cbd32,6cc848872472,suppression à cible indéterminée,acceptée
+2026-12-22,confirmer-push,demande,Bash,,harness,af1472728ca9,ed19c09b9c23,hooks git contournés,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,P20,509f5751b785,4ddfb4476ef0,suppression à cible indéterminée,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,P20,509f5751b785,836f70875fb7,suppression à cible indéterminée,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,P20,509f5751b785,880994516b3d,suppression à cible indéterminée,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,P20,509f5751b785,c7f9c31fbb0c,suppression à cible indéterminée,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,P20,509f5751b785,ce3991e70943,suppression à cible indéterminée,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,P20,509f5751b785,f5850321cb3a,suppression à cible indéterminée,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,harness,6c82d0c7ec14,978216aa0e51,suppression de fichier,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,harness,93ca021aeb9a,7a2ba6fe340b,suppression à cible indéterminée,acceptée
+2026-12-23,barriere-suppression,demande,Bash,,harness,af1472728ca9,f56cd466f9f1,suppression à cible indéterminée,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,509f5751b785,c36e0fadf3f2,push,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,6c82d0c7ec14,003d78135d23,push,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,6c82d0c7ec14,612f3c65501f,push,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,6c82d0c7ec14,7690e82f09fa,push,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,6c82d0c7ec14,9161b33c1aef,push,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,6c82d0c7ec14,ceb1db044cc3,push,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,74d6e080cac5,f2b8c47e5edd,push,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,93ca021aeb9a,93fe183ed70d,push,acceptée
+2026-12-23,confirmer-push,demande,Bash,,harness,a767666c0f94,8266d1b84bc7,push,acceptée
+2026-12-23,protect-transcripts,bloque,Glob,evaluateur-jalon,P20,509f5751b785,877bf44dd9fb,transcripts,
+2026-12-24,barriere-suppression,demande,Bash,,?,5f2a7629f584,6f4e3dcba097,suppression à cible indéterminée,inconnue
+2026-12-24,barriere-suppression,demande,Bash,,P13,5f2a7629f584,1d8f55d32483,suppression à cible indéterminée,inconnue
+2026-12-24,barriere-suppression,demande,Bash,,harness,4975a8e3bb89,5f0f5cd61f23,suppression à cible indéterminée,inconnue
+2026-12-24,barriere-suppression,demande,Bash,,harness,4975a8e3bb89,5faeee44d272,suppression à cible indéterminée,inconnue
+2026-12-24,barriere-suppression,demande,Bash,,harness,4975a8e3bb89,ba588af51323,suppression à cible indéterminée,inconnue
+2026-12-24,barriere-suppression,demande,Bash,,harness,4975a8e3bb89,c8f467f2266d,suppression à cible indéterminée,inconnue
+2026-12-24,barriere-suppression,demande,Bash,,harness,4975a8e3bb89,d8bd3c362f8b,suppression à cible indéterminée,inconnue
+2026-12-24,barriere-suppression,demande,Bash,,harness,4975a8e3bb89,f83b40495380,suppression à cible indéterminée,inconnue
+2026-12-24,barriere-suppression,demande,Bash,,harness,4975a8e3bb89,fc9aeff6c0bd,suppression à cible indéterminée,inconnue
+2026-12-24,confirmer-push,demande,Bash,,harness,4975a8e3bb89,94c53163a070,push,inconnue

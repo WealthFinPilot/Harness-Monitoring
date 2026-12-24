@@ -236,7 +236,7 @@ def test_mois_sans_decision(marts_sans_decision):
 
 
 def test_premier_passage_10_sur_20(marts_sans_decision):
-    """Sous l'objectif (feu orange), sans alerte du script : 10 n'est pas sous 10."""
+    """Sous l'objectif (feu orange), sans alerte : 10 n'est pas sous 10."""
     c = carte(marts_sans_decision, "controle", 1)
     assert (c["valeur"], c["couleur"], c["badge"]) == ("10 sur 20", "orange", "Sous l'objectif, sans alerte")
     assert "orange à 10 ou moins et à 19 ou plus" in c["detail"]
@@ -251,10 +251,10 @@ def test_pareto_regroupe_le_reste(marts_sans_decision):
 
 
 def test_premier_passage_8_sur_20(tmp_path):
-    """Rouge, et alerte du script : 8 est sous 10 sur 20 jalons."""
+    """Rouge, et sous le seuil du script : 8 est sous 10 sur 20 jalons."""
     export = copier(CAS, tmp_path / "export")
     revue(export, "2026-12", "premier_passage", valeur=0.4, effectif=20)
     mart = lancer(export, tmp_path)
     c = carte(mart, "controle", 1)
-    assert (c["couleur"], c["badge"]) == ("rouge", "Sous l'objectif, alerte du script")
-    assert titre(mart, "controle")["titre"] == "Sous l'objectif de 75\xa0%, avec alerte du script."
+    assert (c["couleur"], c["badge"]) == ("rouge", "Sous l'objectif, sous le seuil du script")
+    assert titre(mart, "controle")["titre"] == "Sous l'objectif de 75\xa0%, et sous le seuil d'alerte du script."

@@ -222,14 +222,14 @@ titres as (
             when p.k < p.cible * p.n then 'Sous l''objectif de ' || {{ pct('p.cible') }}
             else 'Au-dessus de l''objectif de ' || {{ pct('p.cible') }}
         end || case when p.feu is null then ''
-                    when p.alerte then ', avec alerte du script.'
+                    when p.alerte then ', et sous le seuil d''alerte du script.'
                     when not p.alerte then ', sans alerte du script.'
                     else '.' end,
         c.mois_courant_titre || ' est ' || case when c.mention_partiel <> '' then 'partiel' else 'clos' end
-            || '. Le feu juge l''objectif de l''auteur ; l''alerte du script, plus basse, '
-            || case when p.alerte then 's''est déclenchée.'
-                    when not p.alerte then 'ne s''est pas déclenchée.'
-                    else 'attend ' || p.jalons_premier_passage || ' jalons.' end,
+            || '. Le feu juge l''objectif de l''auteur ; le seuil d''alerte du script, plus bas, '
+            || case when p.alerte then 'est franchi.'
+                    when not p.alerte then 'ne l''est pas.'
+                    else 'se juge à partir de ' || p.jalons_premier_passage || ' jalons.' end,
         'Les pages V3 du site, non évaluées, ne figurent pas sur cette page. Les passages faits sous un '
             || 'ancien nom de projet sont rattachés au contrat qui l''a repris.'
     from c cross join p

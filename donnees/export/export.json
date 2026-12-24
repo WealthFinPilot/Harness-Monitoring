@@ -1,21 +1,32 @@
 {
-  "version_schema": 4,
+  "version_schema": 5,
   "variante": "public",
   "granularite_temps": "jour UTC",
-  "genere_le": "2026-12-21",
-  "sessions": 254,
-  "barrieres": 274,
+  "genere_le": "2026-12-24",
+  "sessions": 278,
+  "barrieres": 308,
   "hooks": 6,
   "barrieres_depuis": "2026-11-26",
-  "evaluations": 75,
-  "contrats": 80,
+  "evaluations": 82,
+  "contrats": 99,
   "periode": [
     "2026-10-17",
-    "2026-12-21"
+    "2026-12-24"
   ],
   "j3_accepte": "2026-12-03",
   "plafond_boucle_pct": 2.0,
-  "changements": 71,
+  "changements": 88,
   "notes": 144,
-  "actif_ecart_max_min": 10
+  "actif_ecart_max_min": 10,
+  "liens": 381,
+  "revue_au": "2026-12-23",
+  "seuils": {
+    "materialite": 0.02,
+    "plafond_outillage": 0.2,
+    "jalons_premier_passage": 20,
+    "reussites_minimum": 10,
+    "demandes_sans_refus": 60,
+    "decisions_max": 3,
+    "jalons_indice_minimum": 5
+  }
 }
