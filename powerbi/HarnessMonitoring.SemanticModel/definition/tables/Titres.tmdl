@@ -1,0 +1,95 @@
+/// Titres, sous-titres et pieds de page composés en dbt : une phrase affichée se change là, jamais dans le rapport.
+table Titres
+	lineageTag: 8d78ee06-213e-5b57-b866-33c4ee1affd8
+
+	/// Titre et sous-titre d'une page (filtrer sur cle).
+	measure 'Image du titre' =
+			VAR corps = "<div style='font-family:Consolas;font-size:34px;font-weight:700;line-height:44px;white-space:nowrap'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Titres[titre] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div style='color:#C2C0B6;margin-top:6px;white-space:nowrap'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Titres[sous_titre] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='84' viewBox='0 0 1832 84'>"
+					& "<foreignObject width='1832' height='84'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:84px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: fe8f830b-ab22-52b3-91b2-18753f8582f8
+		dataCategory: ImageUrl
+
+	/// Note de bas de page : unité, limites de lecture (filtrer sur cle).
+	measure 'Image du pied' =
+			VAR corps = "<div style='white-space:nowrap;color:#9C9A92;font-size:18px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Titres[pied] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='28' viewBox='0 0 1832 28'>"
+					& "<foreignObject width='1832' height='28'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:28px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 45cea468-b9eb-5988-b9a1-a7f387db37fb
+		dataCategory: ImageUrl
+
+	/// Titre d'un bloc de page (filtrer sur cle).
+	measure 'Image du titre de bloc' =
+			VAR corps = "<div style='white-space:nowrap;font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Titres[titre] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='860' height='30' viewBox='0 0 860 30'>"
+					& "<foreignObject width='860' height='30'><div xmlns='http://www.w3.org/1999/xhtml' style='width:860px;height:30px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 9bbe325f-171a-5fcd-9828-45e5d33d67c8
+		dataCategory: ImageUrl
+
+	/// Phrase de lecture d'un graphique (filtrer sur cle).
+	measure 'Image du sous-titre' =
+			VAR corps = "<div style='white-space:nowrap;color:#C2C0B6'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Titres[sous_titre] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1784' height='30' viewBox='0 0 1784 30'>"
+					& "<foreignObject width='1784' height='30'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1784px;height:30px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: d57ca341-fb4a-5326-aae1-b8602f549c4f
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement des images de texte : ce qu'elles écrivent, pour un lecteur d'écran.
+	measure 'Texte du bloc' =
+			CONCATENATEX ( { SELECTEDVALUE ( Titres[titre] ), SELECTEDVALUE ( Titres[sous_titre] ), SELECTEDVALUE ( Titres[pied] ) }, [Value], " " )
+		displayFolder: Textes
+		lineageTag: 8c6ac172-cdc0-524d-8e3c-e36d01ae1b75
+
+	column cle
+		dataType: string
+		isHidden
+		lineageTag: b8268b34-54dc-5de3-a82d-2b0c70f2628e
+		summarizeBy: none
+		sourceColumn: cle
+
+	column titre
+		dataType: string
+		isHidden
+		lineageTag: 88731786-5a0e-5ebf-acdf-c3a16fd5e790
+		summarizeBy: none
+		sourceColumn: titre
+
+	column sous_titre
+		dataType: string
+		isHidden
+		lineageTag: b0736dc2-7710-5299-85c6-c47656311ac1
+		summarizeBy: none
+		sourceColumn: sous_titre
+
+	column pied
+		dataType: string
+		isHidden
+		lineageTag: a81d23fb-8e23-58df-9bc4-9b66d3284e04
+		summarizeBy: none
+		sourceColumn: pied
+
+	partition fait_titres = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_titres.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"cle", "titre", "sous_titre", "pied"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"cle", type text}, {"titre", type text}, {"sous_titre", type text}, {"pied", type text}})
+				in
+				    Types

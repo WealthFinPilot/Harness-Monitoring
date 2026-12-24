@@ -1,0 +1,71 @@
+/// Coût d'un projet par mois et sa part du mois.
+table 'Projet par mois'
+	lineageTag: 8c3159b6-92a7-5ea9-9c16-d4a1b095f90e
+
+	/// Coût du projet extrait sur les trois derniers mois mesurés, et sa part du mois.
+	measure 'Image des mois du projet' =
+			VAR corps = "<div style='display:grid;gap:18px;height:100%;grid-template-columns:repeat(3,1fr)'>"
+				& IF ( HASONEVALUE ( Projet[Nom affiché] ), CONCATENATEX ( TOPN ( 3, 'Projet par mois', 'Projet par mois'[mois], DESC ),
+					"<div style='background:#262624;box-sizing:border-box;padding:20px 24px'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Projet par mois'[mois_libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+						& "</div><div style='font-size:44px;font-weight:600;line-height:54px;margin-top:12px'>" & 'Projet par mois'[usd_texte]
+						& "</div><div style='color:#C2C0B6'>" & 'Projet par mois'[detail_texte] & "</div></div>", "", 'Projet par mois'[mois], ASC ) )
+				& "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='162' viewBox='0 0 1832 162'>"
+					& "<foreignObject width='1832' height='162'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:162px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: c3129bfc-5ee8-5924-aba7-9f3ea3927977
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement des cartes de la page Détail.
+	measure 'Texte des mois du projet' =
+			IF ( HASONEVALUE ( Projet[Nom affiché] ), CONCATENATEX ( 'Projet par mois', 'Projet par mois'[mois_libelle] & " : " & 'Projet par mois'[usd_texte] & ", " & 'Projet par mois'[detail_texte], " ; ", 'Projet par mois'[mois], ASC ), "Aucun projet choisi" )
+		displayFolder: Textes
+		lineageTag: 8099c1e4-ccb9-59ce-bd94-cd3e16737330
+
+	column projet_actuel
+		dataType: string
+		isHidden
+		lineageTag: 353efcd5-f3d7-5c66-87b9-a5182748198e
+		summarizeBy: none
+		sourceColumn: projet_actuel
+
+	column mois
+		dataType: string
+		isHidden
+		lineageTag: 948012eb-a6da-5d0d-9282-e8f305be21d8
+		summarizeBy: none
+		sourceColumn: mois
+
+	column mois_libelle
+		dataType: string
+		isHidden
+		lineageTag: 21956433-566c-5c52-985a-59be60bce1ea
+		summarizeBy: none
+		sourceColumn: mois_libelle
+
+	column usd_texte
+		dataType: string
+		isHidden
+		lineageTag: 0edb6afa-f695-5d07-9d46-6e35aac0f4ca
+		summarizeBy: none
+		sourceColumn: usd_texte
+
+	column detail_texte
+		dataType: string
+		isHidden
+		lineageTag: 360e3f33-fb5f-5e8a-bad2-d5b664855874
+		summarizeBy: none
+		sourceColumn: detail_texte
+
+	partition fait_projet_mois = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_projet_mois.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"projet_actuel", "mois", "mois_libelle", "usd_texte", "detail_texte"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"projet_actuel", type text}, {"mois", type text}, {"mois_libelle", type text}, {"usd_texte", type text}, {"detail_texte", type text}})
+				in
+				    Types

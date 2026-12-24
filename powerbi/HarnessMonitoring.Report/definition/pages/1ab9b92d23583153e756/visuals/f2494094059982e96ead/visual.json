@@ -2,34 +2,45 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "f2494094059982e96ead",
   "position": {
-    "x": 1560,
-    "y": 5,
-    "z": 500,
-    "height": 40,
-    "width": 344,
-    "tabOrder": 500
+    "x": 976,
+    "y": 24,
+    "z": 300,
+    "height": 26,
+    "width": 900,
+    "tabOrder": 300
   },
   "visual": {
-    "visualType": "textbox",
+    "visualType": "image",
     "objects": {
-      "general": [
+      "image": [
         {
           "properties": {
-            "paragraphs": [
-              {
-                "textRuns": [
-                  {
-                    "value": "projet personnel, non affilié à Anthropic",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "14px",
-                      "color": "#87867F"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
+            "sourceType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'imageData'"
+                }
               }
-            ]
+            },
+            "sourceField": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Repère"
+                    }
+                  },
+                  "Property": "Image de la mention"
+                }
+              }
+            },
+            "fit": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fit'"
+                }
+              }
+            }
           }
         }
       ]
@@ -113,8 +124,13 @@
           "properties": {
             "altText": {
               "expr": {
-                "Literal": {
-                  "Value": "'Mention de non-affiliation'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Repère"
+                    }
+                  },
+                  "Property": "Texte de la mention"
                 }
               }
             }

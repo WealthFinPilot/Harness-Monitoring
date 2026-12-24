@@ -1,0 +1,111 @@
+/// Dépense par semaine ISO close et par poste ; dans_vues écarte les semaines hors comparaison.
+table 'Dépense par semaine'
+	lineageTag: 81c51645-5678-5bdd-919b-b6d65fc5749b
+
+	/// Dépense de la semaine, au tarif de l'API.
+	measure Dépense =
+			SUM ( 'Dépense par semaine'[usd] )
+		formatString: #,0" $"
+		displayFolder: Mesures
+		lineageTag: ea6f01ba-e196-548d-8981-ab9ca0c37427
+
+	/// Dépense cumulée depuis le début de la mesure, semaines closes.
+	measure 'Dépense cumulée' =
+			SUM ( 'Dépense par semaine'[usd_cumule] )
+		formatString: #,0" $"
+		displayFolder: Mesures
+		lineageTag: 843203ce-3c48-54d5-8abc-63a6e910a672
+
+	/// Légende des aires : cumul de chaque poste à la dernière semaine close, et leur total.
+	measure 'Image de la légende du cumul' =
+			VAR fin = MAX ( 'Dépense par semaine'[debut_semaine] )
+			VAR derniere = FILTER ( 'Dépense par semaine', 'Dépense par semaine'[debut_semaine] = fin )
+			VAR corps = CONCATENATEX ( derniere, "<div style='line-height:34px;white-space:nowrap'><span style='display:inline-block;width:13px;height:13px;margin-right:9px;background:"
+					& SWITCH ( 'Dépense par semaine'[poste_code], "jalons", "#5B9AD9", "outillage", "#D97757", "#73726C" ) & "'></span>" & FORMAT ( 'Dépense par semaine'[usd_cumule], "#,0", "fr-FR" ) & UNICHAR ( 160 ) & "$" & " · " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Dépense par semaine'[Poste], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>", "", 'Dépense par semaine'[ordre_poste], DESC )
+				& "<div style='color:#C2C0B6;margin-top:6px'>Semaines closes : " & FORMAT ( SUMX ( derniere, 'Dépense par semaine'[usd_cumule] ), "#,0", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='330' height='150' viewBox='0 0 330 150'>"
+					& "<foreignObject width='330' height='150'><div xmlns='http://www.w3.org/1999/xhtml' style='width:330px;height:150px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 57baa5f2-ada2-52d6-a06a-dcb5a7072d41
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement de la légende des aires.
+	measure 'Texte de la légende du cumul' =
+			VAR fin = MAX ( 'Dépense par semaine'[debut_semaine] )
+			RETURN CONCATENATEX ( FILTER ( 'Dépense par semaine', 'Dépense par semaine'[debut_semaine] = fin ), 'Dépense par semaine'[Poste] & " : " & FORMAT ( 'Dépense par semaine'[usd_cumule], "#,0", "fr-FR" ) & UNICHAR ( 160 ) & "$", " ; ", 'Dépense par semaine'[ordre_poste], ASC )
+		displayFolder: Textes
+		lineageTag: 6b9237e3-56b2-56ee-b93e-0657c412e2ed
+
+	/// Semaine ISO, forme courte.
+	column Semaine
+		dataType: string
+		lineageTag: 6c3f457d-1c10-509c-8455-f6963707443c
+		summarizeBy: none
+		sourceColumn: semaine_courte
+		sortByColumn: debut_semaine
+
+	/// Poste de dépense.
+	column Poste
+		dataType: string
+		lineageTag: 64b80cfe-ed2e-5522-b483-9707109c31f4
+		summarizeBy: none
+		sourceColumn: poste_libelle
+		sortByColumn: ordre_poste
+
+	column debut_semaine
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 21c50e01-6eff-5966-8cb8-fb702da04ed9
+		summarizeBy: none
+		sourceColumn: debut_semaine
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column poste_code
+		dataType: string
+		isHidden
+		lineageTag: 2b33a4c5-ab3f-5c2c-88b2-6be3e21424c0
+		summarizeBy: none
+		sourceColumn: poste
+
+	column ordre_poste
+		dataType: int64
+		isHidden
+		lineageTag: 61e2a19b-f2fe-5a24-9d78-259474d784c6
+		summarizeBy: none
+		sourceColumn: ordre_poste
+
+	column usd
+		dataType: double
+		isHidden
+		lineageTag: 8a4e42b4-d2d9-5eff-9869-5ac92bef3c88
+		summarizeBy: none
+		sourceColumn: usd
+
+	column usd_cumule
+		dataType: double
+		isHidden
+		lineageTag: 3e674d7c-b2dc-57e9-8f51-95a5e1eb7a5a
+		summarizeBy: none
+		sourceColumn: usd_cumule
+
+	column dans_vues
+		dataType: boolean
+		isHidden
+		lineageTag: a94f1b78-3598-50ee-93db-0d34cbf205fb
+		summarizeBy: none
+		sourceColumn: dans_vues
+
+	partition fait_semaine_poste = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_semaine_poste.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"semaine_courte", "poste_libelle", "debut_semaine", "poste", "ordre_poste", "usd", "usd_cumule", "dans_vues"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"semaine_courte", type text}, {"poste_libelle", type text}, {"debut_semaine", type date}, {"poste", type text}, {"ordre_poste", Int64.Type}, {"usd", type number}, {"usd_cumule", type number}, {"dans_vues", type logical}})
+				in
+				    Types

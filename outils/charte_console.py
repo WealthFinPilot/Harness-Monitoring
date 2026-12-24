@@ -1,14 +1,12 @@
-"""Charte « console » du rapport (jalon 4) et briques PBIR partagées par les générateurs de pages.
+"""Charte « console » du rapport (jalon 7) et briques PBIR partagées par les générateurs.
 
-La maquette validée (artifact privé « Maquette — Synthèse de pilotage du harness ») fait foi :
-fenêtre de console en thème sombre aux couleurs d'Anthropic, barre aux trois points avec la
-mention « projet personnel, non affilié à Anthropic », robot du terminal de Claude Code devant le
-titre de page. Les seuls signaux colorés sont les feux ; le Clay est réservé au robot, aux liens
-et aux données.
+La maquette validée (jalons/maquettes/iteration-7, hors dépôt) fait foi : fenêtre de console en
+thème sombre, barre aux trois points avec la date d'arrêt des données et la mention « projet
+personnel, non affilié à Anthropic », onglets de page, cartes à angles droits. Le vert, l'orange et
+le rouge sont réservés aux états ; l'argile à l'onglet actif, aux boutons et à l'outillage.
 
-Ce module ne contient aucune donnée : les nombres et les phrases viennent des mesures du modèle
-(elles-mêmes lues dans les marts). Les textes écrits ici sont des libellés sans chiffre, hors dates
-de règle listées dans outils/controle_rapport.py.
+Ce module ne contient aucune donnée : les nombres et les phrases viennent des mesures du modèle,
+elles-mêmes lues dans les marts.
 
 Pourquoi un générateur : la géométrie et les couleurs vivent à un seul endroit ; une retouche se
 fait ici puis se régénère, au lieu de corriger des dizaines de visual.json à la main. Les
@@ -24,19 +22,29 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[1]
 RAPPORT = RACINE / "powerbi" / "HarnessMonitoring.Report"
 PAGES = RAPPORT / "definition" / "pages"
+SIGNETS = RAPPORT / "definition" / "bookmarks"
 RESSOURCES = RAPPORT / "StaticResources" / "RegisteredResources"
-SCHEMA_VISUEL = ("https://developer.microsoft.com/json-schemas/fabric/item/report/definition/"
-                 "visualContainer/2.9.0/schema.json")
-SCHEMA_PAGE = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json"
+SCHEMAS = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/"
+SCHEMA_VISUEL = SCHEMAS + "visualContainer/2.9.0/schema.json"
+SCHEMA_PAGE = SCHEMAS + "page/2.1.0/schema.json"
 LARGEUR, HAUTEUR = 1920, 1080
 
-# ── Couleurs (Anthropic, gris chauds) ─────────────────────────────────────────────────────────
-SLATE, IVORY, BLANC = "#141413", "#FAF9F5", "#FFFFFF"
-GRIS_1, GRIS_2, GRIS_3 = "#1F1E1D", "#262624", "#30302E"  # fonds : fenêtre, carte, boîte d'icône
-TRAIT, GRIS_MOYEN, GRIS_TEXTE, GRIS_CLAIR = "#3D3D3A", "#87867F", "#9C9A92", "#C2C0B6"
-CLAY, SKY, OAT = "#D97757", "#5B9AD9", "#E3DACC"  # séries validées sur fond sombre (skill dataviz)
-POINTS = ("#FF5F57", "#FEBC2E", "#28C840")  # les trois points de la barre de console
+# ── Couleurs (gris chauds, séries lisibles sur fond sombre) ───────────────────────────────────
+FOND, CARTE, SURVOL = "#1F1E1D", "#262624", "#30302E"
+TEXTE, SECONDAIRE, DISCRET, TRAIT = "#FAF9F5", "#C2C0B6", "#9C9A92", "#3D3D3A"
+CIEL, ARGILE, VIOLET, GRIS, NEUTRE = "#5B9AD9", "#D97757", "#9B7FD1", "#87867F", "#73726C"
+ENCRE = "#141413"  # étiquette posée sur une barre claire
 POLICE, POLICE_CONSOLE = "Segoe UI", "Consolas"
+
+# ── Taille des images calculées, en pixels ────────────────────────────────────────────────────
+# Une mesure image dessine à ces dimensions et le visuel les reprend : l'échelle reste de 1.
+# Pour les cartes, le troisième nombre est le nombre de colonnes.
+IMAGES = {
+    "titre": (1832, 84), "pied": (1832, 28), "titre_bloc": (860, 30), "sous_titre": (1784, 30), "mention": (900, 26),
+    "cartes_synthese": (907, 452, 2), "cartes_vue": (1832, 231, 4), "cartes_controle": (1832, 259, 4),
+    "cout_critere": (907, 343), "decisions": (907, 813), "conduite": (1832, 244), "demandes": (1832, 254),
+    "blocages": (1832, 302), "mois_projet": (1832, 162), "legende_cumul": (330, 150),
+}
 
 # ── Identifiants des pages (stables : les liens et les extractions les visent) ─────────────────
 PAGE_SYNTHESE = "a1f0c3e5b7d9f1a3c5e7"
@@ -45,7 +53,11 @@ PAGE_CONSOMMATION = "6583580f525f4dbbb8e0"
 PAGE_CONTROLE = "ca8bcb3cd52c02583523"
 PAGE_BARRIERES = "1ab9b92d23583153e756"
 PAGE_DETAIL = "d7e9f1a3c5b7d9e1f3a5"
-ORDRE_PAGES = [PAGE_SYNTHESE, PAGE_VUE, PAGE_CONSOMMATION, PAGE_CONTROLE, PAGE_BARRIERES, PAGE_DETAIL]
+# Page, nom affiché, largeur de l'onglet au repos puis actif (le gras élargit le texte).
+ONGLETS = [(PAGE_SYNTHESE, "Synthèse", 79, 84), (PAGE_VUE, "Vue d'ensemble", 141, 149),
+           (PAGE_CONSOMMATION, "Consommation", 135, 143), (PAGE_CONTROLE, "Contrôle", 76, 81),
+           (PAGE_BARRIERES, "Barrières", 77, 84), (PAGE_DETAIL, "Détail", 50, 55)]
+ORDRE_PAGES = [o[0] for o in ONGLETS]
 
 
 # ── Expressions PBIR ──────────────────────────────────────────────────────────────────────────
@@ -62,6 +74,11 @@ def texte(valeur: str) -> dict:
 def couleur(hexa: str) -> dict:
     """Remplissage uni en hexadécimal littéral."""
     return {"solid": {"color": lit(f"'{hexa}'")}}
+
+
+def valeur_mesure(table: str, nom: str) -> dict:
+    """Propriété dont la valeur est rendue par une mesure."""
+    return {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": table}}, "Property": nom}}}
 
 
 def couleur_mesure(table: str, nom: str) -> dict:
@@ -100,15 +117,17 @@ def filtre_egal(nom: str, table: str, col: str, valeur: str) -> dict:
 
 
 # ── Habillage du conteneur ────────────────────────────────────────────────────────────────────
-def conteneur(texte_alt: str, fond: str | dict | None = None, titre: str | None = None,
+def conteneur(texte_alt: str | tuple[str, str], fond: str | dict | None = None, titre: str | None = None,
               infobulle: str | None = None, marge: int = 0) -> dict:
-    """Conteneur sans bordure ni en-tête ; fond transparent, uni ou piloté par une mesure."""
+    """Conteneur sans bordure ni en-tête ; fond transparent, uni ou piloté par une mesure.
+
+    texte_alt : un libellé, ou (table, mesure) quand le visuel est une image de texte."""
     vco: dict = {
         "border": [{"properties": {"show": lit("false")}}],
         "subTitle": [{"properties": {"show": lit("false")}}],
         "visualHeader": [{"properties": {"show": lit("false")}}],
         "padding": [{"properties": {k: lit(f"{marge}D") for k in ("top", "bottom", "left", "right")}}],
-        "general": [{"properties": {"altText": texte(texte_alt)}}],
+        "general": [{"properties": {"altText": texte(texte_alt) if isinstance(texte_alt, str) else valeur_mesure(*texte_alt)}}],
         "dropShadow": [{"properties": {"show": lit("false")}}],
     }
     if fond is None:
@@ -118,7 +137,7 @@ def conteneur(texte_alt: str, fond: str | dict | None = None, titre: str | None 
                                              "color": couleur(fond) if isinstance(fond, str) else fond}}]
     if titre:
         vco["title"] = [{"properties": {"show": lit("true"), "text": texte(titre), "fontSize": lit("13D"),
-                                        "fontColor": couleur(GRIS_CLAIR), "fontFamily": texte(POLICE)}}]
+                                        "fontColor": couleur(SECONDAIRE), "fontFamily": texte(POLICE)}}]
     else:
         vco["title"] = [{"properties": {"show": lit("false")}}]
     if infobulle:
@@ -137,42 +156,14 @@ def image_mesure(table: str, nom: str, texte_alt: str, ajustement: str = "Fit", 
             "vco": conteneur(texte_alt), **reste}
 
 
-def carte_texte(table: str, nom: str, texte_alt: str, taille: float, couleur_texte: str = IVORY,
-                gras: bool = False, police: str = POLICE, alignement: str = "left",
-                fond: str | dict | None = None, marge: int = 0, **reste) -> dict:
-    """Texte d'une mesure, à retour à la ligne : carte sans étiquette ni cadre, alignée à gauche."""
-    defaut = {"id": "default"}
-    return {"visualType": "cardVisual",
-            "query": {"queryState": {"Data": {"projections": [mesure(table, nom)]}}},
-            "objects": {
-                "value": [{"properties": {"fontSize": lit(f"{taille}D"), "fontColor": couleur(couleur_texte),
-                                          "bold": lit("true" if gras else "false"), "fontFamily": texte(police),
-                                          "horizontalAlignment": texte(alignement), "textWrap": lit("true")},
-                           "selector": defaut}],
-                "label": [{"properties": {"show": lit("false")}, "selector": defaut}],
-                "outline": [{"properties": {"show": lit("false")}, "selector": defaut}],
-                # Desktop ignore show=false sur le fond de la carte : seule la transparence l'efface
-                # (vérifié par une couleur témoin le 2026-12-05).
-                "fillCustom": [{"properties": {"show": lit("true"), "transparency": lit("100D")},
-                                "selector": defaut}],
-                # Marge interne de la carte (~12 px par côté par défaut) : c'est elle qui tronquait
-                # les textes par « … » avant le retour à la ligne.
-                "padding": [{"properties": {"paddingSelection": texte("Custom"), "topMargin": lit("0L"),
-                                            "bottomMargin": lit("0L"), "leftMargin": lit("0L"),
-                                            "rightMargin": lit("0L")},
-                             "selector": defaut}],
-                # Sans fond ni marge propres à la carte : le texte occupe tout le visuel, le fond
-                # éventuel est celui du conteneur (VCO).
-                "layout": [{"properties": {"paddingUniform": lit("0L"), "alignment": texte("top"),
-                                           "backgroundShow": lit("false"), "cellPadding": lit("0L"),
-                                           "leftOuterMargin": lit("0L"), "rightOuterMargin": lit("0L"),
-                                           "topOuterMargin": lit("0L"), "bottomOuterMargin": lit("0L")},
-                            "selector": defaut}],
-                "cardCalloutArea": [{"properties": {"paddingUniform": lit("0L"),
-                                                    "backgroundTransparency": lit("100D")},
-                                     "selector": defaut}],
-            },
-            "vco": conteneur(texte_alt, fond=fond, marge=marge), **reste}
+def forme(remplissage: str, texte_alt: str, **reste) -> dict:
+    """Rectangle plein à angles droits : fond d'un panneau, soulignement de l'onglet actif."""
+    return {"visualType": "shape",
+            "objects": {"shape": [{"properties": {"tileShape": lit("'rectangle'")}}],
+                        "fill": [{"properties": {"show": lit("true"), "fillColor": couleur(remplissage),
+                                                 "transparency": lit("0D")}, "selector": {"id": "default"}}],
+                        "outline": [{"properties": {"show": lit("false")}}]},
+            "vco": conteneur(texte_alt), **reste}
 
 
 def zone_texte(lignes: list[tuple[str, float, str, bool, str]], texte_alt: str, **reste) -> dict:
@@ -184,54 +175,29 @@ def zone_texte(lignes: list[tuple[str, float, str, bool, str]], texte_alt: str, 
             "vco": conteneur(texte_alt), **reste}
 
 
-def forme(remplissage: str, texte_alt: str, arrondi: int = 0, **reste) -> dict:
-    """Rectangle plein (fonds, filets)."""
-    return {"visualType": "shape",
-            "objects": {"shape": [{"properties": {"tileShape": lit("'rectangleRounded'" if arrondi else "'rectangle'"),
-                                                  **({"roundEdge": lit(f"{arrondi}L")} if arrondi else {})}}],
-                        "fill": [{"properties": {"show": lit("true"), "fillColor": couleur(remplissage),
-                                                 "transparency": lit("0D")}, "selector": {"id": "default"}}],
-                        "outline": [{"properties": {"show": lit("false")}}]},
-            "vco": conteneur(texte_alt), **reste}
+def bouton(libelle: str, texte_alt: str, lien: dict | None = None, taille: float = 15, couleur_texte: str = SECONDAIRE,
+           gras: bool = False, contour: str | None = None, alignement: str = "left", **reste) -> dict:
+    """Bouton texte. lien = propriétés de visualLink (page, signet ou extraction) ; None = sans action.
 
-
-def bouton(libelle: str, texte_alt: str, cible: str | None = None, action: str = "PageNavigation",
-           taille: float = 12, couleur_texte: str = CLAY, fond: str | None = None,
-           icone: str | None = None, alignement: str = "left", infobulle: str | None = None,
-           marge_gauche: int = 0, **reste) -> dict:
-    """Bouton de navigation (PageNavigation, Back, Drillthrough) ou bouton d'information.
-
-    Avec « infobulle » : bouton de navigation sans destination, donc inactif ; son info-bulle
-    d'état inactif porte le texte (règles de lecture « ⓘ »). Le style de l'état inactif recopie
-    celui de l'état par défaut, sinon Desktop le grise."""
-    etats = [{"id": "default"}] + ([{"id": "disabled"}] if infobulle else [])
+    L'état « disabled » recopie l'état par défaut, sinon Desktop grise le texte."""
+    etats = [{"id": e} for e in ("default", "disabled")]
     style = {"text": texte(libelle), "fontSize": lit(f"{taille}D"), "fontColor": couleur(couleur_texte),
-             "fontFamily": texte(POLICE), "bold": lit("true"),
-             "horizontalAlignment": texte(alignement), "leftMargin": lit(f"{marge_gauche}L")}
+             "fontFamily": texte(POLICE), "bold": lit("true" if gras else "false"),
+             "horizontalAlignment": texte(alignement), "verticalAlignment": texte("middle"),
+             **{f"{cote}Margin": lit("0L") for cote in ("left", "right", "top", "bottom")}}
     objets = {
-        "text": [{"properties": {"show": lit("true")}}] + [{"properties": style, "selector": e} for e in etats],
-        "icon": [{"properties": {"show": lit("true" if icone else "false")}}],
-        "fill": [{"properties": {"show": lit("true" if fond else "false")}}],
-        "outline": [{"properties": {"show": lit("false")}}],
+        "text": [{"properties": {"show": lit("true")}}] + [{"properties": style, "selector": e} for e in etats]
+                + ([{"properties": {"fontColor": couleur(TEXTE)}, "selector": {"id": "hover"}}] if lien else []),
+        "icon": [{"properties": {"show": lit("false")}}],
+        "fill": [{"properties": {"show": lit("false")}}],
+        "outline": [{"properties": {"show": lit("true" if contour else "false")}}],
+        "shape": [{"properties": {"tileShape": texte("rectangle"), "roundEdge": lit("0L")}, "selector": {"id": "default"}}],
     }
-    if icone:
-        objets["icon"].append({"properties": {"shapeType": texte(icone), "lineColor": couleur(couleur_texte),
-                                              "placement": texte("left")}, "selector": etats[0]})
-    if fond:
-        objets["fill"] += [{"properties": {"fillColor": couleur(fond), "transparency": lit("0D")}, "selector": e}
-                           for e in etats]
-        objets["shape"] = [{"properties": {"tileShape": lit("'rectangleRounded'"), "roundEdge": lit("8L")}}]
+    if contour:
+        objets["outline"] += [{"properties": {"lineColor": couleur(contour), "weight": lit("1D"), "transparency": lit("0D")},
+                               "selector": e} for e in etats]
     vco = conteneur(texte_alt)
-    lien = {"show": lit("true"), "type": texte(action)}
-    if cible and action == "PageNavigation":
-        lien["navigationSection"] = texte(cible)
-    if cible and action == "Drillthrough":
-        lien["drillthroughSection"] = texte(cible)
-    if infobulle:
-        lien = {"show": lit("true"), "type": texte("PageNavigation"), "disabledTooltip": texte(infobulle)}
-    if action == "None":
-        lien = {"show": lit("false")}
-    vco["visualLink"] = [{"properties": lien}]
+    vco["visualLink"] = [{"properties": {"show": lit("true"), **lien} if lien else {"show": lit("false")}}]
     return {"visualType": "actionButton", "objects": objets, "vco": vco, **reste}
 
 
@@ -248,109 +214,111 @@ def couleur_serie(table: str, col: str, valeur: str, hexa: str) -> dict:
                 "Right": {"Literal": {"Value": "'" + valeur.replace("'", "''") + "'"}}}}}]}}
 
 
-def graphique(type_visuel: str, roles: dict[str, list[dict]], texte_alt: str, tri: tuple[dict, str] | None = None,
-              legende: bool = False, axe_valeurs: bool = False, etiquettes: bool = True,
+def graphique(type_visuel: str, roles: dict[str, list[dict]], texte_alt: str, tri: list[tuple[dict, str]] = (),
               objets: dict | None = None, **reste) -> dict:
-    """Graphique natif en thème sombre : axes discrets, étiquettes de données claires, sans
-    quadrillage. roles = {"Category": [colonne(...)], "Y": [mesure(...)], "Series": [...]}."""
+    """Graphique natif en thème sombre. roles = {"Category": [colonne(...)], "Y": [mesure(...)], "Series": [...]} ;
+    objets complète ou remplace, propriété par propriété, l'habillage commun."""
     query: dict = {"queryState": {role: {"projections": p} for role, p in roles.items()}}
     if tri:
-        query["sortDefinition"] = {"sort": [{"field": tri[0]["field"], "direction": tri[1]}], "isDefaultSort": True}
+        query["sortDefinition"] = {"sort": [{"field": champ["field"], "direction": sens} for champ, sens in tri], "isDefaultSort": False}
+    axe = {"labelColor": couleur(SECONDAIRE), "fontSize": lit("12D"), "fontFamily": texte(POLICE), "showAxisTitle": lit("false")}
     o = {
-        "categoryAxis": [{"properties": {"labelColor": couleur(GRIS_CLAIR), "fontSize": lit("12D"),
-                                         "fontFamily": texte(POLICE), "showAxisTitle": lit("false"),
-                                         "gridlineShow": lit("false")}}],
-        "valueAxis": [{"properties": {"show": lit("true" if axe_valeurs else "false"), "labelColor": couleur(GRIS_TEXTE),
-                                      "fontSize": lit("11D"), "showAxisTitle": lit("false"),
-                                      "gridlineShow": lit("false")}}],
-        "labels": [{"properties": {"show": lit("true" if etiquettes else "false"), "color": couleur(IVORY),
-                                   "fontSize": lit("12D"), "fontFamily": texte(POLICE)}}],
-        "legend": [{"properties": {"show": lit("true" if legende else "false"), "position": texte("Top"),
-                                   "showTitle": lit("false"), "labelColor": couleur(GRIS_CLAIR),
-                                   "fontSize": lit("12D"), "fontFamily": texte(POLICE)}}],
+        "categoryAxis": {"show": lit("true"), **axe, "gridlineShow": lit("false")},
+        "valueAxis": {"show": lit("true"), **axe, "gridlineShow": lit("true"), "gridlineColor": couleur(TRAIT),
+                      "gridlineStyle": texte("solid"), "gridlineThickness": lit("1D")},
+        "labels": {"show": lit("true"), "color": couleur(TEXTE), "fontSize": lit("12D"), "fontFamily": texte(POLICE)},
+        "legend": {"show": lit("false")},
+        # Sans quoi Desktop réduit les textes selon la taille du visuel, au mépris de fontSize.
+        "general": {"responsive": lit("false")},
     }
-    o.update(objets or {})
-    return {"visualType": type_visuel, "query": query, "objects": o, "vco": conteneur(texte_alt), **reste}
+    finis = {nom: [{"properties": p}] for nom, p in o.items()}
+    for nom, valeur in (objets or {}).items():
+        if isinstance(valeur, dict):
+            finis[nom] = [{"properties": {**o.get(nom, {}), **valeur}}]
+        else:
+            finis[nom] = finis.get(nom, []) + valeur
+    return {"visualType": type_visuel, "query": query, "objects": finis, "vco": conteneur(texte_alt), **reste}
 
 
-def segment(table: str, col: str, valeur: str, texte_alt: str, **reste) -> dict:
-    """Segment en boutons horizontaux, une seule valeur sélectionnée à la fois (valeur imposée à
-    l'ouverture)."""
-    filtre = {"filter": {"Version": 2, "From": [{"Name": "s", "Entity": table, "Type": 0}],
-                         "Where": [{"Condition": {"In": {
-                             "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": col}}],
-                             "Values": [[{"Literal": {"Value": "'" + valeur + "'"}}]]}}}]}}
-    return {"visualType": "slicer",
-            "query": {"queryState": {"Values": {"projections": [colonne(table, col)]}}},
+def legende(position: str = "TopRight", taille: float = 15) -> dict:
+    return {"show": lit("true"), "position": texte(position), "showTitle": lit("false"), "labelColor": couleur(SECONDAIRE),
+            "fontSize": lit(f"{taille}D"), "fontFamily": texte(POLICE)}
+
+
+def tableau(colonnes: list[tuple[dict, str, int, bool]], texte_alt: str, tri: list[tuple[dict, str]], marge_ligne: int = 7,
+            **reste) -> dict:
+    """Tableau natif sombre, sans total. colonnes = [(champ, en-tête, largeur en px, aligné à droite)]."""
+    champs = [{**c, "displayName": nom} for c, nom, _, _ in colonnes]
+    police = {"fontFamily": texte(POLICE)}
+    vco = conteneur(texte_alt)
+    vco["stylePreset"] = [{"properties": {"name": texte("None")}}]
+    return {"visualType": "tableEx",
+            "query": {"queryState": {"Values": {"projections": champs}},
+                      "sortDefinition": {"sort": [{"field": c["field"], "direction": sens} for c, sens in tri], "isDefaultSort": False}},
             "objects": {
-                "data": [{"properties": {"mode": texte("Basic")}}],
-                "selection": [{"properties": {"singleSelect": lit("true"), "strictSingleSelect": lit("true"),
-                                              "selectAllCheckboxEnabled": lit("false")}}],
-                "header": [{"properties": {"show": lit("false")}}],
-                "items": [{"properties": {"fontColor": couleur(IVORY), "background": couleur(GRIS_3),
-                                          "textSize": lit("12D"), "fontFamily": texte(POLICE)}}],
-                # Orientation 1 = tuiles horizontales (boutons côte à côte).
-                "general": [{"properties": {"filter": filtre, "orientation": lit("1D")}}],
+                "grid": [{"properties": {"gridVertical": lit("false"), "gridHorizontal": lit("true"), "gridHorizontalColor": couleur(TRAIT),
+                                         "gridHorizontalWeight": lit("1D"), "rowPadding": lit(f"{marge_ligne}D"),
+                                         "outlineColor": couleur(TRAIT)}}],
+                "values": [{"properties": {"fontColorPrimary": couleur(TEXTE), "fontColorSecondary": couleur(TEXTE),
+                                           "backColorPrimary": couleur(CARTE), "backColorSecondary": couleur(CARTE),
+                                           "fontSize": lit("15D"), **police}}],
+                "columnHeaders": [{"properties": {"fontColor": couleur(DISCRET), "backColor": couleur(CARTE), "fontSize": lit("12.75D"),
+                                                  "bold": lit("false"), "autoSizeColumnWidth": lit("false"), "wordWrap": lit("false"), **police}}],
+                "total": [{"properties": {"totals": lit("false")}}],
+                "columnWidth": [{"properties": {"value": lit(f"{largeur}D")}, "selector": {"metadata": c["queryRef"]}}
+                                for c, _, largeur, _ in colonnes],
+                "columnFormatting": [{"properties": {"alignment": texte("Right" if droite else "Left"), "styleHeader": lit("true")},
+                                      "selector": {"metadata": c["queryRef"]}} for c, _, _, droite in colonnes],
             },
-            "vco": conteneur(texte_alt), **reste}
+            "vco": vco, **reste}
 
 
-def filtre_premiers(table: str, col: str, table_mesure: str, nom_mesure: str, n: int) -> dict:
-    """Filtre de visuel Top N : les n valeurs de table[col] les plus fortes selon une mesure."""
-    return {"name": "FilterTop", "field": champ_colonne(table, col), "type": "TopN",
-            "filter": {"Version": 2, "From": [
-                {"Name": "subquery", "Type": 2, "Expression": {"Subquery": {"Query": {
-                    "Version": 2,
-                    "From": [{"Name": "t", "Entity": table, "Type": 0}, {"Name": "m", "Entity": table_mesure, "Type": 0}],
-                    "Select": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": col}, "Name": "field"}],
-                    "OrderBy": [{"Direction": 2, "Expression": {"Measure": {"Expression": {"SourceRef": {"Source": "m"}},
-                                                                            "Property": nom_mesure}}}],
-                    "Top": n}}}},
-                {"Name": "t", "Entity": table, "Type": 0}],
-                "Where": [{"Condition": {"In": {
-                    "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": col}}],
-                    "Table": {"SourceRef": {"Source": "subquery"}}}}}]},
-            "howCreated": "User", "isHiddenInViewMode": True, "isLockedInViewMode": True}
-
-
-def filtre_dans(table: str, col: str, valeurs: list[str]) -> dict:
-    """Filtre de visuel « colonne dans la liste », masqué et verrouillé."""
-    return {"name": "FilterIn", "field": champ_colonne(table, col), "type": "Categorical",
-            "filter": {"Version": 2, "From": [{"Name": "t", "Entity": table, "Type": 0}],
-                       "Where": [{"Condition": {"In": {
-                           "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": col}}],
-                           "Values": [[{"Literal": {"Value": "'" + v.replace("'", "''") + "'"}}] for v in valeurs]}}}]},
-            "howCreated": "User", "isHiddenInViewMode": True, "isLockedInViewMode": True}
-
-
-def page_extraction(table: str, col: str) -> dict:
-    """Champs de page.json d'une page d'extraction (drill-through) sur table[col], masquée en
-    lecture : on n'y arrive que par clic droit › Extraire."""
-    fid = "Filter" + identifiant(f"extraction/{table}/{col}")
-    champ = champ_colonne(table, col)
-    return {"filterConfig": {"filters": [{"name": fid, "field": champ, "type": "Categorical",
-                                          "howCreated": "Drillthrough"}]},
-            "pageBinding": {"name": "Pod", "type": "Drillthrough",
-                            "parameters": [{"name": "Param_" + fid, "boundFilter": fid, "fieldExpr": champ}]},
+def page_extraction(champs: list[tuple[str, str]]) -> dict:
+    """Champs de page.json d'une page d'extraction (drill-through), masquée en lecture. L'un des
+    champs suffit à y conduire : le nom du projet d'un tableau, ou l'étiquette d'une barre."""
+    filtres, parametres = [], []
+    for table, col in champs:
+        fid = "Filter" + identifiant(f"extraction/{table}/{col}")[:14]
+        champ = champ_colonne(table, col)
+        filtres.append({"name": fid, "field": champ, "type": "Categorical", "howCreated": "Drillthrough"})
+        parametres.append({"name": "Param_" + fid, "boundFilter": fid, "fieldExpr": champ})
+    return {"filterConfig": {"filters": filtres},
+            "pageBinding": {"name": "Pod", "type": "Drillthrough", "parameters": parametres},
             "visibility": "HiddenInViewMode"}
 
 
-def barre_console(chemin: str) -> dict[str, dict]:
-    """Barre de titre de la fenêtre de console : trois points, chemin, mention de non-affiliation."""
-    v = {"console_barre": forme(GRIS_1, "Barre de la fenêtre de console", position=(0, 0, LARGEUR, 46))}
-    v["console_filet"] = forme(TRAIT, "Filet sous la barre de console", position=(0, 46, LARGEUR, 1))
-    v["console_points"] = image_mesure("Repère", "Trois points de console", "Trois points de fenêtre",
-                                       ajustement="Normal", position=(16, 13, 64, 20))
-    v["console_chemin"] = zone_texte([(f"~/harness-monitoring › {chemin}", 15, GRIS_TEXTE, False, POLICE_CONSOLE)],
-                                     "Chemin de la page dans la console", position=(760, 4, 400, 40))
-    v["console_mention"] = zone_texte([("projet personnel, non affilié à Anthropic", 14, GRIS_MOYEN, False, POLICE)],
-                                      "Mention de non-affiliation", position=(1560, 5, 344, 40))
+def entete(page: str) -> dict[str, dict]:
+    """Haut de page commun : trois points, chemin, date d'arrêt et mention, onglets."""
+    nom = next(n for p, n, *_ in ONGLETS if p == page)
+    lm, hm = IMAGES["mention"]
+    v = {"console_points": image_mesure("Repère", "Trois points de console", "Trois points de fenêtre", position=(44, 29, 64, 20)),
+         "console_chemin": zone_texte([(f"~/harness-monitoring › {nom.lower()}", 17, DISCRET, False, POLICE_CONSOLE)],
+                                      "Chemin de la page dans la console", position=(102, 29, 600, 34)),
+         "console_mention": image_mesure("Repère", "Image de la mention", ("Repère", "Texte de la mention"), position=(1876 - lm, 24, lm, hm))}
+    x = 44
+    for cible, libelle, large, large_actif in ONGLETS:
+        actif = cible == page
+        w = large_actif if actif else large
+        if actif:
+            lien, alt = None, f"Page affichée : {libelle}"
+        elif cible == PAGE_DETAIL:
+            lien = {"type": texte("Drillthrough"), "drillthroughSection": texte(cible),
+                    "disabledTooltip": texte("Sélectionner d'abord un projet : une barre du Pareto (Consommation) ou une ligne du tableau (Contrôle)."),
+                    "enabledTooltip": texte("Ouvrir le détail du projet sélectionné")}
+            alt = "Ouvrir le détail du projet sélectionné"
+        else:
+            lien, alt = {"type": texte("PageNavigation"), "navigationSection": texte(cible)}, f"Aller à la page {libelle}"
+        # Six pixels de réserve : au pixel près, Desktop couperait le mot par « … ».
+        v[f"onglet_{libelle}"] = bouton(libelle, alt, lien, couleur_texte=ARGILE if actif else DISCRET, gras=actif, position=(x, 66, w + 6, 30))
+        if actif:
+            v["onglet_filet"] = forme(ARGILE, "Soulignement de l'onglet actif", position=(x, 94, w, 2))
+        x += w + 30
     return v
 
 
 # ── Écriture ──────────────────────────────────────────────────────────────────────────────────
 def ecrire_page(page_id: str, nom_affiche: str, visuels: dict[str, dict], page_extra: dict | None = None) -> None:
-    """Réécrit page.json (FHD, fond Slate) et tout le dossier visuals/ de la page.
+    """Réécrit page.json (FHD, fond sombre) et tout le dossier visuals/ de la page.
 
     Chaque visuel porte « position » = (x, y, largeur, hauteur) en pixels ; l'ordre du dict donne
     l'ordre d'empilement (z) et de tabulation."""
@@ -358,13 +326,13 @@ def ecrire_page(page_id: str, nom_affiche: str, visuels: dict[str, dict], page_e
     dossier.mkdir(parents=True, exist_ok=True)
     page = {"$schema": SCHEMA_PAGE, "name": page_id, "displayName": nom_affiche, "displayOption": "FitToPage",
             "height": HAUTEUR, "width": LARGEUR,
-            "objects": {"background": [{"properties": {"color": couleur(SLATE), "transparency": lit("0D")}}],
-                        "outspace": [{"properties": {"color": couleur(SLATE)}}]},
+            "objects": {"background": [{"properties": {"color": couleur(FOND), "transparency": lit("0D")}}],
+                        "outspace": [{"properties": {"color": couleur(FOND)}}]},
             **(page_extra or {})}
     (dossier / "page.json").write_text(json.dumps(page, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     shutil.rmtree(dossier / "visuals", ignore_errors=True)
     for rang, (nom, d) in enumerate(visuels.items(), start=1):
-        vid = identifiant(f"{page_id}/{nom}")
+        vid = id_visuel(page_id, nom)
         x, y, w, h = d["position"]
         corps: dict = {"visualType": d["visualType"]}
         for cle in ("query", "objects"):
@@ -376,6 +344,8 @@ def ecrire_page(page_id: str, nom_affiche: str, visuels: dict[str, dict], page_e
         visuel: dict = {"$schema": SCHEMA_VISUEL, "name": vid,
                         "position": {"x": x, "y": y, "z": rang * 100, "height": h, "width": w, "tabOrder": rang * 100},
                         "visual": corps}
+        if d.get("masque"):
+            visuel["isHidden"] = True
         if d.get("filtres"):
             # Un nom de filtre est unique dans tout le rapport : il dérive du visuel qui le porte.
             filtres = [{**f, "name": "Filter" + identifiant(f"filtre/{vid}/{i}")} for i, f in enumerate(d["filtres"])]
@@ -385,10 +355,44 @@ def ecrire_page(page_id: str, nom_affiche: str, visuels: dict[str, dict], page_e
             json.dumps(visuel, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def id_visuel(page_id: str, nom: str) -> str:
+    return identifiant(f"{page_id}/{nom}")
+
+
+def id_signet(page_id: str, vue: str) -> str:
+    return "Bookmark" + identifiant(f"signet/{page_id}/{vue}")[:12]
+
+
+def ecrire_signets(groupes: list[tuple[str, str, dict[str, set[str]]]]) -> None:
+    """Signets des boutons de vue : chacun ne change que la visibilité des visuels qu'il cible.
+
+    groupes = [(page, nom du groupe, {vue: noms logiques des visuels qu'elle montre})]. Un signet
+    porte tous les visuels du groupe : ceux de sa vue affichés, les autres masqués. suppressData
+    laisse les filtres et la sélection du lecteur en place."""
+    shutil.rmtree(SIGNETS, ignore_errors=True)
+    SIGNETS.mkdir(parents=True)
+    index = []
+    for page_id, nom_groupe, vues in groupes:
+        tous = sorted(set().union(*vues.values()))
+        enfants = []
+        for vue, montres in vues.items():
+            nom = id_signet(page_id, vue)
+            enfants.append(nom)
+            etats = {id_visuel(page_id, v): {"singleVisual": {} if v in montres else {"display": {"mode": "hidden"}}} for v in tous}
+            signet = {"$schema": SCHEMAS + "bookmark/2.1.0/schema.json", "displayName": vue, "name": nom,
+                      "options": {"applyOnlyToTargetVisuals": True, "targetVisualNames": list(etats), "suppressData": True,
+                                  "suppressActiveSection": True},
+                      "explorationState": {"version": "1.3", "activeSection": page_id, "sections": {page_id: {"visualContainers": etats}}}}
+            (SIGNETS / f"{nom}.bookmark.json").write_text(json.dumps(signet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        index.append({"displayName": nom_groupe, "name": "Group" + identifiant(f"groupe/{page_id}")[:12], "children": enfants})
+    meta = {"$schema": SCHEMAS + "bookmarksMetadata/1.0.0/schema.json", "items": index}
+    (SIGNETS / "bookmarks.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def ecrire_ordre_pages() -> None:
     """pages.json : Synthèse en premier et active ; les pages absentes du disque sont ignorées."""
     presentes = [p for p in ORDRE_PAGES if (PAGES / p / "page.json").exists()]
-    meta = {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+    meta = {"$schema": SCHEMAS + "pagesMetadata/1.1.0/schema.json",
             "pageOrder": presentes, "activePageName": PAGE_SYNTHESE}
     (PAGES / "pages.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -398,27 +402,27 @@ NOM_THEME = "ConsoleAnthropic"
 
 
 def ecrire_theme() -> str:
-    """Écrit le thème JSON (fond Slate, textes Ivory, séries Clay / Sky / Oat) et l'enregistre dans
+    """Écrit le thème JSON (fond sombre, textes ivoire, séries ciel / argile / violet) et l'enregistre dans
     report.json. Le nom de fichier porte un suffixe dérivé du contenu : Desktop met les thèmes en
     cache par nom, un contenu changé doit changer de nom."""
     theme = {
-        "dataColors": [CLAY, SKY, OAT, GRIS_MOYEN, GRIS_CLAIR, "#B5634A", "#3F78B0", "#B8AE9F"],
-        "foreground": IVORY, "firstLevelElements": IVORY, "secondLevelElements": GRIS_CLAIR,
-        "thirdLevelElements": TRAIT, "fourthLevelElements": GRIS_TEXTE, "background": SLATE,
-        "secondaryBackground": GRIS_3, "tableAccent": CLAY,
-        "good": "#0AAC23", "neutral": "#D29922", "bad": "#DC3C3D",
+        "dataColors": [CIEL, ARGILE, VIOLET, GRIS, NEUTRE, "#3F78B0", "#B5634A", SECONDAIRE],
+        "foreground": TEXTE, "firstLevelElements": TEXTE, "secondLevelElements": SECONDAIRE,
+        "thirdLevelElements": TRAIT, "fourthLevelElements": DISCRET, "background": FOND,
+        "secondaryBackground": SURVOL, "tableAccent": ARGILE,
+        "good": "#3FC45C", "neutral": "#E0A63A", "bad": "#E5604D",
         "textClasses": {
-            "callout": {"fontSize": 28, "fontFace": POLICE, "color": IVORY},
-            "title": {"fontSize": 11, "fontFace": POLICE, "color": GRIS_CLAIR},
-            "header": {"fontSize": 12, "fontFace": "Segoe UI Semibold", "color": IVORY},
-            "label": {"fontSize": 10, "fontFace": POLICE, "color": IVORY},
+            "callout": {"fontSize": 28, "fontFace": POLICE, "color": TEXTE},
+            "title": {"fontSize": 11, "fontFace": POLICE, "color": SECONDAIRE},
+            "header": {"fontSize": 12, "fontFace": "Segoe UI Semibold", "color": TEXTE},
+            "label": {"fontSize": 10, "fontFace": POLICE, "color": TEXTE},
         },
         "visualStyles": {"*": {"*": {
             "background": [{"show": False}],
             "border": [{"show": False}],
             "visualHeader": [{"show": False}],
             "dropShadow": [{"show": False}],
-            "title": [{"fontColor": {"solid": {"color": GRIS_CLAIR}}, "fontFamily": POLICE}],
+            "title": [{"fontColor": {"solid": {"color": SECONDAIRE}}, "fontFamily": POLICE}],
         }}},
     }
     corps = json.dumps(theme, ensure_ascii=False, indent=2, sort_keys=True)

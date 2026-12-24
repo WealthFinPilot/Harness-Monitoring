@@ -1,0 +1,128 @@
+/// Pareto des quatre dernières semaines closes : projets, sous-agents (dollars) et skills (appels), rang et cumul calculés en dbt.
+table Pareto
+	lineageTag: 7115354b-6a6a-5b6f-81f3-f6a3393ba430
+
+	/// Part de l'élément dans son axe.
+	measure Part =
+			SUM ( Pareto[part_element] )
+		formatString: 0 %;-0 %;0 %
+		displayFolder: Mesures
+		lineageTag: 04c92c1f-7c1f-55af-84c7-ee792b3217c7
+
+	/// Part cumulée, du plus lourd au plus léger.
+	measure Cumul =
+			SUM ( Pareto[part_cumulee] )
+		formatString: 0 %
+		displayFolder: Mesures
+		lineageTag: e57c1abf-4e22-5c9c-940a-f2604febdc2d
+
+	/// Repère horizontal du Pareto, lu dans le mart.
+	measure 'Seuil du Pareto' =
+			MAX ( Pareto[repere] )
+		formatString: 0 %
+		displayFolder: Mesures
+		lineageTag: 3f92e23e-c25d-598e-924b-24c9f7d3e6e0
+
+	/// Argile pour l'outillage, ciel sinon ; teinte estompée au-delà du seuil.
+	measure 'Couleur de barre' =
+			VAR outil = SELECTEDVALUE ( Pareto[est_outillage] )
+			RETURN IF ( SELECTEDVALUE ( Pareto[dans_80] ), IF ( outil, "#D97757", "#5B9AD9" ), IF ( outil, "#6D4638", "#3B5466" ) )
+		displayFolder: Mesures
+		lineageTag: e09dbd47-e416-5daa-b45f-d99bdd80a35d
+
+	/// Projets, Sous-agents ou Skills.
+	column Axe
+		dataType: string
+		lineageTag: 33591986-19fd-5ff6-bd71-730124230696
+		summarizeBy: none
+		sourceColumn: axe
+
+	/// Montant ou nombre d'appels, avec son unité.
+	column valeur_texte
+		dataType: string
+		lineageTag: 0a30a5b5-f3c0-5ade-9ec2-80154146a339
+		summarizeBy: none
+		sourceColumn: valeur_texte
+
+	column rang
+		dataType: double
+		isHidden
+		lineageTag: a3767d43-dc08-569a-afa6-5237836d239f
+		summarizeBy: none
+		sourceColumn: rang
+
+	column libelle
+		dataType: string
+		isHidden
+		lineageTag: 1742ff5d-9447-5cf0-b5f6-0114bf8528d9
+		summarizeBy: none
+		sourceColumn: libelle
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: 31e394ef-1721-58ea-ac0d-17204c2d0fa1
+		summarizeBy: none
+		sourceColumn: projet
+
+	column part_element
+		dataType: double
+		isHidden
+		lineageTag: 94a4d87e-4fe4-59e9-b70e-7bb08338ded2
+		summarizeBy: none
+		sourceColumn: part
+
+	column part_cumulee
+		dataType: double
+		isHidden
+		lineageTag: c267c9f7-f377-5804-b74e-f74306ceaf08
+		summarizeBy: none
+		sourceColumn: part_cumulee
+
+	column dans_80
+		dataType: boolean
+		isHidden
+		lineageTag: 928fcd41-122b-5394-b1cb-3e93c63889aa
+		summarizeBy: none
+		sourceColumn: dans_80
+
+	column est_outillage
+		dataType: boolean
+		isHidden
+		lineageTag: 34115976-c23f-57dc-bb35-5e8f0ff14713
+		summarizeBy: none
+		sourceColumn: est_outillage
+
+	column repere
+		dataType: double
+		isHidden
+		lineageTag: 1a03c0b2-2ef0-50f0-8e9d-f7ae01e1847f
+		summarizeBy: none
+		sourceColumn: repere
+
+	/// Nom écrit sous la barre.
+	column Élément =
+			VAR nom = IF ( ISBLANK ( Pareto[projet] ), Pareto[libelle], RELATED ( Projet[Nom affiché] ) )
+			RETURN IF ( LEN ( nom ) > 17, LEFT ( nom, 16 ) & "…", nom ) & REPT ( UNICHAR ( 8203 ), Pareto[rang] )
+		dataType: string
+		lineageTag: d3f80c79-5ba8-5a32-9149-c520abfe7614
+		summarizeBy: none
+		sortByColumn: rang
+
+	/// Seconde ligne sous la barre : montant et part de l'axe.
+	column 'Montant et part' =
+			Pareto[valeur_texte] & " · " & FORMAT ( Pareto[part_element], "0 %" ) & REPT ( UNICHAR ( 8203 ), Pareto[rang] )
+		dataType: string
+		lineageTag: a457d7ca-a2f7-5629-aff6-bd07cf532a6c
+		summarizeBy: none
+		sortByColumn: rang
+
+	partition fait_pareto = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_pareto.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"axe", "valeur_texte", "rang", "libelle", "projet", "part", "part_cumulee", "dans_80", "est_outillage", "repere"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"axe", type text}, {"valeur_texte", type text}, {"rang", type number}, {"libelle", type text}, {"projet", type text}, {"part", type number}, {"part_cumulee", type number}, {"dans_80", type logical}, {"est_outillage", type logical}, {"repere", type number}})
+				in
+				    Types

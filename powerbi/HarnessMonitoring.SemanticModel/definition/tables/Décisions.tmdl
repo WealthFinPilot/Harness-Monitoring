@@ -1,0 +1,86 @@
+/// Décisions proposées par la revue mensuelle ; affichee désigne celles du mois à trancher.
+table Décisions
+	lineageTag: 5e453da0-e228-5282-9b59-17344877a75e
+
+	/// Décisions proposées par la revue du mois à trancher, titre compris ; toutes viennent de l'export.
+	measure 'Image des décisions' =
+			VAR corps = "<div style='font-size:21px;font-weight:600;line-height:28px;margin:2px 0 18px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_decisions" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+				& CONCATENATEX ( FILTER ( 'Décisions', 'Décisions'[affichee] ),
+					"<div style='background:#262624;box-sizing:border-box;padding:20px 24px;margin-bottom:18px'><div style='color:#9C9A92;font-size:17px;line-height:22px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[entete], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+						& "</div><div style='font-size:21px;font-weight:600;line-height:28px;margin:4px 0 6px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[titre], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+						& "</div><div style='color:#C2C0B6'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[texte_preuve], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+						& "</div><div style='color:#C2C0B6'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Décisions'[texte_effet], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div></div>",
+					"", 'Décisions'[rang], ASC )
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='907' height='813' viewBox='0 0 907 813'>"
+					& "<foreignObject width='907' height='813'><div xmlns='http://www.w3.org/1999/xhtml' style='width:907px;height:813px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 80313432-3934-59be-b756-8bb5758f2eb6
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement des décisions.
+	measure 'Texte des décisions' =
+			LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_decisions" ) & ". " & CONCATENATEX ( FILTER ( 'Décisions', 'Décisions'[affichee] ), 'Décisions'[entete] & ". " & 'Décisions'[titre] & ". " & 'Décisions'[texte_preuve] & ". " & 'Décisions'[texte_effet], " ", 'Décisions'[rang], ASC )
+		displayFolder: Textes
+		lineageTag: a0302880-1c66-5834-9ac4-75145b645096
+
+	column mois
+		dataType: string
+		isHidden
+		lineageTag: 0b0e4c5c-5c57-58ab-866a-6d9912b316cd
+		summarizeBy: none
+		sourceColumn: mois
+
+	column rang
+		dataType: int64
+		isHidden
+		lineageTag: b9a30d88-20bb-547e-ae03-04ffe9ebb90e
+		summarizeBy: none
+		sourceColumn: rang
+
+	column entete
+		dataType: string
+		isHidden
+		lineageTag: 272e6c32-3595-531f-9940-29c05fc1d943
+		summarizeBy: none
+		sourceColumn: entete
+
+	column titre
+		dataType: string
+		isHidden
+		lineageTag: 3d3a8375-640c-55da-b6b7-238115f3e15c
+		summarizeBy: none
+		sourceColumn: titre
+
+	column texte_preuve
+		dataType: string
+		isHidden
+		lineageTag: 30c9595a-b27b-504e-83ba-daf65b2b3310
+		summarizeBy: none
+		sourceColumn: texte_preuve
+
+	column texte_effet
+		dataType: string
+		isHidden
+		lineageTag: b7cca90d-bb48-5ef7-b674-efb437e33fbe
+		summarizeBy: none
+		sourceColumn: texte_effet
+
+	column affichee
+		dataType: boolean
+		isHidden
+		lineageTag: d204f2e2-826e-515d-8b2a-87603687dd4f
+		summarizeBy: none
+		sourceColumn: affichee
+
+	partition fait_decisions = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_decisions.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"mois", "rang", "entete", "titre", "texte_preuve", "texte_effet", "affichee"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"mois", type text}, {"rang", Int64.Type}, {"entete", type text}, {"titre", type text}, {"texte_preuve", type text}, {"texte_effet", type text}, {"affichee", type logical}})
+				in
+				    Types

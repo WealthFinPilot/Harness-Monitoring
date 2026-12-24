@@ -9,28 +9,24 @@ model HarnessMonitoring
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["Projet","Calendrier","Coût des sessions","Coût des sous-agents","Appels par modèle","Contrats","Évaluations","Hooks","Barrières","Collecte hebdo","Repère","Synthèse","Séries hebdomadaires","Pareto de la fenêtre","Appels de skills","Portrait","Portrait par semaine","Portrait par élément","Vue du rendement","Noms réels","Dossier des marts","Fichier des noms réels"]
+annotation PBI_QueryOrder = ["Repère","Projet","Titres","Cartes","Mois","Décisions","Conduite","Pareto","Dépense par semaine","Trajectoire","Coût par jalon","Issues par mois","Issues par projet","Barrières","Projet par mois","Contrats","Noms réels","Dossier des marts","Fichier des noms réels"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
-ref table Projet
-ref table Calendrier
-ref table 'Coût des sessions'
-ref table 'Coût des sous-agents'
-ref table 'Appels par modèle'
-ref table Contrats
-ref table Évaluations
-ref table Hooks
-ref table Barrières
-ref table 'Collecte hebdo'
 ref table Repère
-ref table Synthèse
-ref table 'Séries hebdomadaires'
-ref table 'Pareto de la fenêtre'
-ref table 'Appels de skills'
-ref table Portrait
-ref table 'Portrait par semaine'
-ref table 'Portrait par élément'
-ref table 'Vue du rendement'
+ref table Projet
+ref table Titres
+ref table Cartes
+ref table Mois
+ref table Décisions
+ref table Conduite
+ref table Pareto
+ref table 'Dépense par semaine'
+ref table Trajectoire
+ref table 'Coût par jalon'
+ref table 'Issues par mois'
+ref table 'Issues par projet'
+ref table Barrières
+ref table 'Projet par mois'
+ref table Contrats
 ref table 'Noms réels'
-ref table Indicateurs

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "displayName": "Vue d'ensemble",
+      "name": "Group0c25a251e353",
+      "children": [
+        "Bookmark4307633d514f",
+        "Bookmark9225aada0c6d",
+        "Bookmark1454c03028d1"
+      ]
+    },
+    {
+      "displayName": "Pareto",
+      "name": "Group0b7773e71bb8",
+      "children": [
+        "Bookmarkd005011a4c22",
+        "Bookmarkb797797447f5",
+        "Bookmarkcecaccbc0c89"
+      ]
+    }
+  ]
+}

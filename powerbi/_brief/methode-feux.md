@@ -1,7 +1,9 @@
-# Méthode des feux de la page de synthèse
+# Méthode des deux feux du rapport
 
 Décidée le 2026-12-05 avec l'auteur, à l'ouverture du jalon 4. Les valeurs des poids changeront ;
-la méthode, non.
+la méthode, non. Le jalon 7 n'en garde que deux : le premier passage et la suite donnée aux refus. Ils
+jugent un objectif de l'auteur et ne déclenchent aucune décision ; les décisions, leurs seuils et leur
+statistique viennent du harness, par l'export.
 
 ## Principe
 
@@ -9,15 +11,14 @@ la méthode, non.
   sans toucher à l'algorithme.
 - Les limites du feu se calculent selon l'effectif, comme sur une carte de contrôle : peu de
   données, limites larges ; beaucoup de données, limites serrées.
-- Pour une proportion ou un compte, on calcule la probabilité d'observer un écart au moins aussi
-  grand si la cible était tenue : loi binomiale exacte pour une proportion, loi de Poisson exacte
-  pour un compte rapporté à une exposition.
+- On calcule la probabilité d'observer un écart au moins aussi grand si la cible était tenue, par la loi
+  binomiale exacte.
 - Orange sous 2,5 % de probabilité (≈ limite de surveillance à 2 σ), rouge sous 0,15 %
   (≈ limite d'action à 3 σ). Ces deux constantes appartiennent à la méthode, ce ne sont pas des
   poids.
 - La loi exacte reste valable pour un effectif de 1 et pour une cible proche de 100 %, là où
   l'approximation normale de la carte p échoue.
-- Vert veut dire « rien d'anormal détectable », pas « bon » : chaque tuile affiche son effectif.
+- Vert veut dire « rien d'anormal détectable », pas « bon » : chaque carte affiche son effectif.
 - Gris veut dire « non mesurable » : il n'est jamais affiché comme vert.
 
 ## Le contrôle de fin de jalon : juger une forme, pas un taux
@@ -34,21 +35,18 @@ coup, validé après correction, tranché par l'auteur après un refus.
   temps.
 - Le bien-fondé d'un refus n'est pas connu (certains portent sur des futilités) : on ne juge donc
   jamais le taux d'arbitrage seul.
-- Feu = pire de deux tests :
-  - premier coup contre la cible p₀, test bilatéral (trop bas : travail livré insuffisant ; trop
-    haut : évaluateur aveugle) ;
-  - parmi les refus, validations après correction contre arbitrages, test unilatéral contre 50 %
-    (règle de structure, pas un poids).
+- Deux feux distincts, chacun sur sa carte :
+  - premier passage contre la cible p₀, sur les derniers jalons évalués, test bilatéral (trop bas : travail
+    livré insuffisant ; trop haut : évaluateur aveugle, orange au plus, jamais rouge) ;
+  - parmi les refus, validations après correction contre arbitrages, test unilatéral contre 50 %.
 
 ## Cas de référence
 
-Avec p₀ = 75 % : 1 sur 1 → vert ; 10 sur 10 → vert ; 200 sur 200 → rouge ; 165 sur 200 → orange
-(trop haut) ; 135 sur 200 → orange (trop bas). Avec p₀ relevé à 96 % après des années
-d'amélioration : 192 sur 200 → vert ; 200 sur 200 → rouge. L'algorithme est le même dans les deux
-cas, seul le poids a changé.
+Les cas connus sont dans `dbt/seeds/cas_feux.csv` et rejoués à chaque `dbt build`. Sur 20 jalons et
+p₀ = 75 % : 8 → rouge, 10 → orange, 11 → vert, 18 → vert, 19 et 20 → orange. Un seul jalon → vert : aucune
+conclusion possible. Avec p₀ relevé à 95 %, 30 sur 30 → vert : le même résultat redevient attendu.
 
-## Indicateurs qui ne sont pas des comptes
+## Feux retirés
 
-La consommation hebdomadaire se compare à la médiane des quatre semaines closes précédentes, une
-référence qui se déplace d'elle-même. Le seul poids est la tolérance t : orange au-delà de
-médiane × (1 + t), rouge au-delà de médiane × (1 + 2t).
+Les demandes des barrières et la consommation hebdomadaire n'ont plus de feu : leurs cibles étaient
+arbitraires. Le harness propose désormais lui-même, sur des règles écrites, ce qu'il faut changer.

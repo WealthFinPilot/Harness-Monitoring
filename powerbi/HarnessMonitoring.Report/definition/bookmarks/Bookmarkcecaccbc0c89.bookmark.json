@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Skills",
+  "name": "Bookmarkcecaccbc0c89",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "dc5ac590fd7398945bab",
+      "12142fb337becfd0c7ac",
+      "5ffedf5134cb1d12ec1d",
+      "beac611a7cdc9b5791b7",
+      "4eaeb529ef3121563234",
+      "7eac24567fe1f8c3bc0c",
+      "3018c500649e72f43f88",
+      "03e447bc5609d7be0fb3",
+      "b55ca56b5e78b83ff8d1",
+      "a2b03cd668c65486003f",
+      "d8e3adbdbdcd8d76de32",
+      "a45c459e1531d4f36237"
+    ],
+    "suppressData": true,
+    "suppressActiveSection": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "6583580f525f4dbbb8e0",
+    "sections": {
+      "6583580f525f4dbbb8e0": {
+        "visualContainers": {
+          "dc5ac590fd7398945bab": {
+            "singleVisual": {}
+          },
+          "12142fb337becfd0c7ac": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "5ffedf5134cb1d12ec1d": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "beac611a7cdc9b5791b7": {
+            "singleVisual": {}
+          },
+          "4eaeb529ef3121563234": {
+            "singleVisual": {}
+          },
+          "7eac24567fe1f8c3bc0c": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "3018c500649e72f43f88": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "03e447bc5609d7be0fb3": {
+            "singleVisual": {}
+          },
+          "b55ca56b5e78b83ff8d1": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "a2b03cd668c65486003f": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "d8e3adbdbdcd8d76de32": {
+            "singleVisual": {}
+          },
+          "a45c459e1531d4f36237": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

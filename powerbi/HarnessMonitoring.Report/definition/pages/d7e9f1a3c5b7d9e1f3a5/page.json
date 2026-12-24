@@ -14,7 +14,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#141413'"
+                    "Value": "'#1F1E1D'"
                   }
                 }
               }
@@ -38,7 +38,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#141413'"
+                    "Value": "'#1F1E1D'"
                   }
                 }
               }
@@ -51,7 +51,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "Filterc0c45f05bf01205c4a68",
+        "name": "Filterc0c45f05bf0120",
         "field": {
           "Column": {
             "Expression": {
@@ -64,6 +64,21 @@
         },
         "type": "Categorical",
         "howCreated": "Drillthrough"
+      },
+      {
+        "name": "Filterab268e6411abdf",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Pareto"
+              }
+            },
+            "Property": "Élément"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
       }
     ]
   },
@@ -72,8 +87,8 @@
     "type": "Drillthrough",
     "parameters": [
       {
-        "name": "Param_Filterc0c45f05bf01205c4a68",
-        "boundFilter": "Filterc0c45f05bf01205c4a68",
+        "name": "Param_Filterc0c45f05bf0120",
+        "boundFilter": "Filterc0c45f05bf0120",
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -82,6 +97,20 @@
               }
             },
             "Property": "Nom affiché"
+          }
+        }
+      },
+      {
+        "name": "Param_Filterab268e6411abdf",
+        "boundFilter": "Filterab268e6411abdf",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Pareto"
+              }
+            },
+            "Property": "Élément"
           }
         }
       }

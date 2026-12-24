@@ -1,64 +1,16 @@
-relationship 'Coût des sessions_projet_Projet_Projet'
-	fromColumn: 'Coût des sessions'.projet
+relationship 84a44f39-24c6-5003-a782-04c5da20a1d3
+	fromColumn: Contrats.projet_actuel
 	toColumn: Projet.Projet
 
-relationship 'Coût des sous-agents_projet_Projet_Projet'
-	fromColumn: 'Coût des sous-agents'.projet
+relationship 28f79ef1-7e95-570b-9620-a3e05fc5f1b3
+	fromColumn: 'Projet par mois'.projet_actuel
 	toColumn: Projet.Projet
 
-relationship 'Appels par modèle_projet_Projet_Projet'
-	fromColumn: 'Appels par modèle'.projet
+relationship 7ec0ed2f-f16c-5650-a251-21bcbc784c1c
+	fromColumn: 'Issues par projet'.projet
 	toColumn: Projet.Projet
 
-relationship 'Coût des sessions_jour_Calendrier_Jour'
-	fromColumn: 'Coût des sessions'.jour
-	toColumn: Calendrier.Jour
-
-relationship 'Coût des sous-agents_jour_Calendrier_Jour'
-	fromColumn: 'Coût des sous-agents'.jour
-	toColumn: Calendrier.Jour
-
-relationship 'Appels par modèle_jour_Calendrier_Jour'
-	fromColumn: 'Appels par modèle'.jour
-	toColumn: Calendrier.Jour
-
-relationship Contrats_projet_Projet_Projet
-	fromColumn: Contrats.projet
+relationship 13206b83-a641-5087-89fb-c0e4d4047011
+	crossFilteringBehavior: bothDirections
+	fromColumn: Pareto.projet
 	toColumn: Projet.Projet
-
-relationship Évaluations_projet_Projet_Projet
-	fromColumn: Évaluations.projet
-	toColumn: Projet.Projet
-
-relationship Évaluations_jour_Calendrier_Jour
-	fromColumn: Évaluations.jour
-	toColumn: Calendrier.Jour
-
-
-relationship Barrières_hook_Hooks_Hook
-	fromColumn: Barrières.hook
-	toColumn: Hooks.Hook
-
-relationship 'Collecte hebdo_hook_Hooks_Hook'
-	fromColumn: 'Collecte hebdo'.hook
-	toColumn: Hooks.Hook
-
-relationship Barrières_projet_Projet_Projet
-	fromColumn: Barrières.projet
-	toColumn: Projet.Projet
-
-relationship Barrières_jour_Calendrier_Jour
-	fromColumn: Barrières.jour
-	toColumn: Calendrier.Jour
-
-relationship 'Pareto de la fenêtre_projet_Projet_Projet'
-	fromColumn: 'Pareto de la fenêtre'.projet
-	toColumn: Projet.Projet
-
-relationship 'Appels de skills_projet_Projet_Projet'
-	fromColumn: 'Appels de skills'.projet
-	toColumn: Projet.Projet
-
-relationship 'Appels de skills_jour_Calendrier_Jour'
-	fromColumn: 'Appels de skills'.jour
-	toColumn: Calendrier.Jour

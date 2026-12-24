@@ -1,28 +1,52 @@
-/// Un projet pseudonymisé par ligne (harness, P01…), lu dans dim_projet.parquet. Les pseudonymes viennent de l'exporteur du harness ; aucune table de correspondance n'est publiée.
+/// Un projet pseudonymisé par ligne (harness, wiki, P01…). Les pseudonymes viennent de l'exporteur du harness ; aucune table de correspondance n'est publiée.
 table Projet
-	lineageTag: f87aad7b-cae4-4f63-bbfc-05f8b715c6e4
+	lineageTag: d0e59fa8-cb12-57c7-bd9e-c96b4e88932f
 
-	/// Pseudonyme du projet ; « harness » désigne le dépôt de configuration Claude Code lui-même.
+	/// Titre de la page Détail : le projet extrait, ou l'invitation à en choisir un.
+	measure 'Image du titre de détail' =
+			VAR corps = "<div style='font-family:Consolas;font-size:34px;font-weight:700;line-height:44px;white-space:nowrap'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( IF ( HASONEVALUE ( Projet[Nom affiché] ), LOOKUPVALUE ( Titres[titre], Titres[cle], "detail" ) & " " & SELECTEDVALUE ( Projet[Nom affiché] ), "Aucun projet choisi" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div><div style='color:#C2C0B6;margin-top:6px;white-space:nowrap'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "detail" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='1832' height='84' viewBox='0 0 1832 84'>"
+					& "<foreignObject width='1832' height='84'><div xmlns='http://www.w3.org/1999/xhtml' style='width:1832px;height:84px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 78543647-7ce3-56b1-9313-ba445efb2c62
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement du titre de la page Détail.
+	measure 'Texte du titre de détail' =
+			IF ( HASONEVALUE ( Projet[Nom affiché] ), LOOKUPVALUE ( Titres[titre], Titres[cle], "detail" ) & " " & SELECTEDVALUE ( Projet[Nom affiché] ), "Aucun projet choisi" )
+		displayFolder: Textes
+		lineageTag: ac596311-ee95-53f3-bfe5-fb5a12f9317c
+
+	/// Pseudonyme du projet.
 	column Projet
 		dataType: string
-		lineageTag: a86784e1-fd0b-42ae-a183-7840bbce1ff0
+		lineageTag: 37804c0e-12ed-5368-acfa-32b60f622cdc
 		summarizeBy: none
 		sourceColumn: projet
 
-	/// Nom actuel d'un projet renommé, son propre pseudonyme sinon (déduit des contrats en dbt, stg_projets_renommes). L'ancien et le nouveau pseudonyme partagent donc le même nom affiché et se cumulent à l'écran.
 	column 'Projet actuel'
 		dataType: string
 		isHidden
-		lineageTag: 5d0c7c1e-8a52-4b57-9c0e-2f6e1b7a4d93
+		lineageTag: a0be78e8-e061-595a-8130-d583d2a3fca4
 		summarizeBy: none
 		sourceColumn: projet_actuel
 
-	/// Nom affiché : nom réel du projet actuel s'il figure dans le fichier privé de correspondance (table Noms réels), pseudonyme sinon ; « ? » de l'export (projet non identifié) en clair.
+	column est_outillage
+		dataType: boolean
+		isHidden
+		lineageTag: 64524d5f-0392-5316-8d67-a0d05189fd3a
+		summarizeBy: none
+		sourceColumn: est_outillage
+
+	/// Nom réel du projet actuel s'il figure dans le fichier privé (table Noms réels), pseudonyme sinon.
 	column 'Nom affiché' =
 			VAR n = MAXX ( FILTER ( 'Noms réels', 'Noms réels'[pseudonyme] = Projet[Projet actuel] ), 'Noms réels'[nom] )
 			RETURN IF ( ISBLANK ( n ) || TRIM ( n ) = "", IF ( Projet[Projet actuel] = "?", "projet non identifié", Projet[Projet actuel] ), n )
 		dataType: string
-		lineageTag: 30080c27-f53f-4455-8be5-850eaa645f02
+		lineageTag: 958ae34d-ce8c-5d8f-aea3-85e1c6544351
 		summarizeBy: none
 
 	partition dim_projet = m
@@ -30,8 +54,7 @@ table Projet
 		source =
 				let
 				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "dim_projet.parquet")),
-				    Colonnes = Table.SelectColumns(Source, {"projet", "projet_actuel"}),
-				    Types = Table.TransformColumnTypes(Colonnes, {{"projet", type text}, {"projet_actuel", type text}})
+				    Colonnes = Table.SelectColumns(Source, {"projet", "projet_actuel", "est_outillage"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"projet", type text}, {"projet_actuel", type text}, {"est_outillage", type logical}})
 				in
 				    Types
-

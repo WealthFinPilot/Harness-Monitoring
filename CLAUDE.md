@@ -17,8 +17,8 @@ ce sont des pratiques nouvelles.
 - La seule entrée est `donnees/export/`, produit depuis Git Bash (le `~` n'y est développé que
   par le shell) par `python ~/Claude-Engineering/mesures/exporter.py --public --sortie
   donnees/export` (chemin externe, fragile : il vit dans le dépôt du harness).
-- Le schéma fait foi dans l'en-tête de `exporter.py`, version 4, variante `public`. Refuse tout
-  export dont `export.json` porte une `version_schema` autre que 4 ou une `variante` autre que
+- Le schéma fait foi dans l'en-tête de `exporter.py`, version 5, variante `public`. Refuse tout
+  export dont `export.json` porte une `version_schema` autre que 5 ou une `variante` autre que
   `public`.
 - Après chaque export, recoupe ses effectifs avec `export.json` et la dernière référence connue :
   un passage interrompu du journaliseur peut livrer un journal incomplet sans erreur.
@@ -29,9 +29,9 @@ ce sont des pratiques nouvelles.
 
 ## Règles de modélisation
 - Clé d'ingestion : `session`. Une session déjà vue est remplacée, avec toutes ses lignes filles
-  (sous_agents, modeles, outils, skills, verdicts, evaluations). `contrats` est remplacé par sa
+  (sous_agents, modeles, efforts, outils, skills, sessions_contrats, verdicts, evaluations). `contrats` est remplacé par sa
   clé `contrat`, `barrieres` par `evenement`, `hooks` par `hook`, `changements` par `changement` ;
-  une ligne absente de l'export est conservée et signalée. `connaissances` se remplace en bloc.
+  une ligne absente de l'export est conservée et signalée. `revues`, `decisions` et `connaissances` se remplacent en bloc.
   Une barrière de session absente de `sessions.csv` (session en cours) est chargée, jamais refusée.
 - Un contrat se rattache à son projet par `contrats.projet`, jamais par la session : un passage
   peut être lancé depuis la session d'un autre projet. L'ordre des passages se lit dans
@@ -40,7 +40,10 @@ ce sont des pratiques nouvelles.
   des contrats) ; les faits gardent le pseudonyme de l'export, jamais réécrit.
 - `agent_code = 'claude-code'` posé en staging ; aucune autre valeur au jalon 1.
 - Temps : jour UTC et semaine ISO seulement. Aucune heure, nulle part.
-- Coût : millions d'équivalents tokens d'entrée, jamais présenté en dollars.
+- Coût : dollars au tarif public de l'API, toujours avec la mention « équivalent au tarif de l'API, pas une facture ».
+- Statistique et règles de décision (intervalles, annonces de changement, `decisions.csv`) : lues dans l'export, jamais
+  recalculées ici. Seules exceptions : les deux feux binomiaux de `dbt/macros/lois_exactes.sql`.
+- Seuils : `export.json` et `dbt/seeds/reglage_feux.csv`, réunis dans `dim_regles` ; aucun en SQL, en DAX ni dans un texte.
 - Une donnée absente n'est pas un zéro : rien n'existe avant le 2026-10-17.
 
 ## Où le traitement s'exécute
@@ -53,8 +56,10 @@ Poste local uniquement. Chaîne : export pseudonymisé → Python → DuckDB →
 - Modèle TMDL : nom de mesure ≠ nom de colonne de la même table, casse ignorée (Desktop refuse
   d'ouvrir le PBIP ; le MCP hors ligne ne le voit pas). Après tout export TMDL par le MCP :
   `python outils/chemin_neutre.py --local` avant d'ouvrir dans Desktop.
-- Pages PBIR générées par `outils/generer_page_*.py` : un enregistrement Desktop les re-sérialise
-  (`$schema` 2.15, ordre des clés, `"active"`, page active). Si le diff ne montre que cela,
+- Modèle et pages sont générés : `outils/generer_modele.py` (TMDL), `outils/generer_pages.py` (PBIR, sans option avant de
+  commiter), `outils/charte_console.py` (habillage). Les phrases et les chiffres viennent des marts `fait_titres` et
+  `fait_cartes` : corriger là, jamais dans le PBIR ni dans Desktop. Puis `outils/controle_rapport.py`.
+- Un enregistrement Desktop re-sérialise les pages (`$schema` 2.15, ordre des clés, `"active"`, page active). Si le diff ne montre que cela,
   `git checkout -- powerbi/HarnessMonitoring.Report` avant de commiter ; sinon, demander.
 
 ## Ce qui ne doit jamais être publié

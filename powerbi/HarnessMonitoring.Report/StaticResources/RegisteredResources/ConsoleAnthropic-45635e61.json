@@ -1,0 +1,82 @@
+{
+  "dataColors": [
+    "#5B9AD9",
+    "#D97757",
+    "#9B7FD1",
+    "#87867F",
+    "#73726C",
+    "#3F78B0",
+    "#B5634A",
+    "#C2C0B6"
+  ],
+  "foreground": "#FAF9F5",
+  "firstLevelElements": "#FAF9F5",
+  "secondLevelElements": "#C2C0B6",
+  "thirdLevelElements": "#3D3D3A",
+  "fourthLevelElements": "#9C9A92",
+  "background": "#1F1E1D",
+  "secondaryBackground": "#30302E",
+  "tableAccent": "#D97757",
+  "good": "#3FC45C",
+  "neutral": "#E0A63A",
+  "bad": "#E5604D",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI",
+      "color": "#FAF9F5"
+    },
+    "title": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI",
+      "color": "#C2C0B6"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#FAF9F5"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#FAF9F5"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#C2C0B6"
+              }
+            },
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    }
+  },
+  "name": "ConsoleAnthropic-45635e61.json"
+}

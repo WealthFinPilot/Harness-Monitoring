@@ -1,0 +1,102 @@
+/// Cartes d'indicateur, une ligne par carte : titre, valeur, détails, état et couleur, composés en dbt.
+table Cartes
+	lineageTag: 82143089-994c-5c8a-827c-d764b8649449
+
+	/// Toutes les cartes d'une page (filtrer sur page) : titre, valeur, détail et état, composés en dbt.
+	measure 'Image des cartes' =
+			VAR page = SELECTEDVALUE ( Cartes[page] )
+			VAR largeur = SWITCH ( page, "synthese", "907", "vue", "1832", "controle", "1832" )
+			VAR hauteur = SWITCH ( page, "synthese", "452", "vue", "231", "controle", "259" )
+			VAR colonnes = SWITCH ( page, "synthese", "2", "vue", "4", "controle", "4" )
+			VAR corps = "<div style='display:grid;gap:18px;height:100%;grid-auto-rows:1fr;grid-template-columns:repeat(" & colonnes & ",1fr)'>"
+				& CONCATENATEX ( Cartes,
+					VAR ton = SWITCH ( Cartes[couleur], "vert", "#3FC45C", "orange", "#E0A63A", "rouge", "#E5604D", "#9C9A92" )
+					VAR fort = CONTAINSSTRING ( Cartes[detail_2], "sans les pages" )
+					RETURN
+						"<div style='background:#262624;box-sizing:border-box;padding:20px 24px'><div style='font-size:21px;font-weight:600;line-height:28px;white-space:nowrap'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[titre], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+							& "</div><div style='font-size:44px;font-weight:600;line-height:54px;margin-top:12px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[valeur], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+							& "</div><div style='color:#C2C0B6'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[detail], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+							& IF ( NOT ISBLANK ( Cartes[detail_2] ), IF ( page = "vue", " · ", "<br/>" ) & IF ( fort, "<b>" ) & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[detail_2], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & IF ( fort, "</b>" ) )
+							& "</div><div style='margin-top:10px'>" & "<span style='display:inline-block;box-sizing:border-box;height:30px;line-height:28px;padding:0 12px;font-size:17px;font-weight:600;color:" & ton & ";border:1px solid " & ton & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[badge], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" & "</div></div>",
+					"", Cartes[rang], ASC )
+				& "</div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='" & largeur & "' height='" & hauteur & "' viewBox='0 0 " & largeur & " " & hauteur & "'>"
+					& "<foreignObject width='" & largeur & "' height='" & hauteur & "'><div xmlns='http://www.w3.org/1999/xhtml' style='width:" & largeur & "px;height:" & hauteur & "px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 07a1d7da-a38a-56bb-9636-f81484f922e6
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement des cartes.
+	measure 'Texte des cartes' =
+			CONCATENATEX ( Cartes, Cartes[titre] & " : " & Cartes[valeur] & ", " & Cartes[detail] & " " & Cartes[detail_2] & " (" & Cartes[badge] & ")", ". ", Cartes[rang], ASC )
+		displayFolder: Textes
+		lineageTag: 2d80a98c-848f-556f-b76d-fcc0a9c47561
+
+	column page
+		dataType: string
+		isHidden
+		lineageTag: 03ab0c05-3fd8-5a27-91d6-88d7fefc2dfe
+		summarizeBy: none
+		sourceColumn: page
+
+	column rang
+		dataType: int64
+		isHidden
+		lineageTag: 96e6ff2b-c0a7-5524-b65a-a6c246ac13ca
+		summarizeBy: none
+		sourceColumn: rang
+
+	column titre
+		dataType: string
+		isHidden
+		lineageTag: 28b19cb5-db20-5313-9106-b500473d12a6
+		summarizeBy: none
+		sourceColumn: titre
+
+	column valeur
+		dataType: string
+		isHidden
+		lineageTag: 09484226-fd5a-5e03-9ceb-ccd08e0fbb79
+		summarizeBy: none
+		sourceColumn: valeur
+
+	column detail
+		dataType: string
+		isHidden
+		lineageTag: 09869415-eeb0-55ac-8810-44f173acf726
+		summarizeBy: none
+		sourceColumn: detail
+
+	column detail_2
+		dataType: string
+		isHidden
+		lineageTag: 1e8a482b-12f6-544c-9449-eaf50fd28d7e
+		summarizeBy: none
+		sourceColumn: detail_2
+
+	column badge
+		dataType: string
+		isHidden
+		lineageTag: 211cd3a9-4180-580b-9a21-cfbde4fb793b
+		summarizeBy: none
+		sourceColumn: badge
+
+	column couleur
+		dataType: string
+		isHidden
+		lineageTag: 9465ca44-fe55-5d63-b0ee-5c05f1409617
+		summarizeBy: none
+		sourceColumn: couleur
+
+	partition fait_cartes = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_cartes.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"page", "rang", "titre", "valeur", "detail", "detail_2", "badge", "couleur"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"page", type text}, {"rang", Int64.Type}, {"titre", type text}, {"valeur", type text}, {"detail", type text}, {"detail_2", type text}, {"badge", type text}, {"couleur", type text}})
+				in
+				    Types

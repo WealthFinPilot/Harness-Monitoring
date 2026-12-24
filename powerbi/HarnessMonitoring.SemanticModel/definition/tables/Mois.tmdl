@@ -1,0 +1,113 @@
+/// Revue mensuelle de l'export, une ligne par mois et par mesure : valeur, intervalle, changement annoncé par le script.
+table Mois
+	lineageTag: b7cf1ac2-a9ba-502a-845c-cc255244eab7
+
+	/// Médiane (point) et intervalle (trait) du coût par critère accepté, six derniers mois mesurés. Bornes lues dans l'export, axe calé sur la plus haute.
+	measure 'Image du coût par critère' =
+			VAR lignes = TOPN ( 6, FILTER ( Mois, Mois[mesure] = "indice" && NOT ISBLANK ( Mois[valeur] ) ), Mois[mois], DESC )
+			VAR sommet = MAXX ( lignes, MAX ( Mois[haut], Mois[valeur] ) )
+			VAR pas = MAX ( 1, ROUNDUP ( sommet / 6, 0 ) )
+			VAR fin = MAX ( pas, CEILING ( sommet, pas ) )
+			VAR haut_ligne = DIVIDE ( 174, COUNTROWS ( lignes ) )
+			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_indice" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+				& "</div><svg xmlns='http://www.w3.org/2000/svg' width='760' height='215' viewBox='0 0 760 215' style='display:block;margin-top:8px'>"
+				& CONCATENATEX ( GENERATESERIES ( 0, fin, pas ),
+					"<line x1='" & FORMAT ( 175 + DIVIDE ( [Value], fin ) * 560, "0.0", "en-US" ) & "' x2='" & FORMAT ( 175 + DIVIDE ( [Value], fin ) * 560, "0.0", "en-US" ) & "' y1='5' y2='180' stroke='#3D3D3A'/><text x='" & FORMAT ( 175 + DIVIDE ( [Value], fin ) * 560, "0.0", "en-US" )
+						& "' y='206' fill='#9C9A92' font-size='17' text-anchor='middle'>" & FORMAT ( [Value], "0", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</text>", "" )
+				& CONCATENATEX ( lignes,
+					VAR y = 5 + ( RANKX ( lignes, Mois[mois], , ASC ) - 0.53 ) * haut_ligne
+					RETURN
+						"<text x='0' y='" & FORMAT ( y + 6, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='19'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Mois[mois_libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
+							& IF ( NOT ISBLANK ( Mois[bas] ) && NOT ISBLANK ( Mois[haut] ),
+								"<line x1='" & FORMAT ( 175 + DIVIDE ( Mois[bas], fin ) * 560, "0.0", "en-US" ) & "' x2='" & FORMAT ( 175 + DIVIDE ( Mois[haut], fin ) * 560, "0.0", "en-US" ) & "' y1='" & FORMAT ( y, "0.0", "en-US" ) & "' y2='" & FORMAT ( y, "0.0", "en-US" ) & "' stroke='#5B9AD9' stroke-width='2'/>" )
+							& "<circle cx='" & FORMAT ( 175 + DIVIDE ( Mois[valeur], fin ) * 560, "0.0", "en-US" ) & "' cy='" & FORMAT ( y, "0.0", "en-US" ) & "' r='8' fill='#5B9AD9' stroke='#262624' stroke-width='2'/>"
+							& "<text x='" & FORMAT ( 175 + DIVIDE ( Mois[valeur], fin ) * 560, "0.0", "en-US" ) & "' y='" & FORMAT ( y - 14, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='18' text-anchor='middle'>" & FORMAT ( Mois[valeur], "0.00", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</text>",
+					"" )
+				& "</svg><div style='color:#9C9A92;font-size:17px;line-height:23px;margin-top:4px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "synthese_indice" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div></div>"
+			VAR svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='907' height='343' viewBox='0 0 907 343'>"
+					& "<foreignObject width='907' height='343'><div xmlns='http://www.w3.org/1999/xhtml' style='width:907px;height:343px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
+					& corps & "</div></foreignObject></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( svg, "%", "%25" ), "#", "%23" )
+		displayFolder: Images
+		lineageTag: 5446d7b3-e48c-5eaa-8a19-41cd1315e2ad
+		dataCategory: ImageUrl
+
+	/// Texte de remplacement du graphique du coût par critère.
+	measure 'Texte du coût par critère' =
+			LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_indice" ) & ". " & CONCATENATEX ( FILTER ( Mois, Mois[mesure] = "indice" ), Mois[mois_libelle] & " : " & FORMAT ( Mois[valeur], "0.00", "fr-FR" ) & UNICHAR ( 160 ) & "$" & ", de " & FORMAT ( Mois[bas], "0.00", "fr-FR" ) & UNICHAR ( 160 ) & "$" & " à " & FORMAT ( Mois[haut], "0.00", "fr-FR" ) & UNICHAR ( 160 ) & "$", " ; ", Mois[mois], ASC )
+		displayFolder: Textes
+		lineageTag: af0bb0a3-e253-50e4-ade7-8ecc2bacdbf2
+
+	column mois
+		dataType: string
+		isHidden
+		lineageTag: 4cb87361-92de-5c19-b236-868d23bc5d3d
+		summarizeBy: none
+		sourceColumn: mois
+
+	column mois_libelle
+		dataType: string
+		isHidden
+		lineageTag: f225e39e-0c7b-5254-aa37-b72fb200627f
+		summarizeBy: none
+		sourceColumn: mois_libelle
+
+	column partiel
+		dataType: boolean
+		isHidden
+		lineageTag: aac2129d-b511-5dc9-a82d-d4c7ea7dea27
+		summarizeBy: none
+		sourceColumn: partiel
+
+	column mesure
+		dataType: string
+		isHidden
+		lineageTag: 42d30735-44ad-5077-a073-992d4d23bee9
+		summarizeBy: none
+		sourceColumn: mesure
+
+	column valeur
+		dataType: double
+		isHidden
+		lineageTag: 674e19e8-2887-58a4-bfc9-ec0630490f3f
+		summarizeBy: none
+		sourceColumn: valeur
+
+	column effectif
+		dataType: int64
+		isHidden
+		lineageTag: 22a0cc87-991a-5457-b333-1105cd63d7b8
+		summarizeBy: none
+		sourceColumn: effectif
+
+	column bas
+		dataType: double
+		isHidden
+		lineageTag: f481eef3-57a3-5b74-ab7d-70043058ebf3
+		summarizeBy: none
+		sourceColumn: bas
+
+	column haut
+		dataType: double
+		isHidden
+		lineageTag: e50892f1-ef35-59f6-b273-39f9ad5a23d4
+		summarizeBy: none
+		sourceColumn: haut
+
+	column changement
+		dataType: boolean
+		isHidden
+		lineageTag: 9a500c45-7acd-5f4e-a68d-419f92d29bea
+		summarizeBy: none
+		sourceColumn: changement
+
+	partition fait_mois = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_mois.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"mois", "mois_libelle", "partiel", "mesure", "valeur", "effectif", "bas", "haut", "changement"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"mois", type text}, {"mois_libelle", type text}, {"partiel", type logical}, {"mesure", type text}, {"valeur", type number}, {"effectif", Int64.Type}, {"bas", type number}, {"haut", type number}, {"changement", type logical}})
+				in
+				    Types

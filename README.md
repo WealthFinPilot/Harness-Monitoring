@@ -4,32 +4,28 @@ Un système de management de la qualité mesure ses processus : indicateurs, seu
 projet applique la même démarche à mon outil de travail, le *harness* Claude Code (la
 configuration de skills, sous-agents et hooks qui encadre mes sessions de développement).
 
-Trois questions traitées :
-1. **Où part le coût d'usage ?** Par projet, par mécanisme (session principale contre
-   sous-agents) et par famille de modèle (page « Consommation »).
-2. **L'évaluateur de jalon tient-il son rôle ?** Verdict au premier passage, cycles de correction
-   par contrat, coût de l'évaluation, contrats clos par décision de l'auteur après un dernier refus,
-   contrats jamais évalués ou introuvables (page « Contrôle »).
-3. **Les barrières se déclenchent-elles ?** Événements par hook rapportés aux sessions exposées,
-   décision, catégorie, évolution par semaine ; un hook jamais déclenché s'affiche à zéro
-   (page « Barrières »).
+Une question commande le rapport : **faut-il changer quelque chose à cet outil, quoi, et sur quelle
+preuve ?** Six pages y répondent :
 
-La page « Synthèse » réunit les réponses, un feu et une action par question. La page « Vue
-d'ensemble » décrit toute la période sans la juger : ce que la consommation livre (quatre vues :
-cumul face aux jalons acceptés, croissance des deux totaux d'une semaine à l'autre, coût par jalon
-depuis le début, coût d'une heure de travail),
-session et semaine typiques (médianes), sous-agents et skills les plus sollicités, base de
-connaissances.
+| Page | Ce qu'elle dit |
+|---|---|
+| Synthèse | la réponse du dernier mois clos : décisions proposées, preuve de chacune, date de contrôle |
+| Vue d'ensemble | où va la dépense (jalons de projet, outillage, sans contrat) et ce qu'elle livre |
+| Consommation | ce qui pèse (Pareto des projets, sous-agents et skills) et la conduite des sessions |
+| Contrôle | si l'évaluateur de jalon tient son rôle : premiers passages, refus corrigés, défauts échappés |
+| Barrières | si les garde-fous servent : demandes, réponses connues, déclenchements |
+| Détail | un projet, par clic droit puis « Extraire » |
 
-La question suivante (l'entretien du harness reste-t-il sous 2 % du coût mensuel) attend une
-itération dédiée.
+Le harness calcule la statistique et propose les décisions ; ce projet recalcule les mesures depuis les
+données de base, les recoupe avec celles du harness, et les donne à lire. Une décision affichée est une
+**proposition** : c'est l'auteur qui tranche.
 
 ## Chaîne
 
 ```text
-export public pseudonymisé (12 CSV + export.json)
+export public pseudonymisé (16 CSV + export.json)
   → Python : ingestion rejouable dans DuckDB (pipeline/)
-  → dbt : staging typé, marts du coût et de la qualité en étoile (dbt/)
+  → dbt : staging typé, mesures, feux et textes du rapport (dbt/)
   → Parquet (donnees/mart/)
   → Power BI : modèle TMDL et six pages PBIR (powerbi/)
 ```
@@ -42,30 +38,31 @@ dbt-duckdb, Power BI Desktop au format PBIP.
 ### Source
 
 Le seul fichier d'entrée est un export que le harness produit lui-même, en **variante publique** :
-le projet ne lit jamais les journaux ni les transcripts de Claude Code. Le schéma (version 4) est
+le projet ne lit jamais les journaux ni les transcripts de Claude Code. Le schéma (version 5) est
 le contrat de données ; l'ingestion refuse tout export dont `export.json` porte une autre version
 ou une autre variante.
 
 | Fichier | Grain | Contenu |
 |---|---|---|
-| `sessions.csv` | session | projet, jour, durée, prompts, appels d'API, jetons (total et par catégorie), coût principal, coût sous-agents, temps actif, nature (chantier ou entretien, projet `harness` seul) |
-| `sous_agents.csv` | session × type | lancements, coût, appels, jetons (total et par catégorie) |
-| `modeles.csv` | session × rôle × modèle | appels, coût, jetons (rôle : principal ou sous-agent) |
-| `outils.csv` | session × outil | appels (outils MCP regroupés par serveur) |
-| `skills.csv` | session × skill | invocations |
-| `verdicts.csv` | session × verdict | verdicts de l'évaluateur de jalon |
-| `barrieres.csv` | déclenchement | jour, hook, décision (bloque, demande, signale), outil, agent, projet, session, identifiant d'événement, catégorie (liste fermée), réponse à une demande |
-| `hooks.csv` | hook instrumenté | décisions possibles, début de journalisation, actif |
-| `evaluations.csv` | passage de l'évaluateur | session, contrat, rang du passage dans le contrat, verdict, coût, jour |
-| `contrats.csv` | contrat de jalon | projet, date d'ouverture, statut, nombre de modifications (approximatif), date de clôture, successeur après renommage, défauts échappés |
-| `changements.csv` | objet du harness changé | jour du commit, objet, identifiant, nature, décision liée |
+| `sessions.csv` | session | projet, jour, durée, prompts, appels d'API, jetons, dollars (fil principal, sous-agents, appels internes), temps actif, nature, interventions, contexte et préfixe |
+| `sessions_contrats.csv` | session × contrat | part de la session rattachée au contrat |
+| `sous_agents.csv` | session × type | lancements, relances, appels, jetons, dollars |
+| `modeles.csv` | session × rôle × modèle | appels, jetons, dollars |
+| `efforts.csv` | session × effort | dollars du fil principal par niveau d'effort |
+| `outils.csv`, `skills.csv` | session × outil ou skill | appels (outils MCP regroupés par serveur) |
+| `contrats.csv` | contrat de jalon | projet, ouverture, clôture, statut, nombre de critères, modifications, successeur après renommage, défauts échappés |
+| `evaluations.csv`, `verdicts.csv` | passage ; session × verdict | verdicts de l'évaluateur, rang du passage dans le contrat |
+| `barrieres.csv`, `hooks.csv` | déclenchement ; hook | décision, catégorie, réponse à une demande ; inventaire et début de journalisation |
+| `revues.csv` | mois × mesure | valeur, intervalle, effectif, mois partiel ou non, changement annoncé |
+| `decisions.csv` | mois × rang | règle, action proposée, preuve, effet attendu, date de contrôle |
+| `changements.csv` | objet du harness changé | jour du commit, nature, décision liée |
 | `connaissances.csv` | jour × type | pages créées dans la base de connaissances |
-| `export.json` | export | version et variante du schéma, date, effectifs, période, début de collecte des barrières |
+| `export.json` | export | version et variante du schéma, date, effectifs, seuils des règles |
 
 ### Ce qui a été retiré avant publication
 
-- **Projets pseudonymisés** : `harness` désigne le dépôt de configuration lui-même, les autres
-  sont `P01`, `P02`… La table de correspondance reste privée.
+- **Projets pseudonymisés** : `harness` désigne le dépôt de configuration lui-même, `wiki` la base de
+  connaissances ; ce sont l'outillage. Les autres sont `P01`, `P02`… La table de correspondance reste privée.
 - **Sessions** identifiées par les 12 premiers caractères d'un SHA-256.
 - **Contrats pseudonymisés** (`P03-C01` : projet, puis rang) : le nom de fichier d'un contrat,
   qui décrit le travail, n'est jamais publié.
@@ -76,44 +73,37 @@ ou une autre variante.
 
 ### Unités et règles de lecture
 
-- **Coût pondéré**, en millions d'équivalents tokens d'entrée : entrée × 1, cache écrit × 1,25
-  (5 min) ou × 2 (1 h), cache relu × 0,1, sortie × 5. C'est un indicateur comparatif, **pas un
-  montant en dollars**.
-  Cette unité surestime le coût d'Opus et ne sert plus à décider. Une version en dollars, au tarif
-  public de l'API et modèle par modèle, suit.
+- **Dollars** : jetons valorisés au tarif public de l'API, modèle par modèle. C'est un **équivalent au tarif
+  de l'API, pas une facture** : il sert à comparer, dans le temps et entre projets.
 - **Rien n'est mesuré avant le 2026-10-17** (purge des transcripts à 120 jours) : une semaine
   absente n'est pas un coût nul, et le calendrier commence à cette date.
-- **Coût par modèle** : l'export v1 ne le ventile pas ; la page montre des **appels** par famille
-  de modèle, pas un coût.
+- **Mois partiel** : le mois en cours est toujours marqué ; la réponse de la Synthèse porte sur le dernier
+  mois clos.
+- **Coût d'un jalon** : chaque session est répartie entre les contrats qu'elle a fait avancer
+  (`sessions_contrats.csv`) ; le reste est « sans contrat ». Le coût par critère divise celui d'un jalon
+  accepté par le nombre de critères de son contrat.
+- **Pages V3 du site** : comptées comme jalons dans les volumes et les coûts, à la demande de l'auteur, mais
+  exclues du premier passage et des coûts par jalon et par critère : elles n'ont pas eu de contrat. La part
+  des jalons de projet est toujours donnée avec et sans elles.
 - **Ordre des passages** : le rang `passage` est calculé par l'exporteur sur l'horodatage exact,
   avant l'arrondi au jour ; c'est la seule source de l'ordre, plusieurs passages d'un contrat
   tombant souvent le même jour. Le projet d'un passage est celui de son contrat, jamais celui de
   la session qui l'a lancé.
 - **Statuts de contrat** : `introuvable` = contrat évalué dont le fichier n'existe plus, compté et
   jamais filtré ; `modifications` est un compte approximatif.
-- **Tout taux est affiché avec son effectif** (x / n) : sur 36 contrats évalués, un pourcentage
-  seul ne se lit pas.
+- **Tout taux est affiché avec son effectif**.
 - Une donnée absente est un champ vide, lu comme NULL, jamais comme zéro.
-- **Rendement** : un jalon est un contrat accepté, compté dans la semaine de sa clôture. Le coût
-  par jalon ne divise que la consommation des projets qui ont livré au moins un jalon accepté ;
-  la part restante (« non attribuée ») est affichée à côté. La croissance compare, d'une semaine
-  à l'autre, de combien ont grandi le total des tokens et celui des jalons ; elle n'est calculée que
-  sur une base d'au moins une semaine typique (médiane des semaines closes). Le coût d'une
-  heure rapporte la consommation aux heures actives de Claude (écarts d'au plus 10 min entre messages, définition de
-  l'exporteur ; des sessions parallèles s'additionnent). La semaine en cours n'entre dans aucun
-  ratio.
-- **Barrières** : chaque hook n'est mesuré qu'à partir de son début de journalisation (le
-  2026-11-26 au plus tôt) ; avant, rien n'est montré. Le taux de déclenchement rapporte les
-  événements d'un hook aux sessions commencées depuis ce début (« e / s », pour 10 sessions). La
-  catégorie dit quelle règle a déclenché, pas si le déclenchement était fondé : les faux positifs
-  ne sont pas mesurables. `bloque`, `demande` et `signale` ne s'additionnent pas en « blocages ».
-  Une semaine dont la collecte ne couvre pas 7 jours est marquée partielle.
+- **Deux jugements séparés** : le feu du premier passage compare les derniers jalons à l'objectif de l'auteur
+  (loi binomiale exacte) ; l'alerte du script a son propre seuil. L'un ne vaut pas l'autre.
+- **Barrières** : chaque hook n'est mesuré qu'à partir de son début de journalisation (le 2026-11-26 au plus
+  tôt). La catégorie dit quelle règle a déclenché, pas si le déclenchement était fondé. Une demande toujours
+  acceptée n'est pas forcément inutile.
 
-### Volumétrie (export du 2026-12-04)
+### Volumétrie (export du 2026-12-24)
 
-163 sessions dans 17 projets, 122 lignes de sous-agents, 264 de modèles ; 360,3 M d'équivalents tokens, dont
-11,1 % pour les sous-agents. 57 passages de l'évaluateur sur 44 contrats évalués, 66 contrats en
-tout. 110 barrières de 6 hooks instrumentés, collectées depuis le 2026-11-26.
+278 sessions de 20 projets, du 2026-10-17 au 2026-12-24 ; 1 862 $ au tarif de l'API, dont
+7,2 % pour les sous-agents. 99 contrats de jalon, dont 60 évalués en 82 passages ; 308 déclenchements de
+6 hooks.
 
 ## Règles d'ingestion
 
@@ -123,6 +113,7 @@ tout. 110 barrières de 6 hooks instrumentés, collectées depuis le 2026-11-26.
   la session et du rang, stable d'un export à l'autre) ; `hooks` par sa clé `hook`. Un événement
   ou un hook absent d'un export plus récent est conservé et signalé. Une barrière dont la session
   manque à `sessions.csv` (session en cours au moment de l'export) est chargée et signalée.
+- `revues` et `decisions` sont remplacées en bloc : l'exporteur les recalcule en entier à chaque fois.
 - `evaluations` suit la règle de sa session ; `contrats` est remplacé par sa clé `contrat`. Un
   contrat absent d'un export plus récent est conservé et signalé. Les passages d'une session
   disparue sont conservés sans rang : l'exporteur a renuméroté leur contrat sans eux.
@@ -142,7 +133,7 @@ Prérequis : Python 3.14, Windows pour Power BI Desktop.
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
 
-# Tests de l'ingestion sur le jeu synthétique (v1 puis v2, cas piégés inclus)
+# Tests de l'ingestion, des calculs (valeurs en dur) et des contrôles, sur jeux synthétiques
 .venv/Scripts/python -m pytest -v
 
 # Chaîne complète sur le jeu synthétique, dans un dossier jetable
@@ -176,10 +167,19 @@ git config core.hooksPath outils/hooks
 ```
 
 Contrôle complet avant publication (dernier commit et index, Parquet compris) :
-`bash outils/controle_publication.sh`. Recoupement des indicateurs entre l'export et
-les marts, en Python pur : `outils/recoupement_synthese.py`, `outils/recoupement_vue_ensemble.py`,
-`outils/recoupement_qualite.py` et `outils/recoupement_barrieres.py`, à lancer avec
-`.venv/Scripts/python`.
+`bash outils/controle_publication.sh`.
+
+### Contrôler le rapport
+
+```bash
+.venv/Scripts/python outils/recoupement_revue.py         # marts recalculés en Python pur depuis l'export
+.venv/Scripts/python outils/controle_rapport.py          # pages, signets, mentions, aucun seuil en dur
+.venv/Scripts/python outils/controle_ancienne_unite.py   # aucune trace de l'unité d'avant les dollars
+```
+
+Chacun sort en code 1 au premier écart. Le modèle et les pages sont **générés**
+(`outils/generer_modele.py`, `outils/generer_pages.py`) : les phrases et les chiffres viennent des marts, le
+rapport ne fait que les dessiner.
 
 ## Structure du dépôt
 
@@ -187,28 +187,23 @@ les marts, en Python pur : `outils/recoupement_synthese.py`, `outils/recoupement
 |---|---|
 | `pipeline/` | ingestion (`ingestion.py`), commande complète (`__main__.py`), jeu synthétique (`synthetique.py`) |
 | `dbt/` | sources, staging (une vue par CSV), marts en Parquet, tests `unique` / `not_null` / cohérence |
-| `tests/` | tests de l'ingestion et de la chaîne de bout en bout |
+| `tests/` | tests de l'ingestion, des calculs, des feux et de la chaîne de bout en bout |
 | `donnees/export/` | export réel, variante publique |
-| `donnees/synthetique/` | jeu synthétique v1 et v2, même schéma |
+| `donnees/synthetique/` | jeux synthétiques : deux états successifs (v1, v2) et cas calculables à la main (cas) |
 | `donnees/mart/` | Parquet des marts consommés par Power BI |
 | `powerbi/` | modèle sémantique (TMDL) et rapport (PBIR) au format PBIP |
-| `outils/` | génération des pages PBIR, contrôles de cohérence et de recoupement, contrôle de publication, filtre git |
+| `outils/` | génération du modèle et des pages, contrôles et recoupement, contrôle de publication, filtre git |
 
 ## Limites et suite
 
-- Un jalon n'a pas de taille : le coût par jalon mêle des contrats d'une journée et de trois
-  semaines. Le nombre de critères par contrat, absent de l'export, en ferait une unité stable.
-  Le temps de travail par jalon n'est pas mesurable : aucune session n'est rattachée à un contrat,
-  sauf celles qui l'évaluent. Un projet travaillé depuis la session d'un autre dossier reste non
-  attribué.
-
-- Une seule source (Claude Code) : la dimension `agent_code` existe dès le staging, mais aucune
-  comparaison entre agents de code n'est faite.
-- La part de l'entretien du harness sous le plafond de 2 % reste à calculer : l'export distingue
-  les sessions de chantier et d'entretien, le jugement attend un mois clos.
-- Un projet renommé porte deux pseudonymes dans l'export. Il est regroupé sous son nom actuel quand
-  ses contrats le prouvent : tous « introuvables », tous repris par un même autre projet
-  (`stg_projets_renommes`). Un projet renommé sans contrat n'est pas détecté : sa consommation
-  reste alors sur deux lignes.
-- La page « Contrôle » compte les contrats acceptés après un dernier refus et ceux jamais évalués ; elle ne
-  dit pas pourquoi (l'évaluateur est optionnel pour un jalon sans code).
+- Le coût par critère compare des jalons dont les critères n'ont pas tous le même poids : il se lit en
+  médiane, avec son intervalle, jamais jalon par jalon.
+- Le premier passage porte sur les 20 derniers jalons évalués : une série de refus y pèse plusieurs semaines.
+- Les défauts échappés dépendent de ce que l'auteur déclare, sur les seuls jalons suivis : zéro veut dire
+  « aucun déclaré », pas « aucun ».
+- Le coût d'un skill n'existe pas dans l'export : les skills se comparent en appels.
+- L'entretien du harness (plafond de 2 % du coût mensuel) se juge sur un mois clos : pas encore jugé.
+- Une seule source (Claude Code) : la dimension `agent_code` existe dès le staging, mais aucune comparaison
+  entre agents de code n'est faite.
+- Un projet renommé est regroupé sous son nom actuel quand ses contrats le prouvent
+  (`stg_projets_renommes`) ; renommé sans contrat, il reste sur deux lignes.

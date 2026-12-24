@@ -1,0 +1,66 @@
+/// Jalons de projet terminés et effort cumulé, par semaine close.
+table Trajectoire
+	lineageTag: 4ddb98ae-1362-573e-9995-03ca6d591b6e
+
+	/// Jalons de projet terminés depuis la première semaine comparée, pages V3 comprises.
+	measure 'Jalons cumulés' =
+			SUM ( Trajectoire[jalons_cumules] )
+		formatString: 0
+		displayFolder: Mesures
+		lineageTag: 66ad16a1-d514-57e4-9ee9-74b70d24ccd4
+
+	/// Semaine et nombre de jalons terminés, à côté du point.
+	measure 'Étiquette du point' =
+			SELECTEDVALUE ( Trajectoire[Semaine] ) & " : " & FORMAT ( [Jalons cumulés], "0" )
+		displayFolder: Textes
+		lineageTag: a5f6aac3-3b0e-5a85-9b13-b6c72b960f14
+
+	/// Borne haute de l'axe : de la place pour l'étiquette du dernier point.
+	measure 'Haut de l''axe des jalons' =
+			ROUNDUP ( 1.2 * MAXX ( ALL ( Trajectoire ), Trajectoire[jalons_cumules] ), -1 )
+		formatString: 0
+		displayFolder: Mesures
+		lineageTag: 3967e22e-9660-5be7-aa7c-938b7b7e4590
+
+	/// Semaine ISO, forme courte.
+	column Semaine
+		dataType: string
+		lineageTag: d58eb605-07a2-522b-8887-7ad0ee644fab
+		summarizeBy: none
+		sourceColumn: semaine_courte
+		sortByColumn: debut_semaine
+
+	/// Effort cumulé des jalons terminés.
+	column 'Effort cumulé'
+		dataType: double
+		formatString: #,0" $"
+		lineageTag: 98bc1afe-a7c2-5fbe-89a4-8dd093d74216
+		summarizeBy: none
+		sourceColumn: usd_cumule
+
+	column debut_semaine
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 279e7503-4853-5006-a947-959526ccb5d7
+		summarizeBy: none
+		sourceColumn: debut_semaine
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column jalons_cumules
+		dataType: double
+		isHidden
+		lineageTag: 615f9ce6-e100-5921-b24e-1b68c374bcf5
+		summarizeBy: none
+		sourceColumn: jalons_cumules
+
+	partition fait_trajectoire = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_trajectoire.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"semaine_courte", "usd_cumule", "debut_semaine", "jalons_cumules"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"semaine_courte", type text}, {"usd_cumule", type number}, {"debut_semaine", type date}, {"jalons_cumules", type number}})
+				in
+				    Types

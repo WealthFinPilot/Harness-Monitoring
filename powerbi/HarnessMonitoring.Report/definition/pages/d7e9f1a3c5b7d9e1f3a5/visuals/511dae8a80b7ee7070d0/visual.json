@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "511dae8a80b7ee7070d0",
   "position": {
-    "x": 760,
-    "y": 4,
-    "z": 400,
-    "height": 40,
-    "width": 400,
-    "tabOrder": 400
+    "x": 102,
+    "y": 29,
+    "z": 200,
+    "height": 34,
+    "width": 600,
+    "tabOrder": 200
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "~/harness-monitoring › detail",
+                    "value": "~/harness-monitoring › détail",
                     "textStyle": {
                       "fontFamily": "Consolas",
-                      "fontSize": "15px",
+                      "fontSize": "17px",
                       "color": "#9C9A92"
                     }
                   }

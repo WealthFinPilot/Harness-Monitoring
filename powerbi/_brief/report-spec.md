@@ -1,103 +1,69 @@
 # Spécification du rapport — « Pilotage du harness Claude Code »
 
-Spécification du jalon 4 (« Synthèse décisionnelle »), complétée au jalon 5 par la page « Vue
-d'ensemble » : une page de synthèse en tuiles, une page descriptive, trois pages thème en annexe,
-une page de détail par extraction. La
-maquette validée avant construction fait foi pour l'habillage ; ce document fixe la structure,
-que `outils/controle_rapport.py` vérifie sur le PBIR.
+Structure du rapport au jalon 7 (dollars, six pages). La maquette validée le 2026-12-23 fait foi pour
+l'habillage ; ce document fixe ce que chaque page doit dire, et `outils/controle_rapport.py` le vérifie
+sur le PBIR, le TMDL, le SQL et les données.
 
 ## Identité du rapport
-- Nom : HarnessMonitoring (PBIP : rapport PBIR et modèle sémantique TMDL, Import, Parquet).
-- Public : l'auteur pour le pilotage du harness ; recruteurs et lecteurs du portfolio, sur la
-  version pseudonymisée.
-- But : depuis la Synthèse, sans aide, donner en 3 minutes au plus la réponse, la couleur du feu
-  et l'action attendue pour chacune des 4 questions ; trouver le projet le plus coûteux de la
-  dernière semaine close en 2 clics au plus (critère C4 du jalon 4).
+- Nom : HarnessMonitoring (PBIP : rapport PBIR et modèle sémantique TMDL, import de fichiers Parquet).
+- Public : l'auteur, pour décider s'il faut changer quelque chose à son harness ; recruteurs et lecteurs
+  du portfolio, sur la version pseudonymisée.
+- But : depuis la Synthèse seule, en moins de deux minutes, dire s'il faut changer quelque chose, quoi,
+  et sur quelle preuve.
 - Livraison : PBIP local ; aucune publication sur le service.
 
-## Liaison au modèle sémantique
-- Modèle local `HarnessMonitoring`, liaison `byPath` → `../HarnessMonitoring.SemanticModel`.
-- Paramètres Power Query : `Dossier des marts` (chemin local de `donnees/mart/`) et
-  `Fichier des noms réels` (facultatif, fichier privé hors dépôt) ; tous deux neutralisés au
-  commit par le filtre git `chemin-neutre`.
-
-## Décisions et contraintes
-- Une question par tuile, une phrase-réponse, un feu, une action. Les phrases, les feux, les
-  règles et les actions viennent des marts (`fait_synthese`, seeds `reglage_feux`,
-  `actions_feux`) : aucun poids ni seuil de feu écrit en DAX ou dans un texte du rapport. Seule
-  constante de définition : le seuil de 80 % du Pareto (`fait_pareto_fenetre`, mesure `Seuil des
-  80 %`).
-- Feux : vert « rien d'anormal détectable », orange, rouge « action requise », gris « non
-  mesurable » ; limites selon l'effectif (lois binomiale et de Poisson exactes, tuile 1 sur
-  l'écart à la médiane des 4 semaines précédentes). Le statut est toujours écrit en mots à côté
-  de la couleur.
-- Temps : jour UTC et semaine ISO ; toute date se lit dans la table `Repère` (mart
-  `dim_maintenant` : date d'arrêt des données, semaine close, fenêtre active), jamais la date
-  du jour.
-- Coût en millions d'équivalents tokens d'entrée (M), jamais en dollars.
-- Projets pseudonymisés ; le nom réel ne s'affiche que si le fichier privé de correspondance est
-  désigné, sinon repli sur le pseudonyme ; un projet non attribué s'affiche « projet non
-  identifié ».
-- Chiffres : jamais en dur dans une zone de texte (seule date admise : 2026-10-17, début de la
-  collecte) ; tout chiffre affiché vient d'une mesure.
-
-## Récit
-1. Consommation — Où part la consommation du harness ? Semaine close comparée à sa référence,
-   puis qui consomme sur la fenêtre active (Pareto), le cumul ne venant qu'en second.
-2. Contrôle — Le contrôle de fin de jalon fonctionne-t-il ? Répartition des issues (premier
-   coup, après correction, tranché par Sébastien) contre la cible, jamais un taux seul.
-3. Barrières — Les barrières gênent-elles le travail ? Demandes de confirmation pour 10
-   sessions contre la cible ; seul l'excès est une gêne.
-4. Entretien — L'entretien du harness reste-t-il sous 2 % ? Gris tant que la part sur un mois
-   clos n'est pas calculée ; l'export v4 distingue les sessions d'entretien.
-
-La Vue d'ensemble ne répond à aucune question et ne porte aucun feu : elle décrit toute la période
-mesurée. Ses médianes sont calculées en dbt, jamais en DAX, et ne réagissent à aucun segment.
-
-## Identité visuelle
-- Console sombre aux couleurs d'Anthropic (gris chauds) : fenêtre de terminal avec ses trois
-  points, chemin `~/harness-monitoring › page`, robot en pixels original (pas la mascotte
-  officielle), mention « projet personnel, non affilié à Anthropic ».
-- Séries : argile `#D97757` (série principale), ciel `#5B9AD9`, avoine `#E3DACC`, validées sur
-  fond sombre ; feux : vert `#0AAC23`, orange `#D29922`, rouge, gris.
-- Fonds : `#141413` (page), `#1F1E1D` (fenêtre et blocs), `#262624` (cartes), `#30302E` (boîtes
-  d'icône) ; texte `#FAF9F5`, secondaire `#9C9A92`.
-- Typographie : Segoe UI ; Consolas pour les titres et la phrase-réponse des pages thème.
-
-## Plan des pages (1920 × 1080)
-| Page | Contenu | Interactions |
+## Qui calcule quoi
+| Contenu | Source | Le projet |
 |---|---|---|
-| Synthèse (première, active) | Titre, date d'arrêt des données, bilan des feux ; 4 tuiles : icône et thème, question, feu en mots, phrase-réponse, chiffre clé avec seuil et tendance, règle d'une ligne, action, lien | lien « Voir le détail → » vers la page thème (Entretien : pas de page, la tuile dit pourquoi) |
-| Vue d'ensemble | Phrase du portrait en titre, sans feu ; 4 cartes (consommation cumulée, session typique, semaine typique, base de connaissances) ; rendement par semaine, graphique combiné à deux axes visibles et quatre vues (Cumul : consommation et jalons acceptés cumulés ; Croissance : croissance des deux totaux d'une semaine à l'autre, base minimale d'une semaine typique ; Coût par jalon depuis le début, part non attribuée en sous-titre ; Coût d'une heure : M par heure active), formats dynamiques selon la vue, légende en image, unité sur chaque chiffre, semaine en cours marquée et hors des ratios ; pages créées et consultations par semaine ; cinq premiers sous-agents (M) et cinq premiers skills (appels), depuis le début de la mesure | segment Cumul / Croissance / Coût par jalon / Coût d'une heure (table de choix sans relation) ; page descriptive ; « — » si l'historique de la base n'a pas été lu à l'export |
-| Consommation | Feu et phrase-réponse en titre ; 4 cartes (semaine close, fenêtre active, part des sous-agents, projets à 80 %) ; Pareto de la fenêtre active ; consommation par semaine ; cumul top 3 | segment Projets / Skills / Types de sous-agent ; extraction depuis le cumul |
-| Contrôle | Titre ; 4 cartes (jalons contrôlés, premier coup, après correction, tranchés) ; issues par projet ; répartition contre la cible ; issues par semaine d'ouverture | extraction depuis les issues par projet |
-| Barrières | Titre ; 4 cartes (demandes, actions bloquées, signalements, barrières jamais déclenchées) ; déclenchements pour 10 sessions par barrière ; demandes par semaine ; demandes par projet (top 5) | extraction depuis les demandes par projet |
-| Détail (masquée) | Titre lié au projet extrait ; 4 cartes ; consommation par semaine, jalons par issue, événements par hook | page d'extraction sur `Projet[Nom affiché]`, bouton retour |
+| Onze mesures mensuelles (dépense, coût par critère, préfixe, contexte…) | CSV de l'export | les recalcule en dbt et les recoupe avec `revues.csv` |
+| Premier passage, intervalles, annonces de changement, décisions | `revues.csv`, `decisions.csv` | les lit, ne les recalcule jamais |
+| Seuils des règles | `export.json` | les lit (`dim_regles`) |
+| Objectifs de l'auteur : 75 % au premier passage, plancher de 50 % pour les jalons de projet | `dbt/seeds/reglage_feux.csv` | juge le premier passage par un feu ; aucune décision n'en découle |
+| Phrases, titres, cartes | marts `fait_titres`, `fait_cartes`, `fait_decisions`, `fait_conduite` | les compose en dbt ; le rapport les dessine |
 
-Chaque page thème et la page de détail portent : retour à la Synthèse (ou à la page
-précédente), onglets des pages thème, bouton « ⓘ Règles de lecture » dont l'info-bulle porte les
-règles (aucun pavé de texte sur la page). Au plus 4 cartes et 4 autres visuels de données par
-page thème.
+Conséquence : aucun chiffre, seuil ni verdict n'est écrit dans une zone de texte, une mesure DAX ou un
+générateur. Pour changer une phrase, on change le mart.
 
-## Besoins côté modèle
-- Tables `Synthèse` (une ligne par tuile), `Séries hebdomadaires`, `Pareto de la fenêtre`,
-  `Repère` (table Maintenant), `Portrait`, `Portrait par semaine` et `Portrait par élément` (Vue
-  d'ensemble, sans relation : aucun segment ne les filtre), `Indicateurs` (mesures des cartes et des graphiques SVG).
-- `Contrats` : colonnes `Issue` (libellé de `fait_contrats.issue`, triée) et `Semaine
-  d'ouverture`.
-- Cartes, courbes et barres de seuil en SVG (`dataCategory: ImageUrl`) : coordonnées formatées
-  `en-US`, textes `fr-FR`, espace insécable avant `? % : ;`.
+## Règles d'affichage
+- Montants en dollars, avec la mention « équivalent au tarif de l'API, pas une facture » au pied de chaque
+  page qui en porte. Contrôle et Barrières n'en portent pas.
+- Un mois que l'export déclare partiel s'écrit « (partiel) » partout où son nom paraît.
+- « changement » ne s'affiche que si `revues.csv` l'annonce ; une décision est « proposée », jamais prise.
+- L'objectif de l'auteur et le seuil d'alerte du script sont deux choses distinctes : ils sont nommés
+  séparément partout où le feu du premier passage paraît.
+- La part des jalons de projet est toujours accompagnée de sa valeur sans les pages V3 du site, qui n'ont
+  ni contrat, ni critère, ni passage de l'évaluateur.
+- Temps : jour UTC, semaine ISO, mois. Toute date vient de la table `Repère`, jamais de la date du jour.
+- Projets pseudonymisés ; le nom réel ne s'affiche que si un fichier privé, hors dépôt, est désigné.
 
-## Notes d'implémentation
-- Génération : `outils/generer_page_synthese.py`, `outils/generer_mesures_pages.py` (table
-  `Indicateurs`), `outils/generer_pages_theme.py` ; habillage et aides PBIR communes dans
-  `outils/charte_console.py`. Les identifiants de page sont stables (liens et extraction).
-- Contrôles : `outils/controle_rapport.py` (structure, critère C3) ; `outils/recoupement_synthese.py`
-  et `outils/recoupement_vue_ensemble.py` (valeurs, feux et phrases recalculés en Python pur) ; `outils/controle_publication.sh` avant
-  tout push.
-- Aperçu et captures : `powerbi-report-author preview --host desktop` (Desktop Store 2.161 ;
-  `PBI_DESKTOP_PATH` sur le `PBIDesktop.exe` du paquet, l'alias `PBIDesktopStore.exe` n'étant plus reconnu).
-- Limites connues de Desktop : le `cardVisual` centre son texte verticalement (alignement haut
-  non exposé) ; l'arrondi `roundEdge` des formes est hors d'échelle, les blocs restent à angles
-  droits ; un enregistrement par Desktop re-sérialise les pages générées (bruit à écarter avant
-  commit).
+## Pages (1920 × 1080)
+| Page | Question | Contenu | Interactions |
+|---|---|---|---|
+| Synthèse (ouverte en premier) | Faut-il changer quelque chose ? | Titre-réponse du dernier mois clos ; décisions proposées avec leur preuve et leur date de contrôle ; coût par critère accepté et son intervalle ; tableau de conduite ; quatre cartes | onglets |
+| Vue d'ensemble | Où va la dépense, et que livre-t-elle ? | Quatre indicateurs, fenêtre de quatre semaines closes contre la précédente ; un graphique à trois vues ; dépense par semaine et par poste | boutons Consommation cumulée, Trajectoire des jalons, Coût par jalon |
+| Consommation | Qu'est-ce qui pèse, et la conduite des sessions a-t-elle changé ? | Tableau de conduite, mois clos contre mois en cours ; Pareto de la fenêtre avec cumul et repère | boutons Projets, Sous-agents, Skills ; extraction par projet |
+| Contrôle | L'évaluateur de jalon tient-il son rôle ? | Quatre cartes, dont les deux feux ; issues des jalons par mois de clôture et par projet | extraction par projet |
+| Barrières | Les garde-fous servent-ils ? | Demandes et réponses connues par barrière ; déclenchements des autres ; proposition du script | onglets |
+| Détail | Qu'a coûté et livré ce projet ? | Dépense du projet par mois ; ses jalons, leur statut, leurs critères et leur coût | page d'extraction : clic droit sur un projet, « Extraire » |
+
+## Choix techniques
+- **Images calculées.** Titres, cartes et tableaux à badge sont des mesures qui rendent du HTML dans une
+  image SVG : Power BI n'offre ni badge ni texte de plusieurs styles dans une cellule. Leur texte de
+  remplacement est lié à une mesure, pour qu'un lecteur d'écran lise le même contenu.
+- **Graphiques natifs** partout où l'infobulle, le tri ou le clic droit servent.
+- **Vues par signets.** Les visuels des trois vues sont superposés ; un signet en montre une et masque les
+  autres. Chaque bouton existe en deux états.
+- **Pareto à axe hiérarchique.** Le nom, puis le montant et la part, sont deux champs de l'axe : c'est le
+  seul moyen natif d'écrire deux lignes sous une barre.
+- Couleurs, tailles et polices : `outils/charte_console.py`, seule source.
+
+## Générer et contrôler
+```bash
+.venv/Scripts/python -m pipeline                    # export → DuckDB → dbt → Parquet
+.venv/Scripts/python outils/generer_modele.py       # TMDL
+.venv/Scripts/python outils/generer_pages.py        # PBIR, signets, thème
+python outils/chemin_neutre.py --local              # chemin de ce poste, neutralisé au commit
+.venv/Scripts/python outils/controle_rapport.py     # structure, mentions, seuils
+.venv/Scripts/python outils/recoupement_revue.py    # valeurs, recalculées en Python pur
+```
+Un enregistrement depuis Desktop réécrit les fichiers générés : l'écarter avant de commiter.

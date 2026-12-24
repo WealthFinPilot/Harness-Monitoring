@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Coût par jalon",
+  "name": "Bookmark1454c03028d1",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "27d34b6a34b565487fea",
+      "441ff03ed21f6a9cf459",
+      "d6a778934cd6fcb6c69c",
+      "7cd45ffdef9b1a0db84b",
+      "4b2a126834f8e0095d51",
+      "910718b91a5718d7a777",
+      "5a14bf04f0249700a7bb",
+      "8cbc2ad7ed229c84556c",
+      "63637bc03730a98ff386",
+      "aa58d890a3a4ed0bfd30",
+      "8eef9548e69f57024bd6",
+      "5de8a35f59eab0302666",
+      "916802bfd3fe5c14a7bf"
+    ],
+    "suppressData": true,
+    "suppressActiveSection": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "b2e4d6f8a0c2e4f6a8b0",
+    "sections": {
+      "b2e4d6f8a0c2e4f6a8b0": {
+        "visualContainers": {
+          "27d34b6a34b565487fea": {
+            "singleVisual": {}
+          },
+          "441ff03ed21f6a9cf459": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "d6a778934cd6fcb6c69c": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "7cd45ffdef9b1a0db84b": {
+            "singleVisual": {}
+          },
+          "4b2a126834f8e0095d51": {
+            "singleVisual": {}
+          },
+          "910718b91a5718d7a777": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "5a14bf04f0249700a7bb": {
+            "singleVisual": {}
+          },
+          "8cbc2ad7ed229c84556c": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "63637bc03730a98ff386": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "aa58d890a3a4ed0bfd30": {
+            "singleVisual": {}
+          },
+          "8eef9548e69f57024bd6": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "5de8a35f59eab0302666": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "916802bfd3fe5c14a7bf": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

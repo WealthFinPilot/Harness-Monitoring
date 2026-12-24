@@ -1,0 +1,97 @@
+/// Issue des jalons acceptés par projet, depuis le début.
+table 'Issues par projet'
+	lineageTag: 68319f78-e730-5849-9b15-d56002906b76
+
+	/// Jalons acceptés du projet depuis le début.
+	measure 'Jalons acceptés' =
+			SUM ( 'Issues par projet'[jalons] )
+		formatString: 0
+		displayFolder: Mesures
+		lineageTag: 68e59b38-75c0-5226-a34e-b1e19111b84a
+
+	/// Dont acceptés du premier coup.
+	measure 'Acceptés du premier coup' =
+			SUM ( 'Issues par projet'[premier_coup] )
+		formatString: 0
+		displayFolder: Mesures
+		lineageTag: 1a6c763c-242d-5b54-aab1-1258a2d8e7fd
+
+	/// Dont acceptés après correction.
+	measure 'Acceptés après correction' =
+			SUM ( 'Issues par projet'[apres_correction] )
+		formatString: 0
+		displayFolder: Mesures
+		lineageTag: ead6dfc9-1505-5e3c-9ec5-c195fcd973d3
+
+	/// Dont tranchés par l'auteur.
+	measure 'Tranchés par l''auteur' =
+			SUM ( 'Issues par projet'[tranche] )
+		formatString: 0
+		displayFolder: Mesures
+		lineageTag: 6638aa67-235f-5707-9871-b116878c79bc
+
+	/// Dont clos sans évaluateur.
+	measure 'Clos sans évaluateur' =
+			SUM ( 'Issues par projet'[sans_evaluateur] )
+		formatString: 0
+		displayFolder: Mesures
+		lineageTag: 9437e083-663b-5cd2-ab87-c61a4df17ab7
+
+	column rang
+		dataType: int64
+		isHidden
+		lineageTag: 16585c3f-3f62-533b-a20e-de0481b22ba9
+		summarizeBy: none
+		sourceColumn: rang
+
+	column projet
+		dataType: string
+		isHidden
+		lineageTag: 1d74e8c1-2b85-547a-aed0-56298e35bcf0
+		summarizeBy: none
+		sourceColumn: projet
+
+	column jalons
+		dataType: int64
+		isHidden
+		lineageTag: be8a1b1b-02e0-58fa-90fb-3d1068a70711
+		summarizeBy: none
+		sourceColumn: jalons
+
+	column premier_coup
+		dataType: int64
+		isHidden
+		lineageTag: a86f2f73-8507-52c1-987b-151d0ca29539
+		summarizeBy: none
+		sourceColumn: premier_coup
+
+	column apres_correction
+		dataType: int64
+		isHidden
+		lineageTag: b99f3d1e-e89c-552c-852f-ac5eec8d5814
+		summarizeBy: none
+		sourceColumn: apres_correction
+
+	column tranche
+		dataType: int64
+		isHidden
+		lineageTag: 23c7f82c-3b52-5d6c-9ced-bdab318cbba7
+		summarizeBy: none
+		sourceColumn: tranche
+
+	column sans_evaluateur
+		dataType: int64
+		isHidden
+		lineageTag: 23bf8630-1f54-50b5-bdea-d9ddfba9f480
+		summarizeBy: none
+		sourceColumn: sans_evaluateur
+
+	partition fait_issues_projet = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(#"Dossier des marts" & "fait_issues_projet.parquet")),
+				    Colonnes = Table.SelectColumns(Source, {"rang", "projet", "jalons", "premier_coup", "apres_correction", "tranche", "sans_evaluateur"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"rang", Int64.Type}, {"projet", type text}, {"jalons", Int64.Type}, {"premier_coup", Int64.Type}, {"apres_correction", Int64.Type}, {"tranche", Int64.Type}, {"sans_evaluateur", Int64.Type}})
+				in
+				    Types

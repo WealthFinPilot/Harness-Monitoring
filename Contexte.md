@@ -404,3 +404,7 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   et de la consommation (ratio de 15 %) sont retirés ; la Synthèse répond sur le dernier mois clos ; trajectoire et coût
   par jalon sans l'outillage ; la consommation cumulée reste sur la Vue d'ensemble.
 - 2026-12-23 — Jalon 7 : maquette et contrat validés par l'auteur ; exécution à lancer.
+- 2026-12-23 — Jalon 7, exécution : modèle et pages écrits par deux générateurs (`generer_modele.py`, `generer_pages.py`),
+  textes et chiffres composés en dbt, tableaux à badge et cartes dessinés en image par une mesure ; Pareto à axe
+  hiérarchique natif pour écrire deux lignes sous une barre. `controle_rapport.py` réécrit : il croise PBIR, TMDL, SQL et
+  données, et refuse quinze défauts plantés. Requête DAX du jalon 1, locale et devenue fausse, déplacée dans `jalons/archives/`.
