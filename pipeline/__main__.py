@@ -1,14 +1,16 @@
-"""Commande unique du jalon 1 : export → DuckDB → dbt build → un Parquet par mart.
+"""Commande unique : export → DuckDB → dbt build → un Parquet par mart.
 
 Étapes :
   1. ingestion de l'export dans la base (pipeline/ingestion.py) ; --reconstruire part d'une base
-     absente. Par défaut la base est gardée : c'est elle qui conserve une session disparue de
-     l'export, qu'une reconstruction systématique perdrait sans bruit ;
+     neuve, bâtie à côté et mise à la place de l'ancienne seulement si l'export est accepté. Par
+     défaut la base est gardée : c'est elle qui conserve une session disparue de l'export, qu'une
+     reconstruction systématique perdrait sans bruit ;
   2. suppression des Parquet de donnees/mart/, pour qu'un mart renommé ou retiré ne laisse pas
      un fichier périmé que Power BI continuerait de lire ;
   3. `dbt build` (modèles et tests) par le dbt du même environnement Python que cette commande :
      le `dbt` du PATH est dbt Fusion, sans adaptateur DuckDB ici ;
-  4. contrôle : un Parquet par mart, aucun autre ; relevé des lignes et du coût de chacun ;
+  4. retrait de la ligne factice que dbt-duckdb écrit dans un mart vide ;
+  5. contrôle : un Parquet par mart, aucun autre ; relevé des lignes et des dollars de chacun ;
      libellés de modèle non reconnus (famille « autre ») comptés et nommés.
 
 Usage : .venv/Scripts/python -m pipeline [--export DOSSIER] [--base FICHIER] [--mart DOSSIER]
@@ -26,7 +28,7 @@ from pathlib import Path
 
 import duckdb
 
-from pipeline.ingestion import BASE_DEFAUT, RACINE, ErreurExport, ingerer
+from pipeline.ingestion import BASE_DEFAUT, RACINE, ErreurExport, Rapport, ingerer
 
 EXPORT_DEFAUT = RACINE / "donnees" / "export"
 MART_DEFAUT = RACINE / "donnees" / "mart"
@@ -49,9 +51,24 @@ def executable_dbt() -> str:
 
 
 def supprimer_base(base: Path) -> None:
-    """Supprime la base et son journal d'écriture (.wal), pour repartir d'une base absente."""
+    """Supprime la base et son journal d'écriture (.wal)."""
     for fichier in (base, base.with_name(base.name + ".wal")):
         fichier.unlink(missing_ok=True)
+
+
+def reconstruire(export: Path, base: Path) -> Rapport:
+    """Ingère dans une base neuve, puis la met à la place de `base`. Un export refusé (version,
+    cohérence) ne touche pas la base en place : rien n'est supprimé avant le succès."""
+    neuve = base.with_name(base.name + ".neuve")
+    supprimer_base(neuve)
+    try:
+        rapport = ingerer(export, neuve)
+    except BaseException:
+        supprimer_base(neuve)
+        raise
+    supprimer_base(base)
+    neuve.replace(base)
+    return rapport
 
 
 def lancer_dbt(base: Path, mart: Path) -> int:
@@ -63,6 +80,24 @@ def lancer_dbt(base: Path, mart: Path) -> int:
            "DBT_USE_COLORS": "false"}
     commande = [executable_dbt(), "build", "--project-dir", str(DBT), "--profiles-dir", str(DBT)]
     return subprocess.run(commande, env=env, cwd=DBT).returncode
+
+
+def retirer_lignes_factices(mart: Path) -> None:
+    """dbt-duckdb écrit une ligne toute vide dans le Parquet d'un modèle `external` sans résultat,
+    pour en garder le schéma ; Power BI l'afficherait comme une ligne blanche. DuckDB sait écrire
+    un Parquet de zéro ligne : la ligne est retirée ici, une fois pour tous les lecteurs."""
+    with duckdb.connect(":memory:") as con:
+        for fichier in sorted(mart.glob("*.parquet")):
+            colonnes = [r[0] for r in con.execute("DESCRIBE SELECT * FROM read_parquet(?)",
+                                                  [fichier.as_posix()]).fetchall()]
+            vide = " AND ".join(f'"{c}" IS NULL' for c in colonnes)
+            factices = con.execute(f"SELECT count(*) FROM read_parquet(?) WHERE {vide}",
+                                   [fichier.as_posix()]).fetchone()[0]
+            if factices:
+                neuf = fichier.with_suffix(".neuf")
+                con.execute(f"COPY (SELECT * FROM read_parquet('{fichier.as_posix()}') WHERE NOT ({vide})) "
+                            f"TO '{neuf.as_posix()}' (FORMAT parquet, COMPRESSION zstd)")
+                neuf.replace(fichier)
 
 
 def controler_marts(base: Path, mart: Path) -> list[str]:
@@ -77,10 +112,10 @@ def controler_marts(base: Path, mart: Path) -> list[str]:
         for nom in sorted(attendus):
             fichier = (mart / f"{nom}.parquet").as_posix()
             colonnes = [r[0] for r in con.execute("SELECT name FROM parquet_schema(?)", [fichier]).fetchall()]
-            cout = next((c for c in ("cout_total_m", "cout_m") if c in colonnes), None)
-            somme = f"coalesce(sum({cout}), 0)" if cout else "NULL"  # mart vide : coût nul, pas NULL
+            usd = next((c for c in ("usd_total", "usd") if c in colonnes), None)
+            somme = f"coalesce(sum({usd}), 0)" if usd else "NULL"  # mart vide : zéro dollar, pas NULL
             n, total = con.execute(f"SELECT count(*), {somme} FROM read_parquet(?)", [fichier]).fetchone()
-            lignes.append(f"   {nom:24} {n:6} lignes" + (f"   coût {total:.6f} M" if cout else ""))
+            lignes.append(f"   {nom:24} {n:6} lignes" + (f"   {total:.6f} $" if usd else ""))
     with duckdb.connect(str(base), read_only=True) as con:
         autres = con.execute("SELECT modele, sum(appels) FROM staging.stg_modeles "
                              "WHERE famille = 'autre' GROUP BY modele ORDER BY modele").fetchall()
@@ -91,26 +126,25 @@ def controler_marts(base: Path, mart: Path) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Enchaîne les quatre étapes ; code 0 si tout passe, 1 au premier échec."""
+    """Enchaîne les cinq étapes ; code 0 si tout passe, 1 au premier échec."""
     if isinstance(sys.stdout, io.TextIOWrapper):  # console Windows en cp1252 : accents illisibles sinon
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(description="Export → DuckDB → dbt → Parquet (jalon 1).")
+    p = argparse.ArgumentParser(description="Export → DuckDB → dbt → Parquet.")
     p.add_argument("--export", type=Path, default=EXPORT_DEFAUT)
     p.add_argument("--base", type=Path, default=BASE_DEFAUT)
     p.add_argument("--mart", type=Path, default=MART_DEFAUT)
     p.add_argument("--reconstruire", action="store_true", help="partir d'une base absente")
     args = p.parse_args(argv)
 
-    if args.reconstruire:
-        supprimer_base(args.base)
     # En tête de sortie : la commande et l'état de la base au départ, pour que la sortie brute
     # suffise comme preuve (C2 exige un départ « depuis une base absente »). Arguments tels que
     # tapés, sans chemin résolu : la sortie ne doit pas porter de chemin de poste.
     arguments = " ".join(argv if argv is not None else sys.argv[1:])
     print(f"Commande : python -m pipeline {arguments}".rstrip())
-    print(f"Base au départ : {'existante' if args.base.exists() else 'absente'}", flush=True)
+    etat = "existante" if args.base.exists() else "absente"
+    print(f"Base au départ : {etat}" + (" ; reconstruite depuis zéro" if args.reconstruire else ""), flush=True)
     try:
-        rapport = ingerer(args.export, args.base)
+        rapport = reconstruire(args.export, args.base) if args.reconstruire else ingerer(args.export, args.base)
     except ErreurExport as e:
         print(e, file=sys.stderr)
         return 1
@@ -122,6 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     if lancer_dbt(args.base, args.mart) != 0:
         print("dbt build en échec.", file=sys.stderr)
         return 1
+    retirer_lignes_factices(args.mart)
 
     print("Marts écrits en Parquet :", *controler_marts(args.base, args.mart), sep="\n")
     return 0

@@ -1,6 +1,6 @@
 models:
   - name: stg_sessions
-    description: Une ligne par session ; coûts en millions d'équivalents tokens d'entrée.
+    description: Une ligne par session ; montants en dollars, équivalents au tarif de l'API.
     columns:
       - name: session
         data_tests: [unique, not_null]
@@ -37,7 +37,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [principal, sous-agent]
+                values: [principal, sous-agent, interne]
       - name: famille
         data_tests:
           - accepted_values:
@@ -75,7 +75,7 @@ models:
         data_tests: [not_null]
 
   - name: stg_barrieres
-    description: Déclenchements de hooks, un par `evenement` (clé d'ingestion de la version 3).
+    description: Déclenchements de hooks, un par `evenement`.
     columns:
       - name: evenement
         data_tests: [unique, not_null]
@@ -92,6 +92,11 @@ models:
         data_tests: [not_null]
       - name: categorie
         data_tests: [not_null]
+      - name: reponse
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [acceptée, refusée, inconnue]
 
   - name: stg_hooks
     description: Inventaire des hooks instrumentés, un par hook.
@@ -104,7 +109,7 @@ models:
         data_tests: [not_null]
 
   - name: stg_export
-    description: Bornes du dernier export ingéré, une seule ligne.
+    description: Bornes et seuils du dernier export ingéré, une seule ligne.
     columns:
       - name: periode_fin
         data_tests: [unique, not_null]
@@ -133,8 +138,6 @@ models:
               arguments:
                 to: ref('stg_contrats')
                 field: contrat
-      - name: cout_m
-        data_tests: [not_null]
       - name: jour
         data_tests: [not_null]
 
@@ -159,6 +162,71 @@ models:
       - name: projet
         data_tests: [unique, not_null]
       - name: projet_actuel
+        data_tests: [not_null]
+
+  - name: stg_efforts
+    description: Montant du fil principal par session et effort.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, effort]
+    columns:
+      - name: session
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sessions')
+                field: session
+      - name: usd
+        data_tests: [not_null]
+
+  - name: stg_sessions_contrats
+    description: Part de chaque session qui revient à un contrat ; les parts d'une session somment à 1.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [session, contrat]
+    columns:
+      - name: session
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sessions')
+                field: session
+      - name: contrat
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_contrats')
+                field: contrat
+      - name: part
+        data_tests: [not_null]
+
+  - name: stg_revues
+    description: La page du harness, une ligne par mois et mesure ; lue, jamais corrigée.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [mois, mesure]
+    columns:
+      - name: mois
+        data_tests: [not_null]
+      - name: mesure
+        data_tests: [not_null]
+      - name: partiel
+        data_tests: [not_null]
+
+  - name: stg_decisions
+    description: Décisions proposées par le script, au plus `decisions_max` par mois.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [mois, rang]
+    columns:
+      - name: action
         data_tests: [not_null]
 
   - name: stg_changements
@@ -209,7 +277,9 @@ unit_tests:
             ('G-C02', 'G', 'introuvable', null),
             ('H-C01', 'H', 'introuvable', 'H-C02'),  -- H : successeur dans le même projet
             ('H-C02', 'H', 'introuvable', 'H-C01'),
-            ('I-C01', 'I', 'introuvable', 'Z-C09')   -- I : successeur absent de l'export
+            ('I-C01', 'I', 'introuvable', 'Z-C09'),  -- I : successeur absent de l'export
+            ('J-C01', 'J', 'introuvable', 'harness-C01'),  -- J : vers un projet d'outillage
+            ('harness-C01', 'harness', 'accepté', null)
           ) as t (contrat, projet, statut, successeur)
     expect:
       rows:

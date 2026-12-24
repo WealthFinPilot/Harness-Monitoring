@@ -1,0 +1,10 @@
+jour,hook,decision,outil,agent,projet,session,evenement,categorie,reponse
+2026-11-27,confirmer-push,demande,Bash,,P01,84b81c6edfaa,992b9e21bd46,push,acceptée
+2026-12-01,barriere-suppression,demande,Bash,,P01,0b0b0c2474c9,0075407025de,push,acceptée
+2026-12-01,confirmer-push,demande,Bash,,P02,0b0b0c2474c9,19837ab74ed6,push,acceptée
+2026-12-02,barriere-suppression,demande,Bash,,P01,0b0b0c2474c9,5d3692eb3740,push,acceptée
+2026-12-02,confirmer-push,demande,Bash,,P02,99f4f802e468,e68b337c8d38,push,refusée
+2026-12-03,protect-secrets,bloque,Bash,,P02,99f4f802e468,214007fd32b0,push,
+2026-12-03,protect-secrets,bloque,Bash,,P02,99f4f802e468,d12a454122b5,push,
+2026-12-09,confirmer-push,demande,Bash,,P05,a21b9a56ca29,443b10189496,push,acceptée
+2026-12-15,confirmer-push,demande,Bash,,P02,2ee752a1e1b2,4c58b3b9562d,push,inconnue

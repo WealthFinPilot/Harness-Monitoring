@@ -1,0 +1,2 @@
+mois,rang,regle,action,preuve,effet,controle
+2026-11,1,R5,confirmer-push : journaliser au lieu de demander,aucun refus sur les 60 dernières demandes,moins d'interventions par jalon,2027-01-10

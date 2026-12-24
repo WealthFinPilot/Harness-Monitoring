@@ -1,0 +1,22 @@
+-- Issue des jalons acceptés (pages exclues), par mois de clôture : une ligne par mois et issue
+-- présente. Les passages faits sous un ancien nom de projet comptent pour le contrat repris.
+with issues (issue, issue_libelle, ordre_issue) as (
+    values ('premier_coup', 'Premier coup', 1),
+           ('apres_correction', 'Après correction', 2),
+           ('tranche', 'Tranché', 3),
+           ('sans_evaluateur', 'Sans évaluateur', 4)
+)
+
+select
+    c.mois_clos as mois,
+    {{ majuscule(nom_mois('c.mois_clos')) }} || case when c.mois_clos >= m.mois_courant then ' (partiel)' else '' end
+        as mois_libelle,
+    i.issue,
+    i.issue_libelle,
+    i.ordre_issue,
+    count(*) as jalons
+from {{ ref('fait_contrats') }} as c
+join issues as i on i.issue = c.issue
+cross join {{ ref('dim_maintenant') }} as m
+group by all
+order by mois, ordre_issue

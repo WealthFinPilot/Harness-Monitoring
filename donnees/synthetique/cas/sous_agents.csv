@@ -1,0 +1,6 @@
+session,type,lancements,appels_api,jetons_bruts,jetons_entree,jetons_cache_ecrit,jetons_cache_relu,jetons_sortie,usd,relances
+2ee752a1e1b2,Explore,1,8,300000,6000,30000,240000,24000,4,0
+2ee752a1e1b2,bibliothecaire,1,3,100000,2000,10000,80000,8000,1,0
+84b81c6edfaa,Explore,1,5,500000,10000,50000,400000,40000,3,0
+a21b9a56ca29,general-purpose,2,20,900000,18000,90000,720000,72000,8,1
+d9bed7fad284,evaluateur-jalon,1,5,400000,8000,40000,320000,32000,2,0

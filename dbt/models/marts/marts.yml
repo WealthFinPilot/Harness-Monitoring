@@ -1,219 +1,34 @@
+# Marts lus par Power BI, un Parquet chacun. Montants en dollars (équivalent au tarif de l'API).
 models:
-  - name: dim_projet
-    description: Une ligne par projet pseudonymisé ayant une session, un contrat ou une barrière.
-    columns:
-      - name: projet
-        data_tests: [unique, not_null]
-      - name: projet_actuel
-        description: Nom actuel d'un projet renommé, son propre pseudonyme sinon ; sert au regroupement et à l'affichage.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_projet')
-                field: projet
-
-  - name: dim_calendrier
-    description: Un jour par ligne, du premier jour mesuré au dernier jour de session, de passage ou de barrière.
-    columns:
-      - name: jour
-        data_tests: [unique, not_null]
-
-  - name: fait_cout_sessions
-    description: Coût par session, en millions d'équivalents tokens d'entrée.
-    columns:
-      - name: session
-        data_tests: [unique, not_null]
-      - name: projet
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_projet')
-                field: projet
-      - name: jour
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_calendrier')
-                field: jour
-
-  - name: fait_cout_sous_agents
-    description: Coût par session et type de sous-agent.
-    data_tests:
-      - combinaison_unique:
-          arguments:
-            colonnes: [session, type_sous_agent]
-    columns:
-      - name: session
-        data_tests: [not_null]
-      - name: projet
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_projet')
-                field: projet
-      - name: jour
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_calendrier')
-                field: jour
-
-  - name: fait_appels_modeles
-    description: Appels par session, rôle et modèle.
-    data_tests:
-      - combinaison_unique:
-          arguments:
-            colonnes: [session, role, modele]
-    columns:
-      - name: session
-        data_tests: [not_null]
-      - name: projet
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_projet')
-                field: projet
-      - name: jour
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_calendrier')
-                field: jour
-
-  - name: fait_evaluations
-    description: >
-      Un passage de l'évaluateur par ligne ; projet du contrat, jamais de la session.
-    columns:
-      - name: session
-        data_tests: [not_null]
-      - name: contrat
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('fait_contrats')
-                field: contrat
-      - name: projet
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_projet')
-                field: projet
-      - name: jour
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_calendrier')
-                field: jour
-
-  - name: fait_contrats
-    description: >
-      Un contrat par ligne : passages, coût de l'évaluation, verdicts du premier et du dernier
-      passage, clôture par décision après un dernier REFUSÉ.
-    columns:
-      - name: contrat
-        data_tests: [unique, not_null]
-      - name: projet
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_projet')
-                field: projet
-      - name: nb_passages
-        data_tests: [not_null]
-      - name: clos_par_decision
-        data_tests: [not_null]
-      - name: issue
-        description: >
-          Issue du contrôle de fin de jalon (contrat évalué et non ouvert, NULL sinon) :
-          premier_coup, apres_correction, tranche, ou indeterminee si le premier verdict ou le
-          statut est illisible.
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ['premier_coup', 'apres_correction', 'tranche', 'indeterminee']
-
-  - name: dim_hook
-    description: >
-      Un hook instrumenté par ligne : événements, sessions exposées, taux pour 10 sessions. Un
-      hook jamais déclenché y figure avec 0.
-    columns:
-      - name: hook
-        data_tests: [unique, not_null]
-      - name: evenements
-        data_tests: [not_null]
-      - name: sessions_exposees
-        data_tests: [not_null]
-
-  - name: fait_barrieres
-    description: Un déclenchement de hook par ligne, identifié par `evenement`.
-    columns:
-      - name: evenement
-        data_tests: [unique, not_null]
-      - name: hook
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_hook')
-                field: hook
-      - name: projet
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_projet')
-                field: projet
-      - name: jour
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_calendrier')
-                field: jour
-      - name: session_connue
-        data_tests: [not_null]
-
-  - name: fait_collecte_semaine
-    description: >
-      Une ligne par hook et semaine ISO de collecte ; 0 événement est un vrai zéro, aucune ligne
-      avant la collecte.
-    data_tests:
-      - combinaison_unique:
-          arguments:
-            colonnes: [hook, semaine_iso]
-    columns:
-      - name: hook
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_hook')
-                field: hook
-      - name: semaine_partielle
-        data_tests: [not_null]
-
   - name: dim_maintenant
-    description: >
-      Une seule ligne : Maintenant (date d'arrêt des données, genere_le), dernière semaine close
-      et bornes de la fenêtre active. Seule référence de temps du projet.
+    description: Une ligne, seule référence de temps (date d'arrêt des données, mois et fenêtres).
     data_tests:
       - une_seule_ligne
     columns:
       - name: maintenant
         data_tests: [not_null]
 
-  - name: fait_skills
-    description: Appels de skills par session, rattachés au projet et au jour de la session.
+  - name: dim_regles
+    description: Une ligne, seuils lus dans export.json et objectifs de l'auteur lus dans le seed.
     data_tests:
-      - combinaison_unique:
-          arguments:
-            colonnes: [session, skill]
+      - une_seule_ligne
+    columns:
+      - name: materialite
+        data_tests: [not_null]
+      - name: plafond_outillage
+        data_tests: [not_null]
+      - name: jalons_indice_minimum
+        data_tests: [not_null]
+      - name: cible_premier_coup
+        data_tests: [not_null]
+
+  - name: dim_projet
+    description: Une ligne par projet pseudonymisé ayant une session, un contrat ou une barrière.
     columns:
       - name: projet
+        data_tests: [unique, not_null]
+      - name: projet_actuel
+        description: Nom actuel d'un projet renommé, son propre pseudonyme sinon.
         data_tests:
           - not_null
           - relationships:
@@ -221,97 +36,145 @@ models:
                 to: ref('dim_projet')
                 field: projet
 
-  - name: fait_pareto_fenetre
-    description: >
-      Pareto de la fenêtre active, une ligne par axe (Projets, Types de sous-agents, Skills) et
-      élément ; projet renseigné sur l'axe Projets seulement.
-    data_tests:
-      - combinaison_unique:
-          arguments:
-            colonnes: [axe, element]
-      - combinaison_unique:
-          arguments:
-            colonnes: [axe, rang]
+  - name: fait_sessions
+    description: Une ligne par session, montants en dollars.
     columns:
-      - name: axe
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['Projets', 'Types de sous-agents', 'Skills']
+      - name: session
+        data_tests: [unique, not_null]
       - name: projet
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_projet')
                 field: projet
+      - name: usd_total
+        data_tests: [not_null]
 
-  - name: fait_synthese
-    description: Une ligne par tuile de la synthèse (question, feu, phrase, règle, action).
+  - name: fait_contrats
+    description: Une ligne par contrat ; coût et gestes répartis, page ou jalon de projet, issue.
     columns:
-      - name: tuile
+      - name: contrat
         data_tests: [unique, not_null]
-      - name: feu
+      - name: est_page
+        data_tests: [not_null]
+      - name: issue
         data_tests:
-          - not_null
           - accepted_values:
               arguments:
-                values: ['vert', 'orange', 'rouge', 'gris']
-      - name: phrase
-        data_tests: [not_null]
-      - name: action
-        data_tests: [not_null]
-      - name: chiffre
-        description: Chiffre clé affiché en gros dans la tuile ; « — » quand le feu est gris.
-        data_tests: [not_null]
-      - name: chiffre_detail
-        description: Précision du chiffre clé (référence, cible, effectif).
-        data_tests: [not_null]
-      - name: tete_semaine
-        description: Projet le plus consommateur de la dernière semaine close (tuile consommation).
+                values: ['premier_coup', 'apres_correction', 'tranche', 'sans_evaluateur']
 
-  - name: fait_synthese_semaine
-    description: >
-      Séries hebdomadaires des mini-courbes ; semaine partielle marquée, jamais comparée seule à
-      une semaine pleine.
+  - name: fait_mois
+    description: La page du harness par mois et mesure ; onze recalculées, deux lues.
     data_tests:
       - combinaison_unique:
           arguments:
-            colonnes: [serie, semaine_iso]
+            colonnes: [mois, mesure]
     columns:
-      - name: partielle
+      - name: mois
+        data_tests: [not_null]
+      - name: partiel
         data_tests: [not_null]
 
-  - name: fait_vue_ensemble
-    description: >
-      Vue d'ensemble, une seule ligne : cumul, médianes, base de connaissances et phrase de titre.
-      Décrit la période entière, ne juge pas.
+  - name: fait_semaine_poste
+    description: Dépense par semaine close et par poste (jalons, outillage, sans contrat).
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [semaine_iso, poste]
     columns:
-      - name: phrase
-        data_tests: [unique, not_null]
-      - name: pages_creees
-        description: NULL si l'historique de la base n'a pas été lu à l'export (pas un zéro).
+      - name: usd
+        data_tests: [not_null]
 
-  - name: fait_vue_semaine
-    description: Consommation, cumul, pages créées et consultations par semaine ISO.
+  - name: fait_kpi
+    description: Les quatre indicateurs, une ligne par fenêtre (`apres`, `avant`).
+    columns:
+      - name: fenetre
+        data_tests:
+          - unique
+          - accepted_values:
+              arguments:
+                values: [apres, avant]
+
+  - name: fait_trajectoire
+    description: Jalons de projet terminés et leur coût, cumulés par semaine depuis S44.
     columns:
       - name: semaine_iso
         data_tests: [unique, not_null]
-      - name: partielle
-        data_tests: [not_null]
 
-  - name: fait_vue_elements
-    description: Types de sous-agents (M) et skills (appels), classés sur toute la période.
+  - name: fait_cout_jalon
+    description: Médiane glissante du coût d'un jalon de projet sous contrat.
+    columns:
+      - name: semaine_iso
+        data_tests: [unique, not_null]
+
+  - name: fait_pareto
+    description: Pareto des projets, sous-agents et skills sur la fenêtre active.
     data_tests:
       - combinaison_unique:
           arguments:
-            colonnes: [axe, element]
+            colonnes: [axe, rang]
       - combinaison_unique:
           arguments:
-            colonnes: [axe, rang]
+            colonnes: [axe, element]
     columns:
       - name: axe
         data_tests:
           - accepted_values:
               arguments:
-                values: ['Sous-agents', 'Skills']
+                values: [Projets, Sous-agents, Skills]
+
+  - name: fait_conduite
+    description: Tableau de conduite en forme longue (mois clos, mois en cours, annonce).
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [mesure, ordre_colonne]
+
+  - name: fait_issues
+    description: Issue des jalons acceptés par mois de clôture.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [mois, issue]
+
+  - name: fait_issues_projet
+    description: Issue des jalons acceptés par projet, depuis le début.
+    columns:
+      - name: projet
+        data_tests: [unique, not_null]
+
+  - name: fait_barrieres_hooks
+    description: Un hook par ligne, demandes et réponses ou déclenchements.
+    columns:
+      - name: hook
+        data_tests: [unique, not_null]
+
+  - name: fait_projet_mois
+    description: Montant et part d'un projet par mois (page Détail).
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [projet_actuel, mois]
+
+  - name: fait_decisions
+    description: Décisions proposées ; `affichee` marque celles de la Synthèse.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [mois, rang]
+
+  - name: fait_cartes
+    description: Cartes du rapport, textes et chiffres composés.
+    data_tests:
+      - combinaison_unique:
+          arguments:
+            colonnes: [page, rang]
+
+  - name: fait_titres
+    description: Titres, sous-titres et notes du rapport.
+    columns:
+      - name: cle
+        data_tests: [unique, not_null]
+      - name: titre
+        data_tests: [not_null]

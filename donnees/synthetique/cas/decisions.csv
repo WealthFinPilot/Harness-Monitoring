@@ -1,0 +1,4 @@
+mois,rang,regle,action,preuve,effet,controle
+2026-12,1,R5,barriere-suppression : journaliser au lieu de demander,aucun refus sur les 60 dernières demandes,moins d'interventions par jalon,2027-02-10
+2026-12,2,R4,Masquer à Claude 2 skill(s) (user-invocable-only),"visibles depuis 60 jours, aucun usage",préfixe en baisse,2027-02-10
+2026-12,3,R3,Passer Explore de high à medium,"20 lancements, aucune relance",coût par lancement en baisse,2027-02-10

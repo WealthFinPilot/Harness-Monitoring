@@ -1,69 +1,78 @@
--- Un contrat par ligne, avec ce que la page 2 lit de ses passages : nombre, coût, verdicts du
--- premier et du dernier passage, et l'indicateur « clos par décision ». Toute la page se calcule
--- sur ce fait, au grain du contrat : un taux « au premier passage » a pour effectif des contrats,
--- pas des passages.
-with passages as (
-    select * from {{ ref('stg_evaluations') }} where contrat is not null
-),
-
-par_contrat as (
-    select
-        contrat,
-        count(*) as nb_passages,
-        sum(cout_m) as cout_evaluation_m
-    from passages
+-- Un contrat par ligne : coût et gestes répartis depuis les sessions, issue du contrôle, et ce que
+-- le contrat est (page V3, jalon de projet).
+--
+-- Page V3 : contrat accepté sans critère, sans fichier de contrat (`modifications` vide), sans
+-- passage d'évaluateur et sans suivi de défauts. Un contrat introuvable a aussi `criteres` vide, et
+-- un contrat rédigé peut n'avoir ni critère ni évaluateur : ni l'un ni l'autre n'est une page.
+-- Une page compte dans les
+-- volumes, les coûts et la trajectoire, jamais dans l'indice, le premier passage, le coût par
+-- jalon ni la page Contrôle.
+with liens as (
+    select contrat, sum(usd) as usd_reparti, sum(interventions) as interventions_reparties
+    from {{ ref('int_liens') }}
     group by contrat
 ),
 
-premier as (
-    select contrat, verdict as verdict_premier
-    from passages
-    where passage = 1
+-- Passages du contrat, ancien nom compris, dans l'ordre : ancien nom, puis jour, puis rang.
+-- first(… order by …) rend le premier selon ce tri, last(…) le dernier.
+passages as (
+    select
+        contrat,
+        count(*) as nb_passages,
+        first(verdict order by nom_actuel, jour, passage) as verdict_premier,
+        last(verdict order by nom_actuel, jour, passage) as verdict_dernier
+    from {{ ref('int_passages') }}
+    group by contrat
 ),
 
-dernier as (
-    -- Dernier passage = rang maximal, jamais dernier jour (même jour fréquent). QUALIFY filtre
-    -- sur le résultat de la fonction de fenêtre, comme WHERE sur une colonne : on garde, dans
-    -- chaque contrat, la ligne de rang le plus élevé. Les rangs NULL (session disparue de
-    -- l'export) sont écartés : leur place dans l'ordre n'est plus connue.
-    select contrat, verdict as verdict_dernier
-    from passages
-    where passage is not null
-    qualify row_number() over (partition by contrat order by passage desc) = 1
+contrats as (
+    select
+        c.*,
+        p.projet_actuel,
+        p.est_outillage,
+        coalesce(e.nb_passages, 0) as nb_passages,
+        e.verdict_premier,
+        e.verdict_dernier,
+        l.usd_reparti,
+        l.interventions_reparties,
+        coalesce(c.statut = 'accepté' and c.criteres is null and c.modifications_approx is null
+                 and e.contrat is null and c.defauts_echappes is null, false) as est_page
+    from {{ ref('stg_contrats') }} as c
+    join {{ ref('dim_projet') }} as p on p.projet = c.projet
+    left join liens as l on l.contrat = c.contrat
+    left join passages as e on e.contrat = c.contrat
 )
 
 select
     c.contrat,
     c.projet,
+    c.projet_actuel,
+    c.est_outillage,
     c.ouvert,
     c.statut,
-    c.modifications_approx,
-    p.contrat is not null as est_evalue,
-    -- 0 passage est un vrai zéro (contrat connu, jamais évalué) ; le coût reste NULL : « pas
-    -- d'évaluation » n'est pas « évaluation gratuite », et une moyenne ne doit pas l'absorber.
-    coalesce(p.nb_passages, 0) as nb_passages,
-    p.cout_evaluation_m,
-    pr.verdict_premier,
-    d.verdict_dernier,
-    -- Clos par décision de l'auteur : statut de clôture ET dernier verdict REFUSÉ ; le statut
-    -- seul ne le dit pas. « introuvable » et « autre » n'ont pas de statut lisible : exclus.
-    coalesce(c.statut in ('accepté', 'refusé', 'abandonné') and d.verdict_dernier = 'REFUSÉ', false)
-        as clos_par_decision,
-    -- Issue du contrôle de fin de jalon, pour un contrat évalué et non ouvert (NULL sinon) :
-    -- source unique de la tuile 2 (fait_synthese) et de la page Contrôle. « indeterminee »
-    -- (premier verdict perdu, statut illisible) sort de la base du feu.
+    c.clos,
+    strftime(c.clos, '%Y-%m') as mois_clos,
+    strftime(c.clos, '%G-W%V') as semaine_clos,
+    c.criteres,
+    c.defauts_echappes,
+    c.successeur,
+    c.est_page,
+    -- Jalon de projet : accepté, hors outillage (sous son nom actuel). Pages comprises.
+    c.statut = 'accepté' and not c.est_outillage as est_jalon_projet,
+    c.nb_passages,
+    c.usd_reparti,
+    c.interventions_reparties,
+    case when c.criteres > 0 then c.usd_reparti / c.criteres end as usd_par_critere,
+    -- Coût mesuré en entier : un contrat ouvert avant le premier jour mesuré a un coût tronqué
+    -- (une page n'a pas ce risque : toutes sont postérieures).
+    c.usd_reparti is not null and (c.est_page or c.ouvert >= m.periode_debut) as cout_complet,
     case
-        when p.contrat is null or c.statut = 'ouvert' then null
-        when pr.verdict_premier = 'ACCEPTÉ' then 'premier_coup'
-        when pr.verdict_premier is not null and d.verdict_dernier = 'ACCEPTÉ' then 'apres_correction'
-        when d.verdict_dernier <> 'ACCEPTÉ' and c.statut in ('accepté', 'refusé', 'abandonné')
-            then 'tranche'
-        else 'indeterminee'
+        when c.statut <> 'accepté' or c.est_page then null
+        when c.verdict_premier is null then 'sans_evaluateur'
+        when c.verdict_premier = 'ACCEPTÉ' then 'premier_coup'
+        when c.verdict_dernier = 'ACCEPTÉ' then 'apres_correction'
+        else 'tranche'
     end as issue
-from {{ ref('stg_contrats') }} as c
-left join par_contrat as p using (contrat)
-left join premier as pr using (contrat)
-left join dernier as d using (contrat)
--- Tri explicite : le Parquet est versionné ; sans ordre fixé, chaque exécution
--- réécrirait un fichier au contenu identique mais aux octets différents.
+from contrats as c
+cross join {{ ref('dim_maintenant') }} as m
 order by c.contrat

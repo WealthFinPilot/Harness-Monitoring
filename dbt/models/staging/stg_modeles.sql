@@ -1,7 +1,6 @@
--- Une ligne par session, rôle (principal | sous-agent) et libellé de modèle, en appels : l'export
--- v1 ne porte pas de coût par modèle. La famille est déduite du libellé par motif ; un libellé non
--- reconnu (« <synthetic> » des transcripts, « ? ») tombe en « autre », compté par la commande
--- `python -m pipeline` plutôt qu'écarté.
+-- Une ligne par session, rôle (principal | sous-agent | interne) et libellé de modèle. Les appels
+-- internes (ceux que Claude Code n'écrit pas dans son transcript) n'ont ni appels ni jetons, un
+-- montant seulement. La famille est déduite du libellé ; un libellé non reconnu tombe en « autre ».
 select
     session,
     role,
@@ -12,5 +11,6 @@ select
         when modele ilike '%haiku%' then 'Haiku'
         else 'autre'
     end as famille,
-    appels
+    appels,
+    usd
 from {{ source('brut', 'modeles') }}

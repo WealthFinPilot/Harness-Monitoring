@@ -1,30 +1,29 @@
-"""Test de bout en bout de `python -m pipeline` sur la v2 synthétique : la chaîne de C2
-(ingestion, dbt build, Parquet) tourne hors de l'export réel, dans un dossier temporaire.
+"""Bout en bout : `python -m pipeline` sur la v2 synthétique, puis le recoupement des marts, et un
+écart planté que le recoupement doit voir.
 
-Lent (dbt dans un sous-processus, une quinzaine de secondes) : une seule exécution, partagée."""
+Lent (dbt dans un sous-processus) : une exécution par module, partagée."""
 from __future__ import annotations
 
 import csv
 from decimal import Decimal
-from pathlib import Path
 
 import duckdb
 import pytest
 
+from outils.recoupement_revue import main as recouper
 from pipeline.__main__ import main, marts_attendus
-
-V2 = Path(__file__).resolve().parents[1] / "donnees" / "synthetique" / "v2"
+from tests.commun import CAS, V2, copier, mart_lignes, reecrire, revue
 
 
 @pytest.fixture(scope="module")
 def execution(tmp_path_factory):
-    """Lance la commande une fois, avec un Parquet périmé déposé d'avance dans le dossier."""
+    """La commande une fois, avec un Parquet périmé déposé d'avance dans le dossier."""
     dossier = tmp_path_factory.mktemp("pipeline")
     mart = dossier / "mart"
     mart.mkdir()
     (mart / "ancien_mart.parquet").write_bytes(b"perime")
-    code = main(["--export", str(V2), "--base", str(dossier / "t.duckdb"),
-                 "--mart", str(mart), "--reconstruire"])
+    code = main(["--export", str(V2), "--base", str(dossier / "t.duckdb"), "--mart", str(mart),
+                 "--reconstruire"])
     return code, mart
 
 
@@ -34,54 +33,58 @@ def test_commande_reussit(execution):
 
 
 def test_un_parquet_par_mart_et_aucun_autre(execution):
-    """Le Parquet périmé est retiré ; il reste exactement un fichier par mart."""
     _, mart = execution
     assert {p.stem for p in mart.glob("*.parquet")} == marts_attendus()
     assert {p.suffix for p in mart.iterdir()} == {".parquet"}
 
 
-def test_cout_total_egal_a_la_somme_de_l_export(execution):
-    """Somme du coût du mart = somme des CSV / 10⁶, au millionième de million (1 token) près."""
+def test_aucun_mart_ne_porte_de_ligne_vide(execution):
+    """dbt-duckdb écrit une ligne toute vide dans un mart sans résultat : le pipeline la retire."""
+    _, mart = execution
+    with duckdb.connect(":memory:") as con:
+        for fichier in mart.glob("*.parquet"):
+            colonnes = [r[0] for r in con.execute("DESCRIBE SELECT * FROM read_parquet(?)",
+                                                  [fichier.as_posix()]).fetchall()]
+            vide = " AND ".join(f'"{c}" IS NULL' for c in colonnes)
+            n = con.execute(f"SELECT count(*) FROM read_parquet(?) WHERE {vide}", [fichier.as_posix()]).fetchone()
+            assert n == (0,), fichier.name
+
+
+def test_montant_total_egal_a_la_somme_de_l_export(execution):
+    """Somme des montants du mart = somme des trois colonnes de sessions.csv."""
     _, mart = execution
     with (V2 / "sessions.csv").open(encoding="utf-8", newline="") as f:
-        attendu = sum(Decimal(l["cout_principal"]) + Decimal(l["cout_sous_agents"])
-                      for l in csv.DictReader(f)) / Decimal(10**6)
-    total = duckdb.sql(f"SELECT sum(cout_total_m) FROM read_parquet('"
-                       f"{(mart / 'fait_cout_sessions.parquet').as_posix()}')").fetchall()[0][0]
-    assert abs(Decimal(str(total)) - attendu) < Decimal("0.000001")
+        attendu = sum(Decimal(l[c]) for l in csv.DictReader(f)
+                      for c in ("usd_principal", "usd_sous_agents", "usd_interne"))
+    assert sum(l["usd_total"] for l in mart_lignes(mart, "fait_sessions")) == pytest.approx(float(attendu), abs=1e-9)
 
 
-def test_calendrier_commence_au_premier_jour_mesure(execution):
-    """Aucun jour avant le 2026-10-17 : une absence de mesure n'apparaît pas comme un zéro."""
+def test_recoupement_sans_ecart(execution):
     _, mart = execution
-    debut = duckdb.sql(f"SELECT min(jour) FROM read_parquet('"
-                       f"{(mart / 'dim_calendrier.parquet').as_posix()}')").fetchall()[0][0]
-    assert str(debut) == "2026-10-17"
+    assert recouper(["--export", str(V2), "--mart", str(mart), "--pages", "0"]) == 0
 
 
-def test_recoupement_qualite_sans_ecart(execution):
-    """C2 sur le synthétique : chaque indicateur de la page 2 est égal entre CSV et Parquet."""
-    from outils.recoupement_qualite import main as recouper
-    _, mart = execution
-    assert recouper(["--export", str(V2), "--mart", str(mart)]) == 0
+def test_recoupement_du_jeu_cas_avec_ses_pages(marts_cas):
+    assert recouper(["--export", str(CAS), "--mart", str(marts_cas), "--pages", "2"]) == 0
 
 
-def test_recoupement_barrieres_sans_ecart(execution):
-    """C2 du jalon 3 sur le synthétique : chaque indicateur de la page 3 est égal entre CSV et
-    Parquet."""
-    from outils.recoupement_barrieres import main as recouper
-    _, mart = execution
-    assert recouper(["--export", str(V2), "--mart", str(mart)]) == 0
+def test_nombre_de_pages_attendu(marts_cas):
+    """Critère C1 : un export qui ne porte pas le nombre de pages attendu est un écart."""
+    assert recouper(["--export", str(CAS), "--mart", str(marts_cas), "--pages", "11"]) == 1
 
 
-def test_hook_a_zero_et_grille_sans_semaine_avant_collecte(execution):
-    """barriere-suppression, actif et jamais déclenché, figure avec 0 ; confirmer-push, journalisé
-    depuis le dimanche 2026-11-01, commence à la semaine 2026-W44, partielle (1 jour)."""
-    _, mart = execution
-    hooks = duckdb.sql(f"SELECT hook, evenements FROM read_parquet('"
-                       f"{(mart / 'dim_hook.parquet').as_posix()}')").fetchall()
-    assert ("barriere-suppression", 0) in hooks
-    premiere = duckdb.sql(f"SELECT semaine_iso, jours_collectes, semaine_partielle FROM read_parquet('"
-                          f"{(mart / 'fait_collecte_semaine.parquet').as_posix()}') "
-                          f"WHERE hook = 'confirmer-push' ORDER BY debut_semaine LIMIT 1").fetchall()[0]
-    assert premiere == ("2026-W44", 1, True)
+@pytest.mark.parametrize("quoi", ["montant", "revue", "rattachement"])
+def test_recoupement_voit_un_ecart_plante(marts_cas, tmp_path, capsys, quoi):
+    """Un montant, une mesure du harness ou une part modifiés dans une copie de l'export : code 1."""
+    export = copier(CAS, tmp_path / "export")
+    if quoi == "montant":
+        def plus_un_dollar(lignes):
+            lignes[0]["usd_principal"] = str(float(lignes[0]["usd_principal"]) + 1)
+            return lignes
+        reecrire(export, "sessions", plus_un_dollar)
+    elif quoi == "revue":
+        revue(export, "2026-11", "cout_appel", valeur=1.04)
+    else:
+        reecrire(export, "sessions_contrats", lambda l: l[1:])
+    assert recouper(["--export", str(export), "--mart", str(marts_cas), "--pages", "2"]) == 1
+    assert "ÉCART" in capsys.readouterr().out

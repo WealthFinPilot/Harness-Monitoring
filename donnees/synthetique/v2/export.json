@@ -1,5 +1,5 @@
 {
-  "version_schema": 4,
+  "version_schema": 5,
   "variante": "public",
   "granularite_temps": "jour UTC",
   "genere_le": "2026-11-21",
@@ -17,5 +17,16 @@
   "plafond_boucle_pct": 2.0,
   "changements": 4,
   "notes": 12,
-  "actif_ecart_max_min": 10
+  "actif_ecart_max_min": 10,
+  "liens": 8,
+  "revue_au": "2026-11-21",
+  "seuils": {
+    "materialite": 0.02,
+    "plafond_outillage": 0.2,
+    "jalons_premier_passage": 20,
+    "reussites_minimum": 10,
+    "demandes_sans_refus": 60,
+    "decisions_max": 3,
+    "jalons_indice_minimum": 5
+  }
 }

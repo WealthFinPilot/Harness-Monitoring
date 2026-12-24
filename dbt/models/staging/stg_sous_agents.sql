@@ -1,9 +1,10 @@
--- Une ligne par session et type de sous-agent ; coût en millions d'équivalents tokens d'entrée.
+-- Une ligne par session et type de sous-agent ; montant en dollars (équivalent API).
 select
     session,
     type as type_sous_agent,
     lancements,
-    cast(cout as double) / 1e6 as cout_m,
+    usd,
     appels_api,
-    jetons_bruts
+    jetons_bruts,
+    relances
 from {{ source('brut', 'sous_agents') }}

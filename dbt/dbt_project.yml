@@ -1,5 +1,5 @@
-# Projet dbt : staging typé (une vue par CSV de l'export), marts du coût (jalon 1) et de la
-# qualité du harness (jalon 2), écrits en Parquet pour Power BI. Les tables sources (schéma `brut`) sont écrites par pipeline/ingestion.py.
+# Projet dbt : staging typé (une vue par CSV de l'export), marts en dollars écrits en Parquet pour
+# Power BI. Les tables sources (schéma `brut`) sont écrites par pipeline/ingestion.py.
 name: harness_monitoring
 version: "1.0.0"
 profile: harness_monitoring
@@ -9,15 +9,23 @@ macro-paths: ["macros"]
 test-paths: ["tests"]
 
 vars:
-  # Premier jour mesuré (purge des transcripts à 120 jours) : rien n'existe avant, et le
-  # calendrier commence ici pour qu'une absence ne soit pas lue comme un zéro.
+  # Premier jour mesuré (purge des transcripts à 120 jours) : rien n'existe avant, et une
+  # absence antérieure ne doit pas se lire comme un zéro.
   debut_mesure: "2026-10-17"
+  # Lundi de S44 : avant, les jalons n'ont presque aucun coût mesuré. La trajectoire, le coût par
+  # jalon et la dépense hebdomadaire partent de là ; le cumul, lui, part du premier jour.
+  debut_vues: "2026-10-26"
+  # Projets d'outillage, comme dans revues.csv. Un projet renommé n'est jamais regroupé sous eux.
+  projets_outillage: ["harness", "wiki"]
 
 models:
   harness_monitoring:
     staging:
       +materialized: view
       +schema: staging
+    intermediate:
+      # Jointures réutilisées par plusieurs marts : recopiées dans chacun, aucune table créée.
+      +materialized: ephemeral
     marts:
       # external (dbt-duckdb) : COPY du résultat vers <external_root>/<modèle>.parquet, puis une
       # vue DuckDB sur ce fichier ; un Parquet par mart, rien d'autre n'est écrit en Parquet.

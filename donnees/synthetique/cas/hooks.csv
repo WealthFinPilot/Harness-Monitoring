@@ -1,0 +1,5 @@
+hook,decisions,journalise_depuis,actif
+barriere-suppression,demande,2026-11-26,oui
+check-python,signale,2026-11-26,oui
+confirmer-push,demande,2026-11-26,oui
+protect-secrets,bloque,2026-11-26,oui
