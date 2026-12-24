@@ -400,3 +400,6 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-12-23 — Jalon 7 (contrat à valider), décisions de l'auteur : la page « Vue d'ensemble » reste (six pages), avec
   quatre KPI dont la part des jalons de projet (plancher 50 %) ; coût par jalon au lieu du coût par critère ; le Pareto
   reste, sur la page Consommation ; premier passage jugé à 75 %, avec un maximum.
+- 2026-12-23 — Jalon 7, tranché par l'auteur : le maximum est le haut du feu binomial ; les feux des barrières (Poisson)
+  et de la consommation (ratio de 15 %) sont retirés ; la Synthèse répond sur le dernier mois clos ; trajectoire et coût
+  par jalon sans l'outillage ; la consommation cumulée reste sur la Vue d'ensemble.
