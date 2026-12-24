@@ -393,3 +393,10 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   consommation mesurée : 6,1 M affiché, 6,8 M sans eux) ; « millions de tokens » désigne des équivalents pondérés.
 - 2026-12-22 — À demander pour l'export v5 : rang global des premiers passages (R2) et rang des demandes par barrière
   (R5), que l'arrondi au jour rend ambigus ; écart médian avec le coût enregistré par Claude Code.
+- 2026-12-23 — Chaque page du site validée et verrouillée en V3 compte comme un jalon (décision de l'auteur) : 12 pages,
+  closes du 2026-12-16 au 2026-12-20. Remplace, pour elles seules, « l'historique reste non attribué » du 2026-12-21 ; les
+  suivantes comptent par leur contrat léger. Elles entrent dans les volumes et les coûts, jamais dans le premier passage ni
+  le coût par critère. Hypothèse : l'accueil en arbre (V3.0, 2026-11-15), publié mais jamais verrouillé, ne compte pas.
+- 2026-12-23 — Jalon 7 (contrat à valider), décisions de l'auteur : la page « Vue d'ensemble » reste (six pages), avec
+  quatre KPI dont la part des jalons de projet (plancher 50 %) ; coût par jalon au lieu du coût par critère ; le Pareto
+  reste, sur la page Consommation ; premier passage jugé à 75 %, avec un maximum.
