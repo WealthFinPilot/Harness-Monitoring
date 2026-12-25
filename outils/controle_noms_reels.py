@@ -41,6 +41,7 @@ PARAMETRE = re.compile(r"^expression 'Fichier des noms réels' = \"([^\"\r\n]*)\
 # trouvaille, avec sa raison.
 TERMES_PUBLICS = (
     "linkedin-post",  # skill du harness, publié en clair par l'export public (skills.csv)
+    "maj-profil-linkedin",  # autre skill du harness, cité par l'export public (decisions.csv)
 )
 
 
