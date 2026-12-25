@@ -420,3 +420,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   20 % retiré de la carte outillage (construction ponctuelle). Évolutions dites « nette » ou « variation normale », avec l'écart.
 - 2026-12-25 — Jalon 7, habillage : fond plus noir et cartes juste au-dessus, robot de Claude Code devant les onglets, mention de
   non-affiliation retirée du rapport, consommation cumulée en aires superposées (non empilées), à la demande de l'auteur.
+- 2026-12-25 — Jalon 7 accepté (évaluateur : C1 à C4 PASS ; C5 accepté par l'auteur). Jalon en cours : aucun. Consommation
+  cumulée ouverte par défaut. Écart connu : la Synthèse n'affiche pas le coût total du mois, visible sur Consommation.
