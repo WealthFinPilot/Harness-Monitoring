@@ -17,13 +17,6 @@ kpi as (
     select * from {{ ref('fait_kpi') }} where fenetre = 'apres'
 ),
 
--- Livrables clos sans vérification, mois par mois : hors du taux, donc dits à côté.
-non_verifies as (
-    select string_agg(sans_verification || ' en ' || lower(mois_libelle), ', ' order by mois) as mois
-    from {{ ref('fait_validation') }}
-    where sans_verification > 0
-),
-
 -- Mesures de conduite dont le script annonce le changement le mois en cours.
 derives as (
     select
@@ -71,10 +64,6 @@ barrieres as (
     from {{ ref('fait_barrieres_hooks') }}
 ),
 
-pages_v3 as (
-    select coalesce(sum(pages), 0) as n from {{ ref('fait_trajectoire') }}
-),
-
 titres as (
     select 'synthese' as cle,
         'Ce que coûtent et livrent mes assistants IA' || chr(160) || ': ' || c.mois_courant_titre as titre,
@@ -92,23 +81,18 @@ titres as (
     union all
 
     select 'synthese_validation', 'Comment les livrables ont été validés',
-        'Min et max' || chr(160) || ': variation normale autour de l''objectif.'
-            || coalesce(' Non vérifiés, hors calcul' || chr(160) || ': ' || n.mois || '.', ''),
+        'Min et max' || chr(160) || ': variation normale autour de l''objectif.',
         'objectif ' || {{ pct('r.cible_sans_arbitrage') }}
-    from r cross join non_verifies as n
+    from r
 
     union all
 
     select 'vue',
         case when k.part_jalons is null then 'Pas encore assez de semaines closes pour comparer.'
              else 'Les livrables de projet portent ' || {{ pct('k.part_jalons') }} || ' de la dépense.' end,
-        k.semaine_debut || ' à ' || k.semaine_fin || ', face aux ' || c.fenetre_semaines || ' semaines précédentes.'
-            || case when k.part_jalons_sans_pages is null then ''
-                    else ' Sans les pages du site, livrées sans vérification' || chr(160) || ': '
-                         || {{ pct('k.part_jalons_sans_pages') }}
-                         || case when k.part_jalons_sans_pages < r.plancher_jalons then ', sous le plancher.' else '.' end end,
+        k.semaine_debut || ' à ' || k.semaine_fin || ', face aux ' || c.fenetre_semaines || ' semaines précédentes.',
         {{ mention_api() }} || ' Semaines closes, numérotées selon le calendrier.'
-    from c cross join r cross join kpi as k
+    from c cross join kpi as k
 
     union all
 
@@ -117,16 +101,13 @@ titres as (
     union all
 
     select 'vue_trajectoire', 'Trajectoire des livrables',
-        'Livrables de projet terminés, dont ' || cast(v.n as bigint) || ' pages du site. Courbe qui s''aplatit' || chr(160)
-            || ': des livrables plus chers.',
+        'Livrables de projet terminés. Courbe qui s''aplatit' || chr(160) || ': des livrables plus chers.',
         null
-    from pages_v3 as v
 
     union all
 
     select 'vue_cout_jalon', 'Coût par livrable',
-        'Médiane sur ' || c.fenetre_semaines || ' semaines glissantes, pages du site exclues ; entre parenthèses, '
-            || 'le nombre de livrables.',
+        'Médiane sur ' || c.fenetre_semaines || ' semaines glissantes ; entre parenthèses, le nombre de livrables.',
         null
     from c
 
@@ -142,14 +123,15 @@ titres as (
         end,
         c.mois_courant_titre || chr(160) || ': ' || {{ usd('c.total') }} || '. '
             || c.mois_clos_titre || chr(160) || ': ' || {{ usd('c.total_avant') }} || '.',
-        {{ mention_api() }} || ' Une évolution est annoncée par un test statistique.'
+        {{ mention_api() }}
     from c cross join derives as d
 
     union all
 
     select 'conduite', 'Les échanges avec l''IA deviennent-ils plus lourds' || chr(160) || '?',
         'Requête' || chr(160) || ': un aller-retour avec le modèle. Jeton' || chr(160)
-            || ': le morceau de mot qui sert d''unité de facturation.',
+            || ': le morceau de mot qui sert d''unité de facturation. Hausse ou baisse nette' || chr(160)
+            || ': au-delà des écarts habituels d''une session à l''autre.',
         null
 
     union all

@@ -131,10 +131,10 @@ def test_page_dans_les_postes_et_la_trajectoire(marts_cas):
     assert (s51["jalons"], s51["pages"], s51["usd"]) == (3, 2, approx(24 + 12 + 29))
 
 
-def test_page_hors_du_cout_par_jalon_et_de_la_validation(marts_cas):
+def test_page_dans_le_cout_par_jalon_hors_de_la_validation(marts_cas):
     page = contrat(marts_cas, "P02-C06")
     assert (page["issue"], page["usd_par_critere"], page["nb_passages"]) == (None, None, 0)
-    assert une(marts_cas, "fait_cout_jalon", "semaine_courte = 'S51'")["jalons"] == 3
+    assert une(marts_cas, "fait_cout_jalon", "semaine_courte = 'S51'")["jalons"] == 5
     lignes = mart_lignes(marts_cas, "fait_validation")
     assert sum(l["n"] + l["sans_verification"] for l in lignes) == 11
 
@@ -156,7 +156,7 @@ def test_quatre_indicateurs_sur_les_deux_fenetres(marts_cas):
     assert apres["part_jalons_sans_pages"] == approx(82 / 147)
     assert apres["part_outillage"] == approx(26 / 147) and avant["part_outillage"] == approx(12 / 84)
     assert apres["part_sans_contrat"] == approx(3 / 147)
-    assert (apres["mediane_jalon"], apres["jalons"]) == (None, 3)        # sous le minimum de 5
+    assert (apres["mediane_jalon"], apres["jalons"]) == (approx(18), 5)  # deux pages comprises
     assert (avant["mediane_jalon"], avant["jalons"]) == (approx(17), 6)  # 5, 8, 16, 18, 20, 20
 
 
@@ -167,8 +167,8 @@ def test_trajectoire_et_cout_par_jalon(marts_cas):
     assert [l["usd_cumule"] for l in traj] == [approx(x) for x in (36, 36, 64, 87, 105, 105, 117, 182)]
     glissant = mart_lignes(marts_cas, "fait_cout_jalon", ordre="debut_semaine")
     assert [(l["semaine_courte"], l["jalons"]) for l in glissant] == [
-        ("S47", 6), ("S48", 5), ("S49", 5), ("S50", 4), ("S51", 3)]
-    assert [l["mediane"] for l in glissant] == [approx(17), approx(18), approx(18), None, None]
+        ("S47", 6), ("S48", 5), ("S49", 5), ("S50", 4), ("S51", 5)]
+    assert [l["mediane"] for l in glissant] == [approx(17), approx(18), approx(18), None, approx(18)]
 
 
 def test_pareto_des_trois_axes(marts_cas):
@@ -200,7 +200,8 @@ def test_cartes_de_la_synthese(marts_cas):
     """Décembre face à novembre : 4 livrables dont 2 pages contre 6, 4,5 exigences contre 3."""
     c = {rang: carte(marts_cas, "synthese", rang) for rang in (1, 2, 3, 4)}
     assert [c[r]["valeur"] for r in c] == ["4", "4,5", "100\xa0%", "3\xa0%"]
-    assert c[1]["detail"] == "dont 2 pages du site"
+    assert c[1]["detail"] is None
+    assert c[3]["detail"] == "objectif 75\xa0%"
     assert c[1]["badge"] == "−33\xa0% par rapport à novembre"
     assert c[2]["badge"] == "+50\xa0% par rapport à novembre"
     assert c[3]["detail_2"] == "+20\xa0points par rapport à novembre"
@@ -211,6 +212,13 @@ def test_cartes_de_la_synthese(marts_cas):
 def test_titre_de_la_synthese_et_recommandations(marts_cas):
     assert titre(marts_cas, "synthese")["titre"] == "Ce que coûtent et livrent mes assistants IA\xa0: Décembre"
     assert [l["rang"] for l in mart_lignes(marts_cas, "fait_recommandations", ordre="rang")] == [1, 2, 3, 4]
+
+
+def test_evolution_de_la_conduite(marts_cas):
+    """« nette » suit le drapeau de l'export, jamais la taille de l'écart."""
+    lignes = mart_lignes(marts_cas, "fait_conduite", "ordre_colonne = 3")
+    assert len(lignes) == 4
+    assert all(l["texte"].endswith(" nette") == l["changement"] for l in lignes)
 
 
 def test_barrieres(marts_cas):

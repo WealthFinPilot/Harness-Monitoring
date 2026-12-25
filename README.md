@@ -94,9 +94,9 @@ ou une autre variante.
 - **Coût d'un jalon** : chaque session est répartie entre les contrats qu'elle a fait avancer
   (`sessions_contrats.csv`) ; le reste est « sans contrat ». Le coût par critère divise celui d'un jalon
   accepté par le nombre de critères de son contrat.
-- **Pages V3 du site** : comptées comme jalons dans les volumes et les coûts, à la demande de l'auteur, mais
-  exclues de la validation et des coûts par jalon et par critère : elles n'ont pas eu de contrat. La part
-  des jalons de projet est toujours donnée avec et sans elles.
+- **Pages V3 du site** : comptées comme jalons dans les volumes, les coûts et le coût médian par jalon, à la
+  demande de l'auteur. Elles restent hors de la validation et du coût par critère : sans contrat, elles n'ont
+  ni critère ni passage d'évaluateur.
 - **Ordre des passages** : le rang `passage` est calculé par l'exporteur sur l'horodatage exact,
   avant l'arrondi au jour ; c'est la seule source de l'ordre, plusieurs passages d'un contrat
   tombant souvent le même jour. Le projet d'un passage est celui de son contrat, jamais celui de
@@ -106,8 +106,7 @@ ou une autre variante.
 - **Tout taux est affiché avec son effectif**.
 - Une donnée absente est un champ vide, lu comme NULL, jamais comme zéro.
 - **Validation** : part des livrables vérifiés que l'évaluateur accepte, du premier coup ou après correction,
-  sans arbitrage de l'auteur ; objectif 75 %. Les livrables clos sans vérification sont hors du calcul et
-  écrits à côté. Min et max sont les limites entre lesquelles le taux varie normalement autour de l'objectif,
+  sans arbitrage de l'auteur ; objectif 75 %. Les livrables clos sans vérification sont hors du calcul. Min et max sont les limites entre lesquelles le taux varie normalement autour de l'objectif,
   à cet effectif (loi binomiale exacte).
 - **Barrières** : chaque hook n'est mesuré qu'à partir de son début de journalisation (le 2026-11-26 au plus
   tôt). La catégorie dit quelle règle a déclenché, pas si le déclenchement était fondé. Une demande toujours

@@ -23,12 +23,12 @@ depense as (
     group by f.fenetre
 ),
 
--- Jalons de projet sous contrat (pages exclues) clos dans la fenêtre, coût entièrement mesuré.
+-- Jalons de projet clos dans la fenêtre, pages du site comprises, coût entièrement mesuré.
 jalons as (
     select f.fenetre, count(c.contrat) as n, median(c.usd_reparti) as mediane
     from fenetres as f
     left join {{ ref('fait_contrats') }} as c
-        on c.clos between f.debut and f.fin and c.est_jalon_projet and not c.est_page and c.cout_complet
+        on c.clos between f.debut and f.fin and c.est_jalon_projet and c.cout_complet
     group by f.fenetre
 )
 

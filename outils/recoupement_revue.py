@@ -220,7 +220,7 @@ def vue_d_ensemble(r: Recoupement, e: Export, m: Marts) -> None:
     minimum = e.seuils["jalons_indice_minimum"]
 
     def mesurer(lundis: list[date]) -> tuple[float | None, int]:
-        couts = [usd for k, clos, usd in jalons if k not in e.pages and lundi(clos) in lundis]
+        couts = [usd for _, clos, usd in jalons if lundi(clos) in lundis]
         return (median(couts) if len(couts) >= minimum else None), len(couts)
 
     kpi = {l["fenetre"]: l for l in m.lignes("fait_kpi")}

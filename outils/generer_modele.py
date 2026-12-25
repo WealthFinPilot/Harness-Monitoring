@@ -163,13 +163,12 @@ M_CARTES = [
                  "\"<div style='display:grid;gap:18px;height:100%;grid-auto-rows:1fr;grid-template-columns:repeat(\" & colonnes & \",1fr)'>\"\n"
                  "\t& CONCATENATEX ( Cartes,\n"
                  "\t\tVAR ton = " + couleur_badge("Cartes[couleur]") + "\n"
-                 "\t\tVAR fort = CONTAINSSTRING ( Cartes[detail_2], \"sans les pages\" )\n"
                  "\t\tRETURN\n"
                  f"\t\t\t\"<div style='{STYLE_CARTE};padding:16px 24px;font-size:18px;line-height:25px'><div style='{STYLE_TITRE};white-space:nowrap'>\" & {esc('Cartes[titre]')}\n"
                  "\t\t\t\t& \"</div><div style='font-size:40px;font-weight:600;line-height:48px;margin-top:6px'>\" & " + esc("Cartes[valeur]") + "\n"
                  f"\t\t\t\t& \"</div><div style='color:{SECONDAIRE}'>\" & " + esc("Cartes[detail]") + "\n"
-                 "\t\t\t\t& IF ( NOT ISBLANK ( Cartes[detail_2] ), \"<br/>\" & IF ( fort, \"<b>\" ) & "
-                 + esc("Cartes[detail_2]") + " & IF ( fort, \"</b>\" ) )\n"
+                 "\t\t\t\t& IF ( NOT ISBLANK ( Cartes[detail_2] ), \"<br/>\" & "
+                 + esc("Cartes[detail_2]") + " )\n"
                  "\t\t\t\t& \"</div>\" & IF ( NOT ISBLANK ( Cartes[badge] ), \"<div style='margin-top:10px'>\" & " + badge("Cartes[badge]", "ton") + " & \"</div>\" ) & \"</div>\",\n"
                  "\t\t\"\", Cartes[rang], ASC )\n\t& \"</div>\"",
                  "VAR page = SELECTEDVALUE ( Cartes[page] )\n"
@@ -270,14 +269,14 @@ M_VALIDATION = [
 ]
 
 M_CONDUITE = [
-    Mesure("Image de la conduite", "Poids des échanges avec l'IA, dernier mois clos et mois en cours ; « changement » vient de l'export seul.",
+    Mesure("Image de la conduite", "Poids des échanges avec l'IA, dernier mois clos et mois en cours ; « nette » vient de l'export seul.",
            image(*dim("conduite"),
                  tableau(f"\" & {esc(titre_de('conduite', 'titre'))} & \"",
                          [('""', False, "50%"), ("entete_1", True, "16%"), ("entete_2", True, "16%"), ("entete_3", False, "")],
                          [cellule(esc("Conduite[libelle]") + f" & \"<span style='color:{DISCRET};font-size:17px'> · \" & " + esc("Conduite[explication]") + " & \"</span>\""),
                           cellule(esc("CALCULATE ( SELECTEDVALUE ( Conduite[texte] ), ALL ( Conduite ), Conduite[mesure] = m, Conduite[ordre_colonne] = 1 )"), True),
                           cellule(esc("CALCULATE ( SELECTEDVALUE ( Conduite[texte] ), ALL ( Conduite ), Conduite[mesure] = m, Conduite[ordre_colonne] = 2 )"), True),
-                          cellule("IF ( Conduite[changement], " + badge("Conduite[texte]", f'"{BADGES["orange"]}"')
+                          cellule("IF ( Conduite[changement], " + badge("Conduite[texte]", f'IF ( CONTAINSSTRING ( Conduite[texte], "baisse" ), "{BADGES["vert"]}", "{BADGES["orange"]}" )')
                                   + f", \"<span style='color:{DISCRET}'>\" & " + esc("Conduite[texte]") + " & \"</span>\" )")],
                          "FILTER ( Conduite, Conduite[ordre_colonne] = 3 )", "Conduite[ordre], ASC", 33, titre_de("conduite", "sous_titre"))
                  .replace(', "<tr>" & ', ', VAR m = Conduite[mesure] RETURN "<tr>" & '),

@@ -415,3 +415,6 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-12-24 — Jalon 7, troisième retour : rapport concis en cinq pages, Contrôle fondue dans la Synthèse. Indicateur suivi :
   part validée par l'agent de revue sans l'auteur, premier coup et après correction, objectif 75 %, bornes binomiales min et
   max. « Partiel », décisions du script et défauts après validation retirés de l'affichage ; recommandations de l'auteur ajoutées.
+- 2026-12-25 — Jalon 7, quatrième retour : une page du site est un livrable partout, coût médian compris (12,95 $ au lieu de
+  13,41 $), sans mention à part ; elle reste hors de la validation et du coût d'une exigence, faute d'exigence écrite. Repère de
+  20 % retiré de la carte outillage (construction ponctuelle). Évolutions dites « nette » ou « variation normale », avec l'écart.

@@ -11,12 +11,11 @@ table Cartes
 			VAR corps = "<div style='display:grid;gap:18px;height:100%;grid-auto-rows:1fr;grid-template-columns:repeat(" & colonnes & ",1fr)'>"
 				& CONCATENATEX ( Cartes,
 					VAR ton = SWITCH ( Cartes[couleur], "vert", "#3FC45C", "orange", "#E0A63A", "rouge", "#E5604D", "#9C9A92" )
-					VAR fort = CONTAINSSTRING ( Cartes[detail_2], "sans les pages" )
 					RETURN
 						"<div style='background:#262624;box-sizing:border-box;padding:20px 24px;padding:16px 24px;font-size:18px;line-height:25px'><div style='font-size:21px;font-weight:600;line-height:28px;white-space:nowrap'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[titre], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 							& "</div><div style='font-size:40px;font-weight:600;line-height:48px;margin-top:6px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[valeur], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 							& "</div><div style='color:#C2C0B6'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[detail], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
-							& IF ( NOT ISBLANK ( Cartes[detail_2] ), "<br/>" & IF ( fort, "<b>" ) & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[detail_2], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & IF ( fort, "</b>" ) )
+							& IF ( NOT ISBLANK ( Cartes[detail_2] ), "<br/>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[detail_2], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) )
 							& "</div>" & IF ( NOT ISBLANK ( Cartes[badge] ), "<div style='margin-top:10px'>" & "<span style='display:inline-block;box-sizing:border-box;height:30px;line-height:28px;padding:0 12px;font-size:17px;font-weight:600;color:" & ton & ";border:1px solid " & ton & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Cartes[badge], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</span>" & "</div>" ) & "</div>",
 					"", Cartes[rang], ASC )
 				& "</div>"

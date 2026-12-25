@@ -103,7 +103,7 @@ models:
         data_tests: [unique, not_null]
 
   - name: fait_cout_jalon
-    description: Médiane glissante du coût d'un jalon de projet sous contrat.
+    description: Médiane glissante du coût d'un jalon de projet, pages du site comprises.
     columns:
       - name: semaine_iso
         data_tests: [unique, not_null]

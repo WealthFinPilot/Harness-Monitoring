@@ -24,7 +24,6 @@ vue as (
         max(case when fenetre = 'avant' then usd_semaine end) as usd_avant,
         max(case when fenetre = 'apres' then part_jalons end) as jalons,
         max(case when fenetre = 'avant' then part_jalons end) as jalons_avant,
-        max(case when fenetre = 'apres' then part_jalons_sans_pages end) as sans_pages,
         max(case when fenetre = 'apres' then part_outillage end) as outillage,
         max(case when fenetre = 'avant' then part_outillage end) as outillage_avant,
         max(case when fenetre = 'apres' then mediane_jalon end) as mediane,
@@ -39,7 +38,7 @@ cartes as (
     select 'synthese' as page, 1 as rang,
         'Livrables terminés' as titre,
         {{ fr('c.livrables') }} as valeur,
-        case when c.pages > 0 then 'dont ' || {{ pluriel('c.pages', 'page') }} || ' du site' end as detail,
+        cast(null as varchar) as detail,
         cast(null as varchar) as detail_2,
         coalesce({{ evolution('c.livrables', 'c.livrables_avant') }} || ' par rapport à ' || c.mois_clos_nom,
                  'Pas de comparaison') as badge,
@@ -63,8 +62,7 @@ cartes as (
     select 'synthese', 3,
         'Validés sans mon arbitrage',
         {{ pct('v.taux') }},
-        'objectif ' || {{ pct('r.cible_sans_arbitrage') }}
-            || coalesce(' · ' || v.k || ' livrables sur ' || v.n || ' vérifiés', ''),
+        'objectif ' || {{ pct('r.cible_sans_arbitrage') }},
         {{ evolution_points('v.taux', 'v.taux_avant') }} || ' par rapport à ' || c.mois_clos_nom,
         -- Sous l'objectif mais dans les bornes : l'écart peut n'être que du hasard à cet effectif.
         case when v.feu is null then 'Pas encore jugé'
@@ -82,7 +80,7 @@ cartes as (
     select 'synthese', 4,
         'Investissement outillage',
         {{ pct('c.outillage') }},
-        'du coût du mois, pour le futur',
+        'du coût mensuel',
         'objectif' || chr(160) || ': ' || {{ pct('r.plafond_entretien') }} || ' de maintenance par mois',
         coalesce({{ evolution_points('c.outillage', 'c.outillage_avant') }} || ' par rapport à ' || c.mois_clos_nom,
                  'Pas de comparaison'),
@@ -101,7 +99,7 @@ cartes as (
 
     select 'vue', 2, 'Part des livrables de projet', {{ pct('v.jalons', 1) }},
         {{ pct('v.jalons_avant', 1) }} || ' auparavant',
-        'sans les pages du site' || chr(160) || ': ' || {{ pct('v.sans_pages', 1) }},
+        null,
         case when v.jalons is null then 'Pas encore jugé'
              else 'Plancher de ' || {{ pct('r.plancher_jalons') }}
                   || case when v.jalons >= r.plancher_jalons then ' tenu' else ' non tenu' end end,
@@ -113,7 +111,8 @@ cartes as (
 
     select 'vue', 3, 'Part de l''outillage', {{ pct('v.outillage', 1) }},
         {{ pct('v.outillage_avant', 1) }} || ' auparavant',
-        'ensuite, entretien plafonné à ' || {{ pct('r.plafond_entretien') }}, 'Repère ' || {{ pct('r.plafond_outillage') }} || ', jugé au mois', 'gris'
+        -- Ni repère ni badge : la construction de l'outillage était ponctuelle, un plafond ne la juge pas.
+        'ensuite, entretien plafonné à ' || {{ pct('r.plafond_entretien') }}, null, 'gris'
     from vue as v cross join r
 
     union all
@@ -122,7 +121,7 @@ cartes as (
         case when v.mediane is null
              then 'moins de ' || r.jalons_indice_minimum || ' livrables clos sur la fenêtre'
              else {{ usd('v.mediane_avant', 2) }} || ' auparavant' end,
-        coalesce(v.n, 0) || ' livrables contre ' || coalesce(v.n_avant, 0) || ', pages du site exclues',
+        coalesce(v.n, 0) || ' livrables contre ' || coalesce(v.n_avant, 0),
         null, 'gris'
     from vue as v cross join r
 )

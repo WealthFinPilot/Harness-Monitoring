@@ -48,12 +48,12 @@ Une notion, un mot, dans tout le rapport. `controle_rapport.py`, point (l), refu
 - Montants en dollars, avec la mention « équivalent au tarif de l'API, pas une facture » au pied de chaque
   page qui en porte. Garde-fous n'en porte pas.
 - « partiel » n'est écrit nulle part : la date d'arrêt des données, en haut de chaque page, le dit.
-- « changement » ne s'affiche que si `revues.csv` l'annonce ; une proposition de garde-fou vient de `decisions.csv`.
-- Le taux de validation est toujours donné avec son objectif, son effectif et, sur le graphique, ses bornes et les
-  livrables non vérifiés.
+- Une hausse ou une baisse n'est dite « nette » que si `revues.csv` annonce un changement ; sinon, « variation normale » ; une proposition de garde-fou vient de `decisions.csv`.
+- Le taux de validation est toujours donné avec son objectif et, sur le graphique, ses bornes.
 - Les recommandations sont les phrases de l'auteur ; seul le chiffre en dessous est calculé.
-- La part des livrables de projet est toujours accompagnée de sa valeur sans les pages V3 du site, qui n'ont
-  ni contrat, ni critère, ni passage de l'évaluateur.
+- Les pages V3 du site sont des livrables comme les autres, coût médian compris, sans mention à part. Seuls la
+  validation et le coût d'une exigence les ignorent : elles n'ont ni critère, ni passage de l'évaluateur.
+- La part de l'outillage n'a pas de repère : sa construction était ponctuelle.
 - Temps : jour UTC, semaine ISO, mois. Toute date vient de la table `Repère`, jamais de la date du jour.
 - Projets pseudonymisés ; le nom réel ne s'affiche que si un fichier privé, hors dépôt, est désigné.
 

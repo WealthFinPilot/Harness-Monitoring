@@ -8,9 +8,9 @@ dbt et les données livrées (Parquet de donnees/mart/ face aux CSV de donnees/e
 (c) tout champ nommé par le rapport ou par une mesure existe dans le modèle, casse comprise ;
 (d) mention « équivalent au tarif de l'API, pas une facture » sur chaque page qui porte un montant ;
 (e) « partiel » n'est écrit nulle part : la date d'arrêt, sur chaque page, dit où s'arrête le mois ;
-(f) « changement » et propositions des garde-fous : ce que disent revues.csv et decisions.csv, rien d'autre ;
+(f) hausse ou baisse « nette » et propositions des garde-fous : ce que disent revues.csv et decisions.csv, rien d'autre ;
 (g) date d'arrêt des données sur chaque page ;
-(h) part sans les pages du site (V3) à côté de la part des livrables de projet ;
+(h) pages du site (V3) : des livrables comme les autres, comptées dans la médiane, sans mention à part ;
 (i) validation sans arbitrage : objectif, taux et bornes min et max lus dans le mart, sans autre règle ;
 (j) aucun chiffre ni seuil en dur dans les textes posés, le DAX et le SQL ; aucune date du jour ;
 (k) aucune formule d'intervalle, de test ou de règle, hors le feu de lois_exactes.sql ;
@@ -301,19 +301,19 @@ montres = [x for p in pages.values() for v in p["visuels"] for _, t, n in champs
            if n in tables.get(t, {"objets": {}})["objets"] for x in textes_montres(t, n, egalites(v))]
 trouves = sorted({x[:60] for x in poses + montres if re.search(r"partiel", x, re.I)})
 verdict(len(montres) > 100 and not trouves, "e", f"{len(poses)} textes posés et {len(montres)} textes lus ; « partiel » : {ou_rien(trouves)}")
-MOTS = re.compile(r"changement|propos[ée]e|a changé", re.I)
+MOTS = re.compile(r"changement|\bnettes?\b|propos[ée]e|a changé", re.I)
 en_dur = [f"{t}[{n}]" for (t, n), dax in formules.items() if any(MOTS.search(x) for x in re.findall(r'"((?:[^"]|"")*)"', dax))]
 en_dur += [t for t in poses if MOTS.search(t)]
-verdict(not en_dur, "e", f"mots « changement », « proposée » tapés dans le DAX ou le rapport : {ou_rien(en_dur)}")
+verdict(not en_dur, "e", f"mots « changement », « nette », « proposée » tapés dans le DAX ou le rapport : {ou_rien(en_dur)}")
 
 # ── (f) Changement et proposée ────────────────────────────────────────────────────────────────
-titre("f", "« changement » et propositions : l'export seul")
+titre("f", "Évolutions « nettes » et propositions : l'export seul")
 publies = {(r["mois"], r["mesure"]): {"oui": True, "non": False}.get(r["changement"]) for r in revues}
 ecarts = [f"{x['mois']}/{x['mesure']}" for x in mart("fait_mois") if x["changement"] != publies.get((x["mois"], x["mesure"]))]
 verdict(bool(publies) and not ecarts, "f", f"{len(publies)} drapeaux « changement » égaux à revues.csv ; écarts : {ou_rien(ecarts)}")
 annonces = {m for m in MESURES_CONDUITE if publies.get((courant, m))}
-badges = {x["mesure"] for x in mart("fait_conduite") if x["ordre_colonne"] == 3 and x["texte"] == "changement" and x["changement"]}
-verdict(badges == annonces, "f", f"badges « changement » du tableau de conduite : {ou_rien(sorted(badges))}")
+badges = {x["mesure"] for x in mart("fait_conduite") if x["ordre_colonne"] == 3 and x["texte"].endswith(" nette") and x["changement"]}
+verdict(badges == annonces, "f", f"badges « nette » du tableau de conduite : {ou_rien(sorted(badges))}")
 phrase = titres["consommation"]["titre"].lower()
 verdict(all((libelle in phrase) == (m in annonces) for m, libelle in MESURES_CONDUITE.items()), "f", f"titre de Consommation : « {titres['consommation']['titre']} »")
 journaliser = {d["action"].split(" : ")[0] for d in decisions if d["mois"] == courant and d["regle"] == "R5"}
@@ -327,17 +327,16 @@ for nom, p in pages.items():
 verdict("'Repère'[arret_texte]" in formules["Repère", "Image de la mention"], "g", "l'image lit arret_texte")
 
 # ── (h) Pages V3 ──────────────────────────────────────────────────────────────────────────────
-titre("h", "Part sans les pages du site (V3) à côté de la part des livrables de projet")
+titre("h", "Pages du site (V3) : des livrables comme les autres")
 kpi = next(x for x in mart("fait_kpi") if x["fenetre"] == "apres")
 pct = lambda v, d: f"{100 * v:.{d}f}".replace(".", ",") + " %"
-carte = cartes["vue", 2]
-verdict(carte["valeur"] == pct(kpi["part_jalons"], 1) and carte["detail_2"] == f"sans les pages du site : {pct(kpi['part_jalons_sans_pages'], 1)}", "h",
-        f"carte « {carte['titre']} » : {carte['valeur']}, {carte['detail_2']}")
-verdict(f"Sans les pages du site, livrées sans vérification : {pct(kpi['part_jalons_sans_pages'], 0)}" in titres["vue"]["sous_titre"], "h",
-        f"sous-titre sous « {titres['vue']['titre']} »")
-verdict(all(c in formules["Cartes", "Image des cartes"] for c in ("Cartes[valeur]", "Cartes[detail_2]")), "h", "l'image des cartes dessine les deux parts dans la même carte")
-exposees = sorted(k for k, x in cartes.items() if pct(kpi["part_jalons"], 1) in x["valeur"] + x["detail"] and "sans les pages" not in x["detail_2"])
-verdict(not exposees, "h", f"cartes qui donnent la part sans son complément : {ou_rien(exposees)}")
+clos_fenetre = [x for x in mart("fait_contrats") if x["clos"] and repere["fenetre_debut"] <= x["clos"] <= repere["fenetre_fin"] and x["est_jalon_projet"] and x["cout_complet"]]
+nb_pages = sum(x["est_page"] for x in clos_fenetre)
+verdict(kpi["jalons"] == len(clos_fenetre) and cartes["vue", 4]["detail_2"].startswith(f"{len(clos_fenetre)} livrables "), "h",
+        f"coût médian sur {kpi['jalons']} livrables, dont {nb_pages} pages du site : « {cartes['vue', 4]['detail_2']} »")
+verdict(cartes["vue", 2]["valeur"] == pct(kpi["part_jalons"], 1), "h", f"part des livrables de projet, pages comprises : {cartes['vue', 2]['valeur']}")
+a_part = [k for k, x in {**titres, **cartes}.items() if any("pages du site" in str(v) for v in x.values())]
+verdict(not a_part, "h", f"cartes et textes qui les mettent à part : {ou_rien(a_part)}")
 
 # ── (i) Validation sans arbitrage ─────────────────────────────────────────────────────────────
 titre("i", "Validation sans arbitrage : objectif, taux et bornes du mart")
@@ -345,15 +344,13 @@ regles = mart("dim_regles")[0]
 cible = pct(regles["cible_sans_arbitrage"], 0)
 mois_v = {x["mois"]: x for x in mart("fait_validation")}
 v, c = mois_v[courant], cartes["synthese", 3]
-verdict(c["valeur"] == pct(v["taux"], 0) and c["detail"] == f"objectif {cible} · {v['k']} livrables sur {v['n']} vérifiés", "i", f"carte : {c['valeur']}, « {c['detail']} », « {c['badge']} »")
+verdict(c["valeur"] == pct(v["taux"], 0) and c["detail"] == f"objectif {cible}", "i", f"carte : {c['valeur']}, « {c['detail']} », « {c['badge']} »")
 verdict(("Objectif tenu" == c["badge"]) == (v["k"] >= regles["cible_sans_arbitrage"] * v["n"]), "i", "« Objectif tenu » si, et seulement si, le taux atteint l'objectif")
 ecarts = [m for m, x in mois_v.items() if x["n"] and (not 0 <= x["mini"] <= x["cible"] * x["n"] <= x["maxi"] <= x["n"] or x["k"] != x["premier_coup"] + x["apres_correction"])]
 verdict(bool(mois_v) and not ecarts, "i", f"{len(mois_v)} mois : l'objectif est entre min et max, le taux compte premier coup et après correction ; écarts : {ou_rien(ecarts)}")
 dessin = formules["Validation par mois", "Image de la validation"]
 manque = [x for x in ("premier_coup", "apres_correction", "tranche", "taux", "taux_mini", "taux_maxi", "cible") if f"[{x}]" not in dessin]
 verdict(not manque and f"objectif {cible}" == titres["synthese_validation"]["pied"], "i", f"le graphique dessine les trois issues, le taux, l'objectif et les bornes ; manque : {ou_rien(manque)}")
-hors = {m: x["sans_verification"] for m, x in mois_v.items() if x["sans_verification"]}
-verdict(all(re.search(rf"\b{n} en ", titres["synthese_validation"]["sous_titre"]) for n in hors.values()), "i", f"livrables non vérifiés écrits sous le graphique : {hors}")
 
 # ── (j) Chiffres et seuils en dur ─────────────────────────────────────────────────────────────
 titre("j", "Aucun chiffre ni seuil en dur, aucune date du jour")
