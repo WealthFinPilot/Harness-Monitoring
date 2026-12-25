@@ -178,6 +178,7 @@
       ]
     }
   },
+  "isHidden": true,
   "filterConfig": {
     "filters": [
       {

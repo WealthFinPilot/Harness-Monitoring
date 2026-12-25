@@ -210,7 +210,7 @@ def detail(projet: str | None) -> dict[str, dict]:
 
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    a.add_argument("--vue-ensemble", choices=VUES_ENSEMBLE, default="Coût par livrable")
+    a.add_argument("--vue-ensemble", choices=VUES_ENSEMBLE, default="Consommation cumulée")
     a.add_argument("--pareto", choices=VUES_PARETO, default="Projets")
     a.add_argument("--projet")
     o = a.parse_args()
