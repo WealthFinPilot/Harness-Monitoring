@@ -4,10 +4,10 @@
   "position": {
     "x": 63,
     "y": 443,
-    "z": 1500,
+    "z": 1600,
     "height": 575,
     "width": 1790,
-    "tabOrder": 1500
+    "tabOrder": 1600
   },
   "visual": {
     "visualType": "tableEx",
@@ -227,7 +227,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#262624'"
+                      "Value": "'#1A1918'"
                     }
                   }
                 }
@@ -238,7 +238,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#262624'"
+                      "Value": "'#1A1918'"
                     }
                   }
                 }
@@ -280,7 +280,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#262624'"
+                      "Value": "'#1A1918'"
                     }
                   }
                 }

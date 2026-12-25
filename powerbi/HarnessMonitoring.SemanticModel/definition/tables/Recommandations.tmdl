@@ -4,7 +4,7 @@ table Recommandations
 
 	/// Recommandations de l'auteur, chacune avec le chiffre qui la situe.
 	measure 'Image des recommandations' =
-			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>Recommandations</div><div style='display:grid;gap:32px;grid-template-columns:repeat(4,1fr);margin-top:12px;font-size:19px;line-height:26px'>"
+			VAR corps = "<div style='background:#1A1918;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>Recommandations</div><div style='display:grid;gap:32px;grid-template-columns:repeat(4,1fr);margin-top:12px;font-size:19px;line-height:26px'>"
 				& CONCATENATEX ( Recommandations, "<div style='border-left:2px solid #D97757;padding-left:14px'><div>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Recommandations[texte], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 					& "</div><div style='color:#9C9A92;font-size:17px;line-height:23px;margin-top:4px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Recommandations[repere], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div></div>", "", Recommandations[rang], ASC )
 				& "</div></div>"

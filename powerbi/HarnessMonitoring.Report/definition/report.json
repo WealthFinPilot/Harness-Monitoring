@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "ConsoleAnthropic-45635e61.json",
+      "name": "ConsoleAnthropic-e3ea7ab6.json",
       "reportVersionAtImport": {
         "visual": "2.11.0",
         "report": "3.4.0",
@@ -59,8 +59,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "ConsoleAnthropic-45635e61.json",
-          "path": "ConsoleAnthropic-45635e61.json",
+          "name": "ConsoleAnthropic-e3ea7ab6.json",
+          "path": "ConsoleAnthropic-e3ea7ab6.json",
           "type": "CustomTheme"
         }
       ]

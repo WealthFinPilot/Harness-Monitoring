@@ -8,9 +8,15 @@ table Repère
 		lineageTag: 5ee1f8ce-23fb-52a1-b68d-fc134230f61a
 		dataCategory: ImageUrl
 
-	/// Date d'arrêt des données et non-affiliation, en haut à droite de chaque page.
+	/// Le robot de Claude Code, devant les onglets.
+	measure 'Robot de Claude Code' = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='28' viewBox='0 0 44 36'><path fill='%23D97757' fill-rule='evenodd' d='M4 0H40V9H44V18H40V36H36V27H32V36H28V27H16V36H12V27H8V36H4V18H0V9H4ZM8 9V13.5H12V9ZM32 9V13.5H36V9Z'/></svg>"
+		displayFolder: Images
+		lineageTag: 38d92370-f915-556a-a1b2-02d4b60f2bfb
+		dataCategory: ImageUrl
+
+	/// Date d'arrêt des données, en haut à droite de chaque page.
 	measure 'Image de la mention' =
-			VAR corps = "<div style='white-space:nowrap;font-family:Consolas;font-size:17px;color:#9C9A92;text-align:right'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( 'Repère'[arret_texte] ) & " · projet personnel, non affilié à Anthropic", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
+			VAR corps = "<div style='white-space:nowrap;font-family:Consolas;font-size:17px;color:#9C9A92;text-align:right'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( 'Repère'[arret_texte] ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>"
 			VAR svg =
 				"<svg xmlns='http://www.w3.org/2000/svg' width='900' height='26' viewBox='0 0 900 26'>"
 					& "<foreignObject width='900' height='26'><div xmlns='http://www.w3.org/1999/xhtml' style='width:900px;height:26px;font-family:Segoe UI;color:#FAF9F5;font-size:20px;line-height:28px'>"
@@ -22,7 +28,7 @@ table Repère
 
 	/// Texte de remplacement de la mention.
 	measure 'Texte de la mention' =
-			SELECTEDVALUE ( 'Repère'[arret_texte] ) & " · projet personnel, non affilié à Anthropic"
+			SELECTEDVALUE ( 'Repère'[arret_texte] )
 		displayFolder: Textes
 		lineageTag: 75360e5f-f4d3-5bd3-a7de-431fd2b75dd3
 

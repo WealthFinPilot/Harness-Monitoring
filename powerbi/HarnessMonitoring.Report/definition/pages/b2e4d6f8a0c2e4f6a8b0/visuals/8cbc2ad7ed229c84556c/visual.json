@@ -4,13 +4,13 @@
   "position": {
     "x": 60,
     "y": 580,
-    "z": 2100,
+    "z": 2200,
     "height": 430,
     "width": 875,
-    "tabOrder": 2100
+    "tabOrder": 2200
   },
   "visual": {
-    "visualType": "stackedAreaChart",
+    "visualType": "areaChart",
     "query": {
       "queryState": {
         "Category": {

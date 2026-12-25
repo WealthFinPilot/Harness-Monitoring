@@ -116,7 +116,7 @@ def vue_ensemble(ouverte: str) -> tuple[dict[str, dict], dict[str, set[str]]]:
     contenus = {
         "Consommation cumulée": {
             "sous_titre_cumul": bloc("sous_titre_etroit", "vue_cumul", 68, 518),
-            "cumul": graphique("stackedAreaChart", {"Category": [semaine], "Series": [colonne(SEMAINES, "Poste")], "Y": [mesure(SEMAINES, "Dépense cumulée")]},
+            "cumul": graphique("areaChart", {"Category": [semaine], "Series": [colonne(SEMAINES, "Poste")], "Y": [mesure(SEMAINES, "Dépense cumulée")]},
                                "Dépense cumulée par poste, semaine après semaine", [(semaine, "Ascending")],
                                {"labels": {"show": lit("false")}, "dataPoint": couleurs_postes(), "lineStyles": {"strokeWidth": lit("2D"), "lineChartType": texte("linear")},
                                 "categoryAxis": {"concatenateLabels": lit("false")}}, position=zone),

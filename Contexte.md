@@ -418,3 +418,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-12-25 — Jalon 7, quatrième retour : une page du site est un livrable partout, coût médian compris (12,95 $ au lieu de
   13,41 $), sans mention à part ; elle reste hors de la validation et du coût d'une exigence, faute d'exigence écrite. Repère de
   20 % retiré de la carte outillage (construction ponctuelle). Évolutions dites « nette » ou « variation normale », avec l'écart.
+- 2026-12-25 — Jalon 7, habillage : fond plus noir et cartes juste au-dessus, robot de Claude Code devant les onglets, mention de
+  non-affiliation retirée du rapport, consommation cumulée en aires superposées (non empilées), à la demande de l'auteur.

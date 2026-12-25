@@ -148,11 +148,11 @@ M_TITRES = [
 ]
 
 M_REPERE = [
-    Mesure("Image de la mention", "Date d'arrêt des données et non-affiliation, en haut à droite de chaque page.",
-           image(*dim("mention"), une_ligne("SELECTEDVALUE ( 'Repère'[arret_texte] ) & \" · projet personnel, non affilié à Anthropic\"",
+    Mesure("Image de la mention", "Date d'arrêt des données, en haut à droite de chaque page.",
+           image(*dim("mention"), une_ligne("SELECTEDVALUE ( 'Repère'[arret_texte] )",
                                             f"font-family:{POLICE_CONSOLE};font-size:17px;color:{DISCRET};text-align:right")), img=True),
     Mesure("Texte de la mention", "Texte de remplacement de la mention.",
-           "SELECTEDVALUE ( 'Repère'[arret_texte] ) & \" · projet personnel, non affilié à Anthropic\""),
+           "SELECTEDVALUE ( 'Repère'[arret_texte] )"),
 ]
 
 _l, _h, _col = ({p: IMAGES[f"cartes_{p}"][i] for p in ("synthese", "vue")} for i in (0, 1, 2))
@@ -514,11 +514,15 @@ def ecrire_table(nom: str, t: Table) -> None:
 
 
 def images_fixes() -> str:
-    """Les points de la barre de console, sans donnée."""
+    """Les points de la barre de console et le robot de Claude Code, sans donnée."""
     points = "".join(f"<circle cx='{x}' cy='10' r='6.5' fill='{c}'/>" for x, c in ((6.5, "%23FF5F57"), (27.5, "%23FEBC2E"), (48.5, "%2328C840")))
     return ("\t/// Les trois points de la barre de fenêtre de console.\n\tmeasure 'Trois points de console' = "
             f"\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='20' viewBox='0 0 64 20'>{points}</svg>\"\n"
-            f"\t\tdisplayFolder: Images\n\t\tlineageTag: {tag('Repère', 'Trois points de console')}\n\t\tdataCategory: ImageUrl")
+            f"\t\tdisplayFolder: Images\n\t\tlineageTag: {tag('Repère', 'Trois points de console')}\n\t\tdataCategory: ImageUrl\n\n"
+            "\t/// Le robot de Claude Code, devant les onglets.\n\tmeasure 'Robot de Claude Code' = "
+            "\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='28' viewBox='0 0 44 36'>"
+            f"<path fill='%23{ARGILE[1:]}' fill-rule='evenodd' d='M4 0H40V9H44V18H40V36H36V27H32V36H28V27H16V36H12V27H8V36H4V18H0V9H4ZM8 9V13.5H12V9ZM32 9V13.5H36V9Z'/></svg>\"\n"
+            f"\t\tdisplayFolder: Images\n\t\tlineageTag: {tag('Repère', 'Robot de Claude Code')}\n\t\tdataCategory: ImageUrl")
 
 
 def ecrire_modele() -> None:

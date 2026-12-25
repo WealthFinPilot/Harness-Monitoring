@@ -6,7 +6,7 @@ table 'Validation par mois'
 	measure 'Image de la validation' =
 			VAR lignes = TOPN ( 3, FILTER ( 'Validation par mois', 'Validation par mois'[n] ), 'Validation par mois'[mois_iso], DESC )
 			VAR cible = MAXX ( lignes, 'Validation par mois'[cible] )
-			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_validation" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+			VAR corps = "<div style='background:#1A1918;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_validation" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 				& "</div><svg xmlns='http://www.w3.org/2000/svg' width='550' height='246' viewBox='0 0 550 246' style='display:block;margin-top:8px'><rect x='0' y='4' width='13' height='13' fill='#5B9AD9'/><text x='20' y='16' fill='#C2C0B6' font-size='16'>Du premier coup</text><rect x='165' y='4' width='13' height='13' fill='#D97757'/><text x='185' y='16' fill='#C2C0B6' font-size='16'>Après correction</text><rect x='335' y='4' width='13' height='13' fill='#9B7FD1'/><text x='355' y='16' fill='#C2C0B6' font-size='16'>Tranché par moi</text>"
 				& CONCATENATEX ( lignes,
 					VAR y = 52 + ( RANKX ( lignes, 'Validation par mois'[mois_iso], , ASC ) - 1 ) * 66

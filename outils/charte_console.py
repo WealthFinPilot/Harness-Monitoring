@@ -1,8 +1,8 @@
 """Charte « console » du rapport (jalon 7) et briques PBIR partagées par les générateurs.
 
 La maquette validée (jalons/maquettes/iteration-7, hors dépôt) fait foi : fenêtre de console en
-thème sombre, barre aux trois points avec la date d'arrêt des données et la mention « projet
-personnel, non affilié à Anthropic », onglets de page, cartes à angles droits. Le vert, l'orange et
+thème sombre, barre aux trois points avec la date d'arrêt des données, robot de Claude Code devant
+les onglets de page, cartes à angles droits. Le vert, l'orange et
 le rouge sont réservés aux états ; l'argile à l'onglet actif, aux boutons et à l'outillage.
 
 Ce module ne contient aucune donnée : les nombres et les phrases viennent des mesures du modèle,
@@ -30,7 +30,7 @@ SCHEMA_PAGE = SCHEMAS + "page/2.1.0/schema.json"
 LARGEUR, HAUTEUR = 1920, 1080
 
 # ── Couleurs (gris chauds, séries lisibles sur fond sombre) ───────────────────────────────────
-FOND, CARTE, SURVOL = "#1F1E1D", "#262624", "#30302E"
+FOND, CARTE, SURVOL = "#0D0D0C", "#1A1918", "#262624"
 TEXTE, SECONDAIRE, DISCRET, TRAIT = "#FAF9F5", "#C2C0B6", "#9C9A92", "#3D3D3A"
 CIEL, ARGILE, VIOLET, GRIS, NEUTRE = "#5B9AD9", "#D97757", "#9B7FD1", "#87867F", "#73726C"
 ENCRE = "#141413"  # étiquette posée sur une barre claire
@@ -287,14 +287,15 @@ def page_extraction(champs: list[tuple[str, str]]) -> dict:
 
 
 def entete(page: str) -> dict[str, dict]:
-    """Haut de page commun : trois points, chemin, date d'arrêt et mention, onglets."""
+    """Haut de page commun : trois points, chemin, date d'arrêt, robot et onglets."""
     nom = next(n for p, n, *_ in ONGLETS if p == page)
     lm, hm = IMAGES["mention"]
     v = {"console_points": image_mesure("Repère", "Trois points de console", "Trois points de fenêtre", position=(44, 29, 64, 20)),
          "console_chemin": zone_texte([(f"~/harness-monitoring › {nom.lower()}", 17, DISCRET, False, POLICE_CONSOLE)],
                                       "Chemin de la page dans la console", position=(102, 29, 600, 34)),
-         "console_mention": image_mesure("Repère", "Image de la mention", ("Repère", "Texte de la mention"), position=(1876 - lm, 24, lm, hm))}
-    x = 44
+         "console_mention": image_mesure("Repère", "Image de la mention", ("Repère", "Texte de la mention"), position=(1876 - lm, 24, lm, hm)),
+         "robot": image_mesure("Repère", "Robot de Claude Code", "Robot de Claude Code", position=(44, 66, 34, 28))}
+    x = 98
     for cible, libelle, large, large_actif in ONGLETS:
         actif = cible == page
         w = large_actif if actif else large

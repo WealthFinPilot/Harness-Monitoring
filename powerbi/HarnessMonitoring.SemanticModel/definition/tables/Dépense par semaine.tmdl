@@ -20,7 +20,7 @@ table 'Dépense par semaine'
 	measure 'Image de la légende du cumul' =
 			VAR fin = MAX ( 'Dépense par semaine'[debut_semaine] )
 			VAR derniere = FILTER ( 'Dépense par semaine', 'Dépense par semaine'[debut_semaine] = fin )
-			VAR corps = "<div style='background:#262624;height:100%;font-size:18px'>" & CONCATENATEX ( derniere, "<div style='line-height:31px;white-space:nowrap'><span style='display:inline-block;width:13px;height:13px;margin-right:9px;background:"
+			VAR corps = "<div style='background:#1A1918;height:100%;font-size:18px'>" & CONCATENATEX ( derniere, "<div style='line-height:31px;white-space:nowrap'><span style='display:inline-block;width:13px;height:13px;margin-right:9px;background:"
 					& SWITCH ( 'Dépense par semaine'[poste_code], "jalons", "#5B9AD9", "outillage", "#D97757", "#73726C" ) & "'></span>" & FORMAT ( 'Dépense par semaine'[usd_cumule], "#,0", "fr-FR" ) & UNICHAR ( 160 ) & "$" & " · " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'Dépense par semaine'[Poste], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div>", "", 'Dépense par semaine'[ordre_poste], DESC )
 				& "<div style='color:#C2C0B6;margin-top:4px'>Total : " & FORMAT ( SUMX ( derniere, 'Dépense par semaine'[usd_cumule] ), "#,0", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</div></div>"
 			VAR svg =

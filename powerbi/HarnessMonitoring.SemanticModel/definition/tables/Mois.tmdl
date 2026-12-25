@@ -9,7 +9,7 @@ table Mois
 			VAR pas = MAX ( 1, ROUNDUP ( sommet / 6, 0 ) )
 			VAR fin = MAX ( pas, CEILING ( sommet, pas ) )
 			VAR haut_ligne = DIVIDE ( 224, COUNTROWS ( lignes ) )
-			VAR corps = "<div style='background:#262624;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_indice" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
+			VAR corps = "<div style='background:#1A1918;box-sizing:border-box;padding:20px 24px;height:100%'><div style='font-size:21px;font-weight:600;line-height:28px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[titre], Titres[cle], "synthese_indice" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" )
 				& "</div><svg xmlns='http://www.w3.org/2000/svg' width='550' height='262' viewBox='0 0 550 262' style='display:block;margin-top:8px'>"
 				& CONCATENATEX ( GENERATESERIES ( 0, fin, pas ),
 					"<line x1='" & FORMAT ( 110 + DIVIDE ( [Value], fin ) * 415, "0.0", "en-US" ) & "' x2='" & FORMAT ( 110 + DIVIDE ( [Value], fin ) * 415, "0.0", "en-US" ) & "' y1='5' y2='230' stroke='#3D3D3A'/><text x='" & FORMAT ( 110 + DIVIDE ( [Value], fin ) * 415, "0.0", "en-US" )
@@ -20,7 +20,7 @@ table Mois
 						"<text x='0' y='" & FORMAT ( y + 6, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='19'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Mois[mois_libelle], "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</text>"
 							& IF ( NOT ISBLANK ( Mois[bas] ) && NOT ISBLANK ( Mois[haut] ),
 								"<line x1='" & FORMAT ( 110 + DIVIDE ( Mois[bas], fin ) * 415, "0.0", "en-US" ) & "' x2='" & FORMAT ( 110 + DIVIDE ( Mois[haut], fin ) * 415, "0.0", "en-US" ) & "' y1='" & FORMAT ( y, "0.0", "en-US" ) & "' y2='" & FORMAT ( y, "0.0", "en-US" ) & "' stroke='#5B9AD9' stroke-width='2'/>" )
-							& "<circle cx='" & FORMAT ( 110 + DIVIDE ( Mois[valeur], fin ) * 415, "0.0", "en-US" ) & "' cy='" & FORMAT ( y, "0.0", "en-US" ) & "' r='8' fill='#5B9AD9' stroke='#262624' stroke-width='2'/>"
+							& "<circle cx='" & FORMAT ( 110 + DIVIDE ( Mois[valeur], fin ) * 415, "0.0", "en-US" ) & "' cy='" & FORMAT ( y, "0.0", "en-US" ) & "' r='8' fill='#5B9AD9' stroke='#1A1918' stroke-width='2'/>"
 							& "<text x='" & FORMAT ( 110 + DIVIDE ( Mois[valeur], fin ) * 415, "0.0", "en-US" ) & "' y='" & FORMAT ( y - 13, "0.0", "en-US" ) & "' fill='#FAF9F5' font-size='18' text-anchor='middle'>" & FORMAT ( Mois[valeur], "0.00", "fr-FR" ) & UNICHAR ( 160 ) & "$" & "</text>",
 					"" )
 				& "</svg><div style='color:#9C9A92;font-size:17px;line-height:23px;margin-top:4px'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( Titres[sous_titre], Titres[cle], "synthese_indice" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ) & "</div></div>"

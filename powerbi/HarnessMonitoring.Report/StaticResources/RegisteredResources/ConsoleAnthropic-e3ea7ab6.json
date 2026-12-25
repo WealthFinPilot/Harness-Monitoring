@@ -14,8 +14,8 @@
   "secondLevelElements": "#C2C0B6",
   "thirdLevelElements": "#3D3D3A",
   "fourthLevelElements": "#9C9A92",
-  "background": "#1F1E1D",
-  "secondaryBackground": "#30302E",
+  "background": "#0D0D0C",
+  "secondaryBackground": "#262624",
   "tableAccent": "#D97757",
   "good": "#3FC45C",
   "neutral": "#E0A63A",
@@ -78,5 +78,5 @@
       }
     }
   },
-  "name": "ConsoleAnthropic-45635e61.json"
+  "name": "ConsoleAnthropic-e3ea7ab6.json"
 }
