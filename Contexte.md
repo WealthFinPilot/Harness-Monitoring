@@ -426,3 +426,6 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   (`outils/controle_historique.py`). Une fuite corrigée dans un commit suivant serait partie avec le push.
 - 2026-12-26 — Planche de la maintenance du harness refaite (architecture et carrousel de 5 pages), en français et en anglais, dans
   `assets/planche-maintenance/` ; remplace la planche du 2026-12-25. Scripts, icônes et traductions dans `source/`.
+- 2026-12-26 — Construction close, passage en exploitation : sept jalons acceptés, aucun jalon ouvert, données arrêtées au 2026-12-26,
+  rapport publié dans Power BI Service. Mise à jour : export, pipeline, actualisation dans Desktop, nouvelle publication.
+  Prochain contrôle : premier cycle automatique de maintenance, attendu en janvier 2027.
