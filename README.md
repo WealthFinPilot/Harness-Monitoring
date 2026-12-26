@@ -179,7 +179,7 @@ git config filter.chemin-neutre.required true
 git config core.hooksPath outils/hooks
 ```
 
-Contrôle complet avant publication (dernier commit et index, Parquet compris) :
+Contrôle complet avant publication (dernier commit, commits non poussés et index, Parquet compris) :
 `bash outils/controle_publication.sh`.
 
 ### Contrôler le rapport

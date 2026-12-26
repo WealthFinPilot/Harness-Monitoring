@@ -3,8 +3,8 @@
 # au moindre contrôle en échec.
 #
 # Deux modes :
-#   bash outils/controle_publication.sh          contrôle complet : dernier commit (HEAD) ET index
-#                                                (preuve C5, et avant chaque push) ;
+#   bash outils/controle_publication.sh          contrôle complet : dernier commit (HEAD), commits non
+#                                                poussés ET index (preuve C5, et avant chaque push) ;
 #   bash outils/controle_publication.sh --index  index seul, c'est-à-dire ce que le prochain
 #                                                commit publierait (appelé par le hook pre-commit).
 # Pourquoi l'index en plus de HEAD : le chemin réel du paramètre Power Query vit dans la copie de
@@ -145,6 +145,12 @@ echo
 echo "== 7. Noms réels de projet (liste du fichier privé de correspondance, hors dépôt)"
 # Sans le fichier privé, ce contrôle échoue au lieu de conclure « rien trouvé ».
 PYTHONIOENCODING=utf-8 "$PYTHON" outils/controle_noms_reels.py || { echo "ÉCHEC"; echec=1; }
+
+echo
+echo "== 8. Commits non poussés : chaque version de fichier et chaque message, mêmes motifs"
+# Une fuite corrigée dans un commit suivant reste publiée par le push : HEAD ne la montre plus.
+printf '%s\n' "$CHEMIN" "$HEURE" "$CONTRAT" "$INTERDITS" \
+  | PYTHONIOENCODING=utf-8 "$PYTHON" outils/controle_historique.py || { echo "ÉCHEC"; echec=1; }
 
 index
 

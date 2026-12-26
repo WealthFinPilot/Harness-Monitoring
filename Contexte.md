@@ -422,3 +422,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   non-affiliation retirée du rapport, consommation cumulée en aires superposées (non empilées), à la demande de l'auteur.
 - 2026-12-25 — Jalon 7 accepté (évaluateur : C1 à C4 PASS ; C5 accepté par l'auteur). Jalon en cours : aucun. Consommation
   cumulée ouverte par défaut. Écart connu : la Synthèse n'affiche pas le coût total du mois, visible sur Consommation.
+- 2026-12-25 — Contrôle de publication : section 8, chaque version de fichier et chaque message des commits non poussés sont relus
+  (`outils/controle_historique.py`). Une fuite corrigée dans un commit suivant serait partie avec le push.
