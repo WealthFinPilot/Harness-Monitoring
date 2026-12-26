@@ -112,10 +112,10 @@ ou une autre variante.
   tôt). La catégorie dit quelle règle a déclenché, pas si le déclenchement était fondé. Une demande toujours
   acceptée n'est pas forcément inutile.
 
-### Volumétrie (export du 2026-12-24)
+### Volumétrie (export du 2026-12-26)
 
-278 sessions de 20 projets, du 2026-10-17 au 2026-12-24 ; 1 862 $ au tarif de l'API, dont
-7,2 % pour les sous-agents. 99 contrats de jalon, dont 60 évalués en 82 passages ; 308 déclenchements de
+290 sessions de 20 projets, du 2026-10-17 au 2026-12-26 ; 2 007 $ au tarif de l'API, dont
+7,2 % pour les sous-agents. 101 contrats de jalon, dont 64 évalués en 91 passages ; 367 déclenchements de
 6 hooks.
 
 ## Règles d'ingestion
