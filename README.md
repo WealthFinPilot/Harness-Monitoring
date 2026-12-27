@@ -15,6 +15,11 @@ Cinq pages y répondent :
 | Garde-fous | quand l'IA est arrêtée ou doit demander l'accord de l'auteur, et ce qu'il répond |
 | Détail | un projet, par clic droit puis « Extraire » |
 
+![Démonstration du rapport Power BI : Synthèse, Vue d'ensemble, Consommation, puis Détail d'un projet ouvert par clic droit](assets/Harness-monitoring.gif)
+
+*Le rapport en 37 secondes, données arrêtées au 2026-12-26. Montants en dollars : équivalent au tarif de l'API,
+pas une facture.*
+
 Le rapport s'adresse à un lecteur qui ne connaît pas l'outil. Il emploie donc ses propres mots, un seul par
 notion, et cette page garde ceux des données :
 
