@@ -1,0 +1,22 @@
+
+/* Version animée : la planche tient dans la fenêtre, la barre de lecture reste dessous. */
+body{min-height:100vh;display:flex;flex-direction:column;font-family:Inter,sans-serif}
+svg.p{width:max(1100px,min(100vw,calc((100vh - 60px)*1920/1374)));height:auto;flex:none}
+svg.p .tuile,svg.p .acteur,svg.p .robot{cursor:pointer}
+svg.p text{user-select:none}
+.titre tspan{transition:fill .25s ease-out}
+.barre{position:sticky;left:0;bottom:0;margin-top:auto;width:100vw;height:60px;box-sizing:border-box;display:flex;gap:8px;align-items:center;justify-content:center;background:var(--fond,#fff);border-top:1px solid var(--trait,#DDE2E8)}
+.barre button{position:relative;overflow:hidden;height:44px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--gris,#4A5260);font:600 15px Inter,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.barre button:hover{background:var(--tuile,#F1F3F6);color:var(--encre,#1B1F27)}
+.barre button:focus-visible{outline:2px solid var(--bleu,#0F6CBD);outline-offset:1px}
+.barre button[aria-current=true]{color:var(--bleu,#0F6CBD)}
+.barre b{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--gris,#4A5260);color:var(--sur,#fff);font-size:13px}
+.barre [aria-current=true] b{background:var(--bleu,#0F6CBD)}
+.barre i{position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--bleu,#0F6CBD);transform:scaleX(0);transform-origin:left}
+.barre .lecture{width:44px;padding:0;justify-content:center;color:var(--encre,#1B1F27)}
+@media (max-width:560px){.barre{gap:2px}.barre button{padding:0 8px;font-size:13px}}
+body{background:var(--fond,#fff)}
+/* Mode sombre : palette du rapport Power BI (outils/charte_console.py) */
+.sombre{color-scheme:dark;--fond:#0D0D0C;--zone:#131312;--tuile:#1F1E1C;--trait:#3D3D3A;--trait-fort:#55544F;--pastille:#2B2A28;--encre:#FAF9F5;--gris:#C2C0B6;--sur:#0D0D0C;
+--bleu:#5B9AD9;--or:#E0A63A;--or-fond:#33280F;--silhouette:#F3DFB2;--vert:#3FC45C;--rouge:#EC6A57;--argile:#D97757;--violet:#A98DE0;--violet-trait:#6A5796;--violet-fond:#16131D;--robot:#B4BECC;--canard:#3D3D3A;--ombre:#000}
+.sombre .barre b{background:#55544F;color:#FAF9F5}.sombre .barre [aria-current=true] b{background:var(--bleu);color:var(--sur)}

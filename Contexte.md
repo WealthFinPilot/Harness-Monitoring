@@ -429,3 +429,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
 - 2026-12-26 — Construction close, passage en exploitation : sept jalons acceptés, aucun jalon ouvert, données arrêtées au 2026-12-26,
   rapport publié dans Power BI Service. Mise à jour : export, pipeline, actualisation dans Desktop, nouvelle publication.
   Prochain contrôle : premier cycle automatique de maintenance, attendu en janvier 2027.
+- 2026-12-26 — Planche animée (`planche-animee.html`, en français et en anglais), modes clair et sombre, produite par
+  `source/planche.py` avec `animation.js` et `animation.css` ; la planche fixe et le carrousel ne changent pas.
