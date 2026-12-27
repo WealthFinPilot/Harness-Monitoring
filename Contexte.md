@@ -431,3 +431,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   Prochain contrôle : premier cycle automatique de maintenance, attendu en janvier 2027.
 - 2026-12-26 — Planche animée (`planche-animee.html`, en français et en anglais), modes clair et sombre, produite par
   `source/planche.py` avec `animation.js` et `animation.css` ; la planche fixe et le carrousel ne changent pas.
+- 2026-12-26 — Planche animée française en mode clair convertie en GIF (`planche-animee.gif`, 1200 px, 75 s) par `source/gif.py`,
+  qui accepte aussi l’anglais, le mode sombre et une autre largeur.
