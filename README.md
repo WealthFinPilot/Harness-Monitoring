@@ -5,6 +5,9 @@ projet applique la même démarche à mon outil de travail, le *harness* Claude 
 configuration de skills, sous-agents et hooks qui encadre mes sessions de développement).
 
 Une question commande le rapport : **que coûtent et que livrent mes assistants IA, et où porter l'effort ?**
+
+**[Ouvrir le rapport interactif sur la page du projet](https://sebastienoger.ca/projets/harness-monitoring)**
+
 Cinq pages y répondent :
 
 | Page | Ce qu'elle dit |
@@ -19,6 +22,20 @@ Cinq pages y répondent :
 
 *Le rapport en 37 secondes, données arrêtées au 2026-12-26. Montants en dollars : équivalent au tarif de l'API,
 pas une facture.*
+
+### Synthèse : ce que coûte et livre le mois
+
+![Page Synthèse : 41 livrables terminés en décembre, 81 % validés sans mon arbitrage, trois graphiques et quatre recommandations](assets/rapport-synthese.png)
+
+### Vue d'ensemble : ce que finance la dépense
+
+![Page Vue d'ensemble : les livrables de projet portent 56 % de la dépense, 264 $ par semaine en moyenne](assets/rapport-vue-ensemble.png)
+
+### Consommation : quels projets pèsent le plus
+
+![Page Consommation : le coût d'une requête monte de 19 % en décembre ; quatre projets portent 81 % de la dépense](assets/rapport-consommation.png)
+
+### Les mots du rapport
 
 Le rapport s'adresse à un lecteur qui ne connaît pas l'outil. Il emploie donc ses propres mots, un seul par
 notion, et cette page garde ceux des données :

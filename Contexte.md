@@ -433,3 +433,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   `source/planche.py` avec `animation.js` et `animation.css` ; la planche fixe et le carrousel ne changent pas.
 - 2026-12-26 — Planche animée convertie en GIF, en français et en anglais, mode clair (`planche-animee.gif`, 1200 px, 75 s) par `source/gif.py`,
   qui accepte aussi le mode sombre et une autre largeur.
+- 2026-12-28 — Page du projet en ligne sur le site : lien en tête du README et en accueil du dépôt GitHub ; trois captures
+  du rapport (Synthèse, Vue d'ensemble, Consommation) sous la démonstration, à refaire à chaque republication du rapport.
