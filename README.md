@@ -9,8 +9,11 @@
 En décembre 2026, données arrêtées au 26 :
 
 - **41 livrables terminés**, contre 32 en novembre ;
-- **81 % validés sans mon arbitrage**, pour un objectif de 75 % (22 des 27 livrables vérifiés) ;
-- **12,95 $ par livrable**, en médiane sur les quatre dernières semaines.
+- **81 % validés sans mon arbitrage**, pour un objectif de 75 % (22 des 27 livrables vérifiés).
+
+Du 23 novembre au 20 décembre, les quatre dernières semaines complètes :
+
+- **12,95 $ par livrable**, en médiane.
 
 *Les dollars sont un équivalent au tarif public de l'API, pas une facture.*
 
@@ -19,9 +22,9 @@ En décembre 2026, données arrêtées au 26 :
 Le 20 décembre, j'ai clos quatre pages de mon site, toutes construites avec un assistant IA. La moins chère avait
 coûté 5 $, la plus chère 101 $. Sans mesure, je n'aurais vu que quatre pages terminées.
 
-Je viens de la qualité industrielle. Un procédé qui consomme vingt fois plus d'une pièce à l'autre, on le mesure avant
-de le corriger. J'ai voulu la même chose pour mon travail avec l'IA : savoir où part la dépense, ce qu'elle produit, et
-si le résultat tient sans que je repasse derrière.
+Un procédé industriel qui consomme vingt fois plus d'une pièce à l'autre, on le mesure avant de le corriger. J'ai voulu
+la même chose pour mon travail avec l'IA : savoir où part la dépense, ce qu'elle produit, et si le résultat tient sans
+que je repasse derrière.
 
 ## La solution
 
@@ -55,8 +58,7 @@ J'en ai tiré quatre recommandations, dont celle de concentrer mes efforts sur l
 page à l'écran, les recommandations. Après la troisième étape, j'ai réorienté le rapport : il servait à vérifier, il
 devait servir à décider.
 
-**L'IA** : Claude Code a écrit le code Python, SQL et Power BI sous ma direction. Je lis ce code et j'en comprends la
-logique ; je ne l'ai pas écrit seul.
+**L'IA** : Claude Code a écrit le code Python, SQL et Power BI sous ma direction.
 
 ## Construction
 
