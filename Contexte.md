@@ -21,8 +21,8 @@ Marqueurs : `[FAIT]` dit par l'auteur ou vérifié · `[HYPOTHÈSE]` posée au c
 
 ## 1. Brief d'origine
 
-> Mesure de l'usage de mon harness Claude Code : un petit projet data public pour mon
-> portfolio d'analyste Qualité / Processus / Data. Source unique : les exports pseudonymisés produits
+> Mesure de l'usage de mon harness Claude Code : un petit projet data public.
+> Source unique : les exports pseudonymisés produits
 > par C:/Users/<compte>/Claude-Engineering/mesures/exporter.py (7 CSV + export.json, schéma décrit en
 > tête du script, version 1) ; le projet ne lit jamais ~/.claude. Pile visée : Python 3.14 pour
 > l'ingestion, DuckDB pour l'historique des exports successifs (un export daté = un instantané),
@@ -32,8 +32,8 @@ Marqueurs : `[FAIT]` dit par l'auteur ou vérifié · `[HYPOTHÈSE]` posée au c
 > construction finie. Niveau Standard, petit : premier jalon = ingestion de deux exports dans DuckDB
 > avec tests, et une page Power BI. Dépôt public : données pseudonymisées seulement, aucun secret.
 
-Caviardage : le nom de compte du chemin est remplacé par `<compte>` ; c'est la seule modification
-du brief. `[FAIT]`
+Caviardage : le nom de compte du chemin est remplacé par `<compte>` et la mention de la destination
+du projet est retirée ; ce sont les seules modifications du brief. `[FAIT]`
 
 Précisé au cadrage (2026-11-27) : l'« historique des exports successifs » devient une base mise à
 jour par session, l'historique des exports étant celui de git (voir § 14). `[FAIT]`
@@ -52,14 +52,13 @@ Appliquer à l'outil de travail lui-même la démarche d'un SMQ : indicateurs, s
 
 ## 3. Enjeu
 
-Vitrine portfolio publique `[FAIT]` : premier vrai volet data du portfolio (Python, DuckDB, dbt),
-au-delà de Power BI. Sans aboutissement, la transition reste adossée à Power BI seul, et le
-plafond de 2 % du harness reste un chiffre sans tableau de suivi. `[HYPOTHÈSE]`
+Projet data public `[FAIT]`, de l'ingestion au rapport (Python, DuckDB, dbt, Power BI). Sans
+aboutissement, le plafond de 2 % du harness reste un chiffre sans tableau de suivi. `[HYPOTHÈSE]`
 
 ## 4. Parties prenantes
 
 - L'auteur : utilisateur des indicateurs pour piloter son harness. `[FAIT]`
-- Recruteurs et lecteurs du portfolio : lisent le README, ouvrent le PBIP, rejouent le pipeline
+- Lecteurs extérieurs du dépôt : lisent le README, ouvrent le PBIP, rejouent le pipeline
   sur le jeu synthétique. `[HYPOTHÈSE]`
 - Le harness `Claude-Engineering` : fournisseur du contrat de données ; toute donnée manquante
   s'y demande (export v2). `[FAIT]`
