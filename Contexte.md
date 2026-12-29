@@ -435,3 +435,5 @@ Jalon 2 `[FAIT]` ; ordre et contenu des suivantes `[HYPOTHÈSE]`.
   qui accepte aussi le mode sombre et une autre largeur.
 - 2026-12-28 — Page du projet en ligne sur le site : lien en tête du README et en accueil du dépôt GitHub ; trois captures
   du rapport (Synthèse, Vue d'ensemble, Consommation) sous la démonstration, à refaire à chaque republication du rapport.
+- 2026-12-28 — README refait en récit pour un lecteur extérieur ; données, vocabulaire, captures, limites et commandes déplacés dans
+  `docs/`. Démonstration du rapport au premier écran, planche animée en seconde image.

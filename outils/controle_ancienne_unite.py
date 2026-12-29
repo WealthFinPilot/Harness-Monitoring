@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
-CHAMP = ("dbt", "pipeline", "outils", "powerbi", "README.md", "CLAUDE.md")
+CHAMP = ("dbt", "pipeline", "outils", "powerbi", "docs", "README.md", "CLAUDE.md")
 # Sorties de compilation et caches, jamais publiés.
 EXCLUS = {"target", "logs", "__pycache__", ".pbi"}
 

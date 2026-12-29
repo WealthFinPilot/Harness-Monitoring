@@ -62,7 +62,7 @@ if [ "$MODE" = "--index" ]; then
   echo
   if [ "$echec" = 0 ]; then echo "RÉSULTAT : index conforme"; else
     echo "RÉSULTAT : INDEX NON CONFORME — commit refusé. Si un chemin de poste vient d'expressions.tmdl,"
-    echo "le filtre chemin-neutre n'est pas configuré sur ce clone (voir README, « Ouvrir le rapport Power BI »)."
+    echo "le filtre chemin-neutre n'est pas configuré sur ce clone (voir docs/rejouer.md, « Ouvrir le rapport Power BI »)."
   fi
   exit "$echec"
 fi
