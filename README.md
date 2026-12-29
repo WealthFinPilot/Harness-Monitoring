@@ -2,6 +2,8 @@
 
 **Un rapport Power BI qui mesure ce que mes assistants IA coûtent et livrent, pour décider où porter l'effort.**
 
+Retrouver le projet sur mon portfolio : **[Harness-Monitoring](https://sebastienoger.ca/projets/harness-monitoring)**
+
 [![Le rapport en 37 secondes : la synthèse du mois, la dépense par semaine, les projets qui pèsent le plus, puis le détail d'un projet](assets/Harness-monitoring.gif)](https://sebastienoger.ca/projets/harness-monitoring)
 
 **[Ouvrir le rapport interactif](https://sebastienoger.ca/projets/harness-monitoring)** · [Les pages du rapport, une par une](docs/rapport.md)
@@ -97,4 +99,4 @@ Desktop ou relancer toute la chaîne sur des données fictives, suivre [le mode 
 
 ## Contact
 
-Me joindre, voir mon parcours et mes autres projets : [sebastienoger.ca](https://sebastienoger.ca)
+[Sébastien Oger sur LinkedIn](https://www.linkedin.com/in/s%C3%A9bastien-oger-49009382)
